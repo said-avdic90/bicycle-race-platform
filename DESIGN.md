@@ -270,3 +270,17 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 - **Classification engine and simulator:** the most tests, each named after the business rule it checks. Expected values are worked out by hand.
 - **API:** permissions for every role, the stage lifecycle, and recalculation after a correction.
 - **End to end:** one test that runs a stage, records an abandon, corrects a result, confirms it and checks the standings.
+
+### 2.8 CI/CD (Post-MVP)
+
+The MVP runs locally with one command, so there is nowhere to deploy it yet. The checks are already single commands, so moving them to GitHub Actions is a small step.
+
+| When | What happens |
+|---|---|
+| **Pull request** | Backend checks and tests, and frontend checks and tests, run at the same time. Then the whole app starts with Docker Compose and must report that it is healthy. A change with a failed check cannot be merged |
+| **Merge to `main`** | Docker images are built once, marked with the commit and saved in the GitHub Container Registry. They are deployed to a test environment |
+| **Production** | The same images are deployed after a person approves it |
+
+- **Migrations become a separate step before the deployment.** In the MVP the API runs them when it starts, which is safe only with one API server.
+- **Going back** means deploying the previous images. A migration must therefore also work with the previous version of the code.
+- **Passwords and keys** are kept in GitHub and in the hosting environment, never in the repository.

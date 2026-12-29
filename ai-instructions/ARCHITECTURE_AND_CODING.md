@@ -76,6 +76,7 @@ frontend/
 
 - Backend checks and tests run with `docker compose run --rm --build test`. They use their own PostgreSQL database, never the demo data.
 - Frontend checks and tests run with `npm run lint` and `npm test` in `frontend/`.
+- CI/CD comes after the MVP (DESIGN.md, section 2.8). Until then, run all checks by hand before every commit.
 - Every rule about results, classifications and ties has a test named after its ID, for example `test_RES_2_same_group_same_time`.
 - Expected values are worked out by hand, never copied from what the code returned.
 - Permission tests cover every role in the tables of BUSINESS_RULES.md, section 1.

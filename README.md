@@ -1,0 +1,61 @@
+# Bicycle Race Platform
+
+A platform for creating, running and following bicycle races, from multi-stage tours to one-day classics. Organisers set up races, commissaires run the stages and confirm the results, and fans follow it all live. Every result is clearly marked as live, provisional or official, and all standings follow from the official results.
+
+The design and the reasons behind it are in [DESIGN.md](DESIGN.md), with a [short version](DESIGN_SHORT.md).
+
+## Running the App
+
+You need only [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. In the project folder, run:
+
+```bash
+docker compose up
+```
+
+Then open <http://localhost:8080>. The first start takes longer, because Docker downloads and builds everything. The database is set up automatically.
+
+| To | Run |
+|---|---|
+| Use another port, for example 9000 (macOS and Linux) | `WEB_PORT=9000 docker compose up` |
+| Apply changes in the code | `docker compose up --build` |
+| Stop the app and keep the data | `docker compose down` |
+| Stop the app and delete all its data | `docker compose down --volumes` |
+
+The API documentation is at <http://localhost:8080/api/v1/docs>.
+
+## Running the Tests
+
+**Backend.** Code checks and all tests, on a separate database that never touches the app's data:
+
+```bash
+docker compose run --rm --build test
+```
+
+**Frontend.** This needs Node.js 22.18 or newer:
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm test
+```
+
+## Tech Stack
+
+| Part | Technology |
+|---|---|
+| Backend | Python 3.13, FastAPI, SQLAlchemy, Alembic |
+| Database | PostgreSQL 17 |
+| Frontend | TypeScript, React 19, React Router, TanStack Query, Tailwind CSS, Vite |
+| Tests and code checks | pytest and Ruff, Vitest and ESLint |
+| Running | Docker Compose, with nginx in front of the app |
+
+## CI/CD
+
+**Planned for after the MVP.** The MVP runs locally, so there is nowhere to deploy it yet, and the checks are run by hand with the commands above. The plan is to use GitHub Actions:
+
+1. **On every pull request:** run the backend and frontend checks and tests, then start the whole app to see that it works. A change with a failed check cannot be merged.
+2. **After a merge to `main`:** build the Docker images and deploy them to a test environment.
+3. **To production:** deploy the same images after a person approves it.
+
+More details are in [DESIGN.md](DESIGN.md), section 2.8.

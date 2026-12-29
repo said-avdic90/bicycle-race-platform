@@ -128,3 +128,5 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | **Public list of demo users** | Makes the demo easier: it fills in a real sign-in form | Anyone can sign in as any of them. The full product removes the list |
 
 **Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them after checking a short-lived signed pass from the API. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.
+
+**CI/CD (post-MVP).** GitHub Actions will run all checks and tests on every pull request. After a merge it will build the Docker images and deploy them to a test environment, and to production once a person approves.
