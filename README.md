@@ -31,6 +31,8 @@ The API documentation is at <http://localhost:8080/api/v1/docs>.
 
 The first start also creates demo data: 8 teams, 64 riders, 4 races and 18 users. Click **Sign in** and choose a user. The sign-in form is filled in for you. All demo users share the password `ride-the-demo`.
 
+Try anything you like: **Reset DB** in the navigation brings back the data of the first start, for all users.
+
 | Role | Username |
 |---|---|
 | Fan | `sam.ellery` |

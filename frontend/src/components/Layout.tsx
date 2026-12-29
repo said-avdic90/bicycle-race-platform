@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
 import { ROLE_NAMES } from "../format";
+import { ResetDatabase } from "./ResetDatabase";
 
 export function Layout() {
   return (
@@ -42,6 +43,7 @@ function Navigation() {
       {session.data.account.role === "team_staff" && (
         <NavigationLink to="/my-team">My team</NavigationLink>
       )}
+      <ResetDatabase />
     </nav>
   );
 }

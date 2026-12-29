@@ -3,6 +3,7 @@ from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm.exc import StaleDataError
 
 from app.services.errors import (
     ConflictError,
@@ -34,6 +35,13 @@ def handle_database_outage(request: Request, _error: OperationalError) -> JSONRe
     return handle_service_error(request, DatabaseUnavailableError())
 
 
+def handle_lost_change(request: Request, _error: StaleDataError) -> JSONResponse:
+    """The rows were changed or replaced after they were read, for example by a reset."""
+    message = "Someone else has just changed this. Check it and try again."
+    return handle_service_error(request, ConflictError(message))
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ServiceError, handle_service_error)
     app.add_exception_handler(OperationalError, handle_database_outage)
+    app.add_exception_handler(StaleDataError, handle_lost_change)

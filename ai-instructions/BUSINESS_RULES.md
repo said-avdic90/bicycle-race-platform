@@ -22,6 +22,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Correct a result | – | – | – | – | – | – | Yes |
 | Confirm or reopen a stage | – | – | – | – | – | – | Yes |
 | Export results as CSV * | – | – | – | – | Yes | – | – |
+| Reset the demo data (DEMO-6) | – | Yes | Yes | Yes | Yes | Yes | Yes |
 
 ### 1.2 Who can see what
 
@@ -183,7 +184,7 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 - **COR-2** Corrections are possible only while the stage is provisional. An official stage must be reopened first.
 - **COR-3** Every correction and every reopening needs a reason. A confirmation does not.
 - **COR-4** The commissaire sees the effect on the general classification before confirming: the standings after the confirmation, next to the public ones now.
-- **COR-5** The decision log records every confirmation, reopening and correction: who decided, when, the old and new value, and the reason if there is one. Entries cannot be changed or deleted.
+- **COR-5** The decision log records every confirmation, reopening and correction: who decided, when, the old and new value, and the reason if there is one. Entries cannot be changed or deleted. Only a reset of the demo data empties the whole log (DEMO-6).
 - **COR-6** After confirmation, all later standings are recalculated.
 
 ## 9. Demo Data
@@ -192,7 +193,8 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 - **DEMO-2** Running the script again does not create duplicates.
 - **DEMO-3** Users sign in with a username and password. There is no registration. To make the demo easier, all demo users are listed with one shared password, and choosing one fills in the sign-in form.
 - **DEMO-4** All names, teams and races are fictional.
-- **DEMO-5** Dates count from the day of the first start, so stage 5 of the tour is always on that day.
+- **DEMO-5** Dates count from the day of the first start or the last reset, so stage 5 of the tour is always on that day.
+- **DEMO-6** Any signed-in user can reset the database after confirming it. Everything goes back to the demo data of the first start, for all users, and everything added since then is deleted. Everyone stays signed in.
 
 ### Users
 

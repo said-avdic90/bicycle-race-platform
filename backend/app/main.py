@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api import (
     corrections,
     decisions,
+    demo_data,
     demo_users,
     editions,
     favourites,
@@ -35,6 +36,7 @@ def create_app(url: str) -> FastAPI:
         health.router,
         home.router,
         demo_users.router,
+        demo_data.router,
         sign_in.router,
         editions.router,
         race_setup.router,

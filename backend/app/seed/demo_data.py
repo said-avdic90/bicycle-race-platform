@@ -1,14 +1,15 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import select, text
+from sqlalchemy import Row, Table, delete, select, text
 from sqlalchemy.orm import Session
 
 from app.domain.bib_numbers import numbers_in
 from app.domain.types import Role, StageState, WaypointKind
 from app.models import (
     Account,
+    AccountSession,
     Base,
     Edition,
     Entry,
@@ -50,17 +51,72 @@ def create_demo_data(session: Session, today: date) -> bool:
     if session.scalar(select(Account.id).limit(1)):
         return False
 
+    add_everything(session, today)
+    session.commit()
+    return True
+
+
+def reset_demo_data(session: Session, today: date) -> None:
+    """Go back to the first start, all at once or not at all (DEMO-6)."""
+    lock_everything(session)
+    signed_in = session.execute(
+        select(Account.username, AccountSession.token_hash, AccountSession.expires_at).join(
+            AccountSession, AccountSession.account_id == Account.id
+        )
+    ).all()
+    delete_everything(session)
+    add_everything(session, today)
+    keep_signed_in(session, signed_in)
+    session.commit()
+
+
+def lock_everything(session: Session) -> None:
+    """Changes wait until the end. Pages can still be read.
+
+    The order matters: otherwise a reset and a change could wait for each other forever.
+    """
+    # Nothing else writes accounts, so here only another reset has to wait.
+    lock_tables(session, [Account.__table__])
+    # Every change in a race starts with this lock, so those that have begun can finish.
+    session.execute(select(Edition.id).with_for_update())
+    lock_tables(session, Base.metadata.sorted_tables)
+
+
+def lock_tables(session: Session, tables: Iterable[Table]) -> None:
+    names = ", ".join(f'"{table.name}"' for table in tables)
+    session.execute(text(f"LOCK TABLE {names} IN SHARE ROW EXCLUSIVE MODE"))
+
+
+def delete_everything(session: Session) -> None:
+    # The database never lets a single decision be deleted (COR-5), only the whole log.
+    session.execute(text("TRUNCATE decision_log"))
+    for table in reversed(Base.metadata.sorted_tables):
+        session.execute(delete(table))
+    # The new rows get the same ids, so nothing old may stay in memory.
+    session.expunge_all()
+
+
+def keep_signed_in(session: Session, signed_in: Iterable[Row[tuple[str, str, datetime]]]) -> None:
+    account_ids = dict(session.execute(select(Account.username, Account.id)).all())
+    session.add_all(
+        AccountSession(
+            token_hash=token_hash, account_id=account_ids[username], expires_at=expires_at
+        )
+        for username, token_hash, expires_at in signed_in
+    )
+
+
+def add_everything(session: Session, today: date) -> None:
     restart_ids(session)
     everyone = create_people(session, tour_year=first_day(RACES[0], today).year)
     for race in RACES:
         create_race(session, race, everyone, today)
     save_favourites(session, everyone)
-    session.commit()
-    return True
+    session.flush()
 
 
 def restart_ids(session: Session) -> None:
-    """The simulator uses ids, so a failed first start must not lead to other results."""
+    """The simulator uses ids, so the same ids always lead to the same results."""
     for table in Base.metadata.sorted_tables:
         if "id" in table.columns:
             session.execute(text(f'ALTER SEQUENCE "{table.name}_id_seq" RESTART'))

@@ -208,7 +208,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 
 - **Standings are not stored.** They are calculated from official results when someone asks for them.
 - **Times are whole seconds,** stored as integers. Kilometres have one decimal.
-- **The database protects the key rules:** one result per rider and stage, one entry per rider and edition, unique bib numbers and positions, and a decision log that cannot be changed or deleted.
+- **The database protects the key rules:** one result per rider and stage, one entry per rider and edition, unique bib numbers and positions, and a decision log whose entries cannot be changed or deleted.
 - **Every stage and live event has a version number.** If two commissaires change the same one, the second gets a warning and does not overwrite the first.
 
 ### 2.3 API
@@ -232,6 +232,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Corrections** | `PATCH /stages/{id}/results/{entry}`, `PATCH /waypoints/{id}/results/{entry}`, `GET /stages/{id}/preview` | Commissaire |
 | **Decisions** | `POST /stages/{id}/confirm`, `POST /stages/{id}/reopen` | Commissaire |
 | **Personal** | `GET /me/races` (rider), `GET /me/team` (team staff), `GET /me/favourites`, `PUT` and `DELETE /me/favourites/{type}/{id}` (fan) | As shown |
+| **Demo** | `POST /demo-data/reset` | Signed in |
 
 **Errors** use standard codes: `401` not signed in, `403` not allowed, `404` not found (also for someone else's draft), `409` the stage has changed or is in the wrong state, `422` invalid data. Each comes with a short message the page can show.
 
@@ -255,6 +256,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Polling every 10 seconds** | Simple, reliable and easy to cache. Enough to follow a stage | Updates arrive up to 10 seconds late. WebSockets follow after the MVP |
 | **Session in a secure cookie** | Signing out, and later blocking an account, takes effect immediately. The frontend never handles tokens | One small database lookup per request |
 | **Public list of demo users** | It is there only to make the demo easier: anyone reviewing the MVP can try every role without typing. Choosing a user fills in the sign-in form, and the sign-in itself is real: the server checks the password and stores only its hash | Anyone can sign in as any demo user. The full product removes the list and adds registration, while sign-in, sessions and permissions stay the same |
+| **"Reset DB" for every signed-in user** | Anyone reviewing the MVP can try everything and then go back to the demo data of the first start with one click. It asks first, and everyone stays signed in | It deletes what all users have added, the decision log included. The full product removes it |
 
 ### 2.6 Scaling and Evolution (Design Only)
 

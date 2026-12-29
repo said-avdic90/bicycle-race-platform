@@ -108,6 +108,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | **Setting up a race** | `POST /editions`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
 | **Running a stage** | `POST /stages/{id}/start`, `POST /stages/{id}/events`, `PATCH /stages/{id}/results/{entry}`, `POST /stages/{id}/confirm` | Commissaire |
 | **Personal** | `GET /me/races`, `GET /me/team`, `GET /me/favourites` | Rider, team staff, fan |
+| **Demo** | `POST /demo-data/reset` | Signed in |
 
 **How data moves**
 
@@ -126,6 +127,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | **Polling every 10 seconds** | Simple, reliable and easy to cache | Up to 10 seconds late |
 | **Session in a secure cookie** | Sign-out takes effect immediately | One lookup per request |
 | **Public list of demo users** | Makes the demo easier: it fills in a real sign-in form | Anyone can sign in as any of them. The full product removes the list |
+| **"Reset DB" for every signed-in user** | Everything can be tried and then undone with one click | It deletes what all users have added. The full product removes it |
 
 **Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them after checking a short-lived signed pass from the API. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.
 

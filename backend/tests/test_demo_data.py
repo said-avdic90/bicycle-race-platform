@@ -1,8 +1,11 @@
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import pytest
+from conftest import CurrentTime
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from live_helpers import ONE_DAY
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -34,6 +37,8 @@ from app.models import (
     WaypointResult,
 )
 from app.seed.demo_data import create_demo_data
+from app.services import stage_control
+from app.services.demo_users import DEMO_PASSWORD
 from app.services.simulation import find_starters, write_stage_script
 
 TODAY = date(2026, 6, 16)
@@ -291,3 +296,95 @@ def test_demo_data_can_be_created_on_any_day(session: Session, today: date) -> N
     youth = tour_standings(session).youth
     assert rider_of(session, youth[0].entry_id).name == "Emil Strandvik"
     assert len(youth) == 16
+
+
+def every_row(session: Session) -> dict[str, list[tuple]]:
+    """The whole database, without what is different on every start by design."""
+    left_out = {"account.password_hash"}
+    return {
+        table.name: sorted(
+            session.execute(
+                select(*(column for column in table.columns if str(column) not in left_out))
+            ).all(),
+            key=str,
+        )
+        for table in Base.metadata.sorted_tables
+        if table.name != "session"
+    }
+
+
+@pytest.fixture
+def visitor(demo: Session, app: FastAPI, time: CurrentTime) -> TestClient:
+    """Someone who has signed in as a demo commissaire on the day of the first start."""
+    time.now = datetime.combine(TODAY, time.now.timetz())
+    return demo_browser(app, "ingrid.sommer")
+
+
+def demo_browser(app: FastAPI, username: str) -> TestClient:
+    browser = TestClient(app)
+    credentials = {"username": username, "password": DEMO_PASSWORD}
+    assert browser.post("/api/v1/session", json=credentials).status_code == 204
+    return browser
+
+
+def test_DEMO_6_reset_brings_back_the_first_start(
+    demo: Session, app: FastAPI, visitor: TestClient, time: CurrentTime
+) -> None:
+    first_start = every_row(demo)
+    stage = edition_of(demo, "Tour of the Rivers").stages[4]
+    assert visitor.post(f"/api/v1/stages/{stage.id}/start").status_code == 204
+    time.pass_seconds(ONE_DAY)
+    assert visitor.get(f"/api/v1/stages/{stage.id}").json()["state"] == "provisional"
+    organiser, fan = demo_browser(app, "stefan.kolbe"), demo_browser(app, "sam.ellery")
+    race = {"name": "New Race", "type": "one_day"}
+    assert organiser.post("/api/v1/editions", json=race).status_code == 201
+    assert fan.put("/api/v1/me/favourites/rider/1").status_code == 204
+    assert every_row(demo) != first_start
+
+    time.pass_seconds(-ONE_DAY)
+    assert visitor.post("/api/v1/demo-data/reset").status_code == 204
+
+    assert every_row(demo) == first_start
+
+
+def test_DEMO_6_everyone_stays_signed_in(app: FastAPI, visitor: TestClient) -> None:
+    fan = demo_browser(app, "sam.ellery")
+
+    assert visitor.post("/api/v1/demo-data/reset").status_code == 204
+
+    names = [browser.get("/api/v1/session").json()["account"]["name"] for browser in (visitor, fan)]
+    assert names == ["Ingrid Sommer", "Sam Ellery"]
+
+
+def test_DEMO_6_guest_cannot_reset(demo: Session, client: TestClient) -> None:
+    before = every_row(demo)
+
+    assert client.post("/api/v1/demo-data/reset").status_code == 401
+    assert every_row(demo) == before
+
+
+def test_DEMO_5_dates_count_from_the_day_of_the_reset(
+    demo: Session, visitor: TestClient, time: CurrentTime
+) -> None:
+    time.pass_seconds(3 * ONE_DAY)
+
+    assert visitor.post("/api/v1/demo-data/reset").status_code == 204
+
+    assert edition_of(demo, "Tour of the Rivers").stages[4].date == TODAY + timedelta(days=3)
+
+
+def test_DEMO_6_change_that_meets_a_reset_is_refused(
+    demo: Session, visitor: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stage_id = edition_of(demo, "Tour of the Rivers").stages[4].id
+
+    def replace_the_stage(*_: object) -> None:
+        # Plain SQL, so the session that the request shares with this test does not notice.
+        demo.execute(text(f"UPDATE stage SET version = version + 1 WHERE id = {stage_id}"))
+
+    monkeypatch.setattr(stage_control, "find_start_problem", replace_the_stage)
+
+    response = visitor.post(f"/api/v1/stages/{stage_id}/start")
+
+    assert response.status_code == 409
+    assert "Someone else has just changed this" in response.json()["detail"]

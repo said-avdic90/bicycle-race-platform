@@ -15,6 +15,7 @@ class Permission(StrEnum):
     RECORD_LIVE_EVENTS = auto()
     CORRECT_RESULTS = auto()
     CONFIRM_AND_REOPEN_STAGES = auto()
+    RESET_DEMO_DATA = auto()
 
     SEE_HOME = auto()
     SEE_RACES = auto()
@@ -39,6 +40,7 @@ ROLES_BY_PERMISSION: dict[Permission, frozenset[Role | None]] = {
     Permission.RECORD_LIVE_EVENTS: COMMISSAIRE_ONLY,
     Permission.CORRECT_RESULTS: COMMISSAIRE_ONLY,
     Permission.CONFIRM_AND_REOPEN_STAGES: COMMISSAIRE_ONLY,
+    Permission.RESET_DEMO_DATA: SIGNED_IN,
     Permission.SEE_HOME: EVERYONE,
     Permission.SEE_RACES: SIGNED_IN,
     Permission.SEE_PROFILES: SIGNED_IN,

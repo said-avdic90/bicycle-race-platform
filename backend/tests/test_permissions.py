@@ -31,6 +31,7 @@ TABLE = {
     Permission.RECORD_LIVE_EVENTS: "- - - - - - Y",
     Permission.CORRECT_RESULTS: "- - - - - - Y",
     Permission.CONFIRM_AND_REOPEN_STAGES: "- - - - - - Y",
+    Permission.RESET_DEMO_DATA: "- Y Y Y Y Y Y",
     Permission.SEE_HOME: "Y Y Y Y Y Y Y",
     Permission.SEE_RACES: "- Y Y Y Y Y Y",
     Permission.SEE_PROFILES: "- Y Y Y Y Y Y",
