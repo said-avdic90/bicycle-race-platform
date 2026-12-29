@@ -92,11 +92,11 @@ export function EventForm(props: EventFormProps) {
           />
         </label>
       </div>
-      <p className="-mt-2 text-sm text-slate-600">
+      <p className="-mt-2 text-sm text-muted">
         Without a kilometre, the event is where its riders are now.
       </p>
       {error && (
-        <p role="alert" className="text-red-900">
+        <p role="alert" className="text-danger">
           {error.message}
         </p>
       )}

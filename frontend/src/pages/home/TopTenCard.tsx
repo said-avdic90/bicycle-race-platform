@@ -23,7 +23,7 @@ export function TopTenCard({ edition, stage, updatedAt }: TopTenCardProps) {
   return (
     <section
       aria-label={title}
-      className="mt-6 rounded-lg border border-slate-300 bg-white p-4 shadow-sm"
+      className="mt-6 rounded-lg border border-line bg-surface p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="text-xl font-semibold">
@@ -51,7 +51,7 @@ export function TopTenCard({ edition, stage, updatedAt }: TopTenCardProps) {
           name: (
             <>
               <span className="font-medium">{row.entry.rider_name}</span>
-              <span className="block text-sm text-slate-600">{row.entry.team_name}</span>
+              <span className="block text-sm text-muted">{row.entry.team_name}</span>
             </>
           ),
           values: [formatGap(row.gap_seconds)],

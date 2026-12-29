@@ -71,7 +71,7 @@ function TeamRiders({ race }: { race: TeamCurrentRace }) {
 
   return (
     <>
-      <p className="mt-6 mb-3 text-slate-600">{describeTable(race)}</p>
+      <p className="mt-6 mb-3 text-muted">{describeTable(race)}</p>
       <ResultTable
         caption={`Riders of the team in ${race.edition.name}`}
         nameTitle="Rider"
@@ -111,7 +111,7 @@ function TeamRiderName({ rider, raceType }: TeamRiderNameProps) {
     <>
       <RiderLink id={rider.entry.rider_id} name={rider.entry.rider_name} />
       {rider.left_with_status && (
-        <span className="block text-sm font-medium text-slate-600">
+        <span className="block text-sm font-medium text-muted">
           {formatExit(raceType, rider.left_with_status, rider.left_on_stage)}
         </span>
       )}

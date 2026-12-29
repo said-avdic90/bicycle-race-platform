@@ -36,11 +36,11 @@ export function TeamPage() {
       {riders.length === 0 ? (
         <EmptyMessage>This team has no riders.</EmptyMessage>
       ) : (
-        <ul className="grid gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2">
+        <ul className="grid gap-x-6 gap-y-2 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2">
           {riders.map((rider) => (
             <li key={rider.id} className="flex justify-between gap-3">
               <RiderLink id={rider.id} name={rider.name} />
-              <span className="text-slate-600">{RIDER_TYPE_NAMES[rider.type]}</span>
+              <span className="text-muted">{RIDER_TYPE_NAMES[rider.type]}</span>
             </li>
           ))}
         </ul>

@@ -31,7 +31,9 @@ backend/
   migrations/
   tests/
 frontend/
+  public/        icon of the browser tab
   src/
+    index.css    colors and shared styles
     pages/       one folder per screen
     components/  shared parts
     api/         generated types and API calls
@@ -71,6 +73,7 @@ frontend/
 - Data from the API is read through TanStack Query, not copied into component state.
 - Every screen handles loading, error and empty states.
 - Screens work on a phone and with a keyboard. Color is never the only sign of a status.
+- Colors are named by purpose in `src/index.css`, for example `primary` or `muted`. The default colors of Tailwind are switched off.
 
 ## 5. Tests
 

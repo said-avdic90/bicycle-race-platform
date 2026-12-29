@@ -2,15 +2,17 @@ import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
 import { ROLE_NAMES } from "../format";
+import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
 import { ResetDatabase } from "./ResetDatabase";
 
 export function Layout() {
   return (
     <>
-      <header className="bg-slate-900 text-white">
+      <header className="bg-header text-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/" className="text-lg font-semibold">
+          <Link to="/" className="flex items-center gap-3 text-lg font-semibold">
+            <Logo />
             Bicycle Race Platform
           </Link>
           <Navigation />
@@ -52,7 +54,10 @@ function Navigation() {
 
 function NavigationLink({ to, children }: { to: string; children: string }) {
   return (
-    <NavLink to={to} className="underline-offset-4 hover:underline aria-[current]:underline">
+    <NavLink
+      to={to}
+      className="decoration-accent decoration-2 underline-offset-6 hover:underline aria-[current]:underline"
+    >
       {children}
     </NavLink>
   );
@@ -76,7 +81,7 @@ function AccountMenu() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <span>
-        {account.name} <span className="text-slate-300">({ROLE_NAMES[account.role]})</span>
+        {account.name} <span className="text-white/75">({ROLE_NAMES[account.role]})</span>
       </span>
       <button
         type="button"

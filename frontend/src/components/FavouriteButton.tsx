@@ -78,7 +78,7 @@ function StarButton({ riderId, name }: FavouriteStarProps) {
 function SaveProblem({ error }: { error: Error | null }) {
   return (
     error && (
-      <p role="alert" className="mt-1 text-sm text-red-800">
+      <p role="alert" className="mt-1 text-sm text-danger">
         {error.message}
       </p>
     )
@@ -87,7 +87,7 @@ function SaveProblem({ error }: { error: Error | null }) {
 
 export function Star({ isSaved }: { isSaved: boolean }) {
   return (
-    <span aria-hidden="true" className={isSaved ? "text-amber-600" : undefined}>
+    <span aria-hidden="true" className={isSaved ? "text-primary" : undefined}>
       {isSaved ? "★" : "☆"}
     </span>
   );

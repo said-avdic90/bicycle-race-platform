@@ -16,7 +16,7 @@ export function NewRacePage() {
         </Link>
       </p>
       <h1 className="mt-2 mb-2 text-3xl font-semibold">New race</h1>
-      <p className="mb-6 text-slate-700">
+      <p className="mb-6 text-muted">
         The race starts as a draft that only you can see. You add its stages next.
       </p>
       <ControlPanel title="Name and type">

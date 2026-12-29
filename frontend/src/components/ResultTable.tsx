@@ -28,10 +28,10 @@ export function ResultTable<Row>({
   children,
 }: ResultTableProps<Row>) {
   return (
-    <table className="w-full rounded-lg bg-white">
+    <table className="w-full rounded-lg bg-surface">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className="border-b-2 border-slate-300 text-left text-sm text-slate-600">
+        <tr className="border-b-2 border-line text-left text-sm text-muted">
           <th scope="col" className="w-10 py-2 pl-3 font-medium">
             <abbr title="Position" className="no-underline">
               #
@@ -52,7 +52,7 @@ export function ResultTable<Row>({
           const { key, position, name, values, details } = children(row);
           return (
             <Fragment key={key}>
-              <tr className="border-b border-slate-200 last:border-0">
+              <tr className="border-b border-line last:border-0">
                 <td className="py-2 pl-3 align-top tabular-nums">{position}</td>
                 <th scope="row" className="px-3 py-2 text-left font-normal">
                   {name}
@@ -67,7 +67,7 @@ export function ResultTable<Row>({
                 ))}
               </tr>
               {details && (
-                <tr className="border-b border-slate-200 last:border-0">
+                <tr className="border-b border-line last:border-0">
                   <td colSpan={2 + valueTitles.length}>{details}</td>
                 </tr>
               )}
@@ -85,7 +85,7 @@ export function RiderName({ entry }: { entry: EntrySummary }) {
       <span className="font-medium">
         <RiderLink id={entry.rider_id} name={entry.rider_name} />
       </span>
-      <span className="block text-sm text-slate-600">
+      <span className="block text-sm text-muted">
         <TeamLink id={entry.team_id} name={entry.team_name} />
       </span>
     </>

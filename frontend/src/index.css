@@ -1,21 +1,60 @@
 @import "tailwindcss";
 
+/*
+ * The whole palette, named by purpose. To change it, change only these values, and the two in
+ * public/favicon.svg. The default colors of Tailwind are switched off, so nothing can bypass it.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-page: #f4f7f8;
+  --color-surface: #ffffff;
+  --color-ink: #0f2a33;
+  --color-muted: #4a6067;
+  --color-line: #c9d6d9;
+  /* The border of buttons and fields, darker because it shows where they are. */
+  --color-control: #71868d;
+
+  --color-header: #0f2a33;
+  --color-primary: #0b5566;
+  --color-primary-hover: #083e4b;
+  --color-primary-soft: #e2eff2;
+  --color-primary-line: #a9cdd5;
+
+  /* The leader's yellow. Too light for text or symbols on a white background. */
+  --color-accent: #ffc72c;
+  --color-accent-soft: #fff7e0;
+
+  /* States: errors and live, unofficial, official. Always next to a word or a symbol. */
+  --color-danger: #b91824;
+  --color-danger-soft: #fdebec;
+  --color-danger-line: #efb4b9;
+  --color-warning: #8a4b00;
+  --color-success: #17653a;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-page text-ink;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-500;
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  /* A dialog that opens from the dark header is light again. */
+  header :focus-visible:not(dialog *) {
+    @apply outline-accent;
   }
 }
 
 @utility button-secondary {
-  @apply cursor-pointer rounded-md border border-slate-400 bg-white px-4 py-2 text-slate-900 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60;
+  @apply cursor-pointer rounded-md border border-control bg-surface px-4 py-2 text-ink hover:bg-primary-soft disabled:cursor-wait disabled:opacity-60;
 }
 
 @utility button-primary {
-  @apply cursor-pointer rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:cursor-wait disabled:opacity-60;
+  @apply cursor-pointer rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60;
 }
 
 /* A small button inside a table. */
@@ -25,18 +64,18 @@
 
 /* One of several buttons, of which exactly one is chosen. */
 @utility button-choice {
-  @apply button-secondary aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white;
+  @apply button-secondary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white;
 }
 
 @utility text-field {
-  @apply rounded-md border border-slate-400 bg-white px-3 py-2 font-normal;
+  @apply rounded-md border border-control bg-surface px-3 py-2 font-normal;
 }
 
 @utility tab {
-  @apply -mb-px border-b-2 border-transparent pb-2 text-slate-600 hover:text-slate-900 aria-[current]:border-slate-900 aria-[current]:font-semibold aria-[current]:text-slate-900;
+  @apply -mb-px border-b-2 border-transparent pb-2 text-muted hover:text-ink aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-ink;
 }
 
 /* "relative" keeps the link above a card that is a link itself. */
 @utility profile-link {
-  @apply relative underline decoration-slate-300 underline-offset-4 hover:decoration-current;
+  @apply relative underline decoration-line underline-offset-4 hover:decoration-current;
 }

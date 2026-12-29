@@ -169,6 +169,25 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 
 ![Rider and team staff: My races and My team](docs/wireframes/4-rider-and-staff.png)
 
+### 1.6 Logo and Colors
+
+<img src="frontend/public/favicon.svg" alt="Logo: a bicycle with a mountain profile as its frame and a yellow front wheel" width="72">
+
+The logo is a bicycle. Its frame is the profile of a mountain stage, and the front wheel is yellow, like the jersey of a race leader.
+
+| Color | Value | Used for |
+|---|---|---|
+| **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
+| **Dark petrol** | `#0F2A33` | Header and text |
+| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, highlighted cards |
+| **Red** | `#B91824` | Live, and errors |
+| **Brown** | `#8A4B00` | Unofficial |
+| **Green** | `#17653A` | Official |
+
+- Petrol is the main color because it cannot be confused with red, brown and green, which show the state of a stage.
+- Text has a contrast of at least 4.5:1 with its background, and a color never stands without a word or a symbol.
+- Every color has a name by purpose and is defined in one place, so the palette can change without touching the screens.
+
 ## 2. Technical Design
 
 ### 2.1 Architecture

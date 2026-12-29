@@ -30,7 +30,7 @@ export function RacePage() {
         </h1>
         <FavouriteButton kind="race" id={edition.data.race_id} />
       </div>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-muted">
         {formatDateRange(edition.data.start_date, edition.data.end_date)}
       </p>
       {edition.data.type === "multi_stage" && <Leader edition={edition.data} />}
@@ -54,7 +54,7 @@ function Leader({ edition }: { edition: EditionDetails }) {
     return null;
   }
   return (
-    <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
+    <p className="mt-4 rounded-lg border border-accent bg-accent-soft p-4">
       <strong className="font-semibold">
         <RiderLink id={first.entry.rider_id} name={first.entry.rider_name} />
       </strong>{" "}

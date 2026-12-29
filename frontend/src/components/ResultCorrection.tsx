@@ -45,7 +45,7 @@ export function ResultCorrection({ stage, row, onClose }: ResultCorrectionProps)
     <form
       onSubmit={submit}
       aria-label={`Correct the result of ${row.entry.rider_name}`}
-      className="grid gap-4 border border-blue-300 bg-blue-50 p-4"
+      className="grid gap-4 border border-primary-line bg-primary-soft p-4"
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block font-medium">
@@ -92,7 +92,7 @@ export function ResultCorrection({ stage, row, onClose }: ResultCorrectionProps)
           </>
         )}
       </div>
-      <p className="-mt-2 text-sm text-slate-600">
+      <p className="-mt-2 text-sm text-muted">
         {hasFinished
           ? "Without a position, the rider is placed by time. The others move up or down."
           : "The rider loses the position and the time, and everyone behind moves up."}

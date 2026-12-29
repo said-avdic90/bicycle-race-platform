@@ -5,7 +5,7 @@ export function ControlPanel({ title, children }: { title: string; children: Rea
   return (
     <section
       aria-label={title}
-      className="mb-6 rounded-lg border border-blue-300 bg-blue-50 p-4"
+      className="mb-6 rounded-lg border border-primary-line bg-primary-soft p-4"
     >
       <h2 className="mb-3 font-semibold">{title}</h2>
       {children}
@@ -17,7 +17,7 @@ export function ControlPanel({ title, children }: { title: string; children: Rea
 export function ControlProblem({ error }: { error: Error | null }) {
   return (
     error && (
-      <p role="alert" className="mt-3 text-red-900">
+      <p role="alert" className="mt-3 text-danger">
         {error.message}
       </p>
     )

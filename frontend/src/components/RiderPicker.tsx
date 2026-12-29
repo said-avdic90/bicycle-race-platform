@@ -52,12 +52,12 @@ export function RiderPicker(props: RiderPickerProps) {
         onKeyDown={chooseFirst}
       />
       {text.trim() !== "" && (
-        <ul aria-label="Suggestions" className="mt-1 rounded-md border border-slate-300 bg-white">
+        <ul aria-label="Suggestions" className="mt-1 rounded-md border border-line bg-surface">
           {suggestions.map((rider) => (
-            <li key={rider.id} className="border-b border-slate-200 last:border-0">
+            <li key={rider.id} className="border-b border-line last:border-0">
               <button
                 type="button"
-                className="w-full cursor-pointer px-3 py-2 text-left hover:bg-slate-100"
+                className="w-full cursor-pointer px-3 py-2 text-left hover:bg-primary-soft"
                 onClick={() => choose(rider)}
               >
                 {riderLabel(rider)}
@@ -65,7 +65,7 @@ export function RiderPicker(props: RiderPickerProps) {
             </li>
           ))}
           {suggestions.length === 0 && (
-            <li role="status" className="px-3 py-2 text-slate-600">
+            <li role="status" className="px-3 py-2 text-muted">
               {isLoading ? "Loading riders…" : "No rider found"}
             </li>
           )}
@@ -79,7 +79,7 @@ export function RiderPicker(props: RiderPickerProps) {
               <button
                 type="button"
                 aria-label={`Remove ${rider.rider_name}`}
-                className="cursor-pointer rounded-full border border-slate-400 bg-white px-3 py-1 text-sm hover:bg-slate-100"
+                className="cursor-pointer rounded-full border border-control bg-surface px-3 py-1 text-sm hover:bg-primary-soft"
                 onClick={() => onChange(chosen.filter((entryId) => entryId !== rider.id))}
               >
                 {riderLabel(rider)} <span aria-hidden="true">✕</span>

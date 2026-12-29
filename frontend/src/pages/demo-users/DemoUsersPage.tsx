@@ -13,7 +13,7 @@ export function DemoUsersPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold">Choose a demo user</h1>
-      <p className="mt-2 text-slate-700">
+      <p className="mt-2 text-muted">
         Each role sees and does different things. The sign-in form is filled in for you.
       </p>
       <div className="mt-6">

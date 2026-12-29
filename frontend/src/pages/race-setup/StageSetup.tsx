@@ -19,14 +19,14 @@ export function StageSetup({ edition }: { edition: OwnEditionDetails }) {
 
   return (
     <ControlPanel title={isOneDay ? "Stage" : "Stages"}>
-      <p className="mb-4 text-sm text-slate-600">
+      <p className="mb-4 text-sm text-muted">
         {isOneDay
           ? "A one-day race has exactly one stage."
           : "Stages are numbered by date. A published race has at least one."}
       </p>
       <ol>
         {stages.map((stage) => (
-          <li key={stage.id} className="border-b border-blue-200 py-4 first:pt-0 last:border-0 last:pb-0">
+          <li key={stage.id} className="border-b border-primary-line py-4 first:pt-0 last:border-0 last:pb-0">
             <StageItem stage={stage} canEdit={can_edit} />
           </li>
         ))}
@@ -81,7 +81,7 @@ function StageText({ stage }: { stage: OwnStage }) {
       <h3 className="font-semibold">
         Stage {stage.number}: {formatStage(stage)}
       </h3>
-      <p className="text-slate-600">{formatDate(stage.date)}</p>
+      <p className="text-muted">{formatDate(stage.date)}</p>
       <ul className="mt-1 text-sm">
         {stage.waypoints.map((waypoint) => (
           <li key={waypoint.id}>

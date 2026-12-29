@@ -58,7 +58,7 @@ function GuestInvitation() {
     return null;
   }
   return (
-    <p className="mt-2 text-slate-700">
+    <p className="mt-2 text-muted">
       <Link to="/demo-users" className="font-medium underline underline-offset-4">
         Sign in
       </Link>{" "}

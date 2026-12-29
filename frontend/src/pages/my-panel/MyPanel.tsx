@@ -20,7 +20,7 @@ export function CurrentRace({
           {edition.name} {edition.year}
         </Link>
       </h2>
-      <p className="mb-3 text-slate-600">
+      <p className="mb-3 text-muted">
         {formatDateRange(edition.start_date, edition.end_date)}
       </p>
       {edition.next_stage && <NextStage edition={edition} stage={edition.next_stage} />}

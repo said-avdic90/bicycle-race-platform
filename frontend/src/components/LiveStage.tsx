@@ -22,7 +22,7 @@ interface LiveProgressProps {
 
 export function LiveProgress({ stage, live, updatedAt }: LiveProgressProps) {
   return (
-    <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
+    <div className="mb-6 rounded-lg border border-line bg-surface p-4">
       <RaceProgress
         progress={live.progress}
         distanceKm={stage.distance_km}
@@ -39,7 +39,7 @@ export function LiveStage({ stage, live }: { stage: StageDetails; live: LiveDeta
     <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
       <section aria-label="On the road">
         <h2 className="mb-3 text-xl font-semibold">On the road</h2>
-        <ol className="rounded-lg bg-white">
+        <ol className="rounded-lg bg-surface">
           {live.groups.map((group, index) => (
             <GroupItem key={index} group={group} distanceKm={stage.distance_km} />
           ))}
@@ -54,16 +54,16 @@ function GroupItem({ group, distanceKm }: { group: Group; distanceKm: number }) 
   const { entries } = group;
 
   return (
-    <li className="border-b border-slate-200 px-3 py-2 last:border-0">
+    <li className="border-b border-line px-3 py-2 last:border-0">
       <p className="flex justify-between gap-3">
         <span className="font-medium">
           {GROUP_NAMES[group.kind]} ({entries.length})
         </span>
         <span className="tabular-nums">{formatGap(group.gap_seconds)}</span>
       </p>
-      {group.kilometre >= distanceKm && <p className="text-sm text-slate-600">Finished</p>}
+      {group.kilometre >= distanceKm && <p className="text-sm text-muted">Finished</p>}
       <details open={entries.length <= NAMES_SHOWN_AT_ONCE} className="mt-1 text-sm">
-        <summary className="cursor-pointer text-slate-600">Riders</summary>
+        <summary className="cursor-pointer text-muted">Riders</summary>
         <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
           {entries.map((entry) => (
             <li key={entry.id}>
@@ -82,7 +82,7 @@ function VirtualGeneral({ rows }: { rows: LiveDetails["virtual_general"] }) {
   return (
     <section aria-label="Virtual general classification">
       <h2 className="text-xl font-semibold">Virtual general classification</h2>
-      <p className="mb-3 text-sm text-slate-600">
+      <p className="mb-3 text-sm text-muted">
         If the stage ended with these gaps, without time bonuses.
       </p>
       <ResultTable

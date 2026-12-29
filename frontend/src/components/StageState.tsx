@@ -2,10 +2,10 @@ import type { StageSummary } from "../api/races";
 import { STAGE_STATE_NAMES } from "../format";
 
 const COLORS: Record<StageSummary["state"], string> = {
-  scheduled: "text-slate-600",
-  live: "font-semibold text-red-700",
-  provisional: "font-semibold text-amber-800",
-  official: "font-semibold text-green-800",
+  scheduled: "text-muted",
+  live: "font-semibold text-danger",
+  provisional: "font-semibold text-warning",
+  official: "font-semibold text-success",
 };
 
 /** The state in words. The color only supports it. */

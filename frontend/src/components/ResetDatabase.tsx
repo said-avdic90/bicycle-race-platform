@@ -31,7 +31,7 @@ export function ResetDatabase() {
       <dialog
         ref={dialog}
         aria-labelledby="reset-title"
-        className="m-auto max-w-md rounded-lg p-6 text-slate-900 backdrop:bg-slate-900/60"
+        className="m-auto max-w-md rounded-lg p-6 text-ink backdrop:bg-header/60"
       >
         <h2 id="reset-title" className="text-xl font-semibold">
           Reset the database?
@@ -41,7 +41,7 @@ export function ResetDatabase() {
           Everything added since then is deleted for all users. You stay signed in.
         </p>
         {reset.isError && (
-          <p role="alert" className="mt-3 text-red-800">
+          <p role="alert" className="mt-3 text-danger">
             {reset.error.message}
           </p>
         )}

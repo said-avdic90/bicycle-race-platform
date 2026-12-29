@@ -20,7 +20,7 @@ export function DeleteQuestion(props: DeleteQuestionProps) {
         Keep
       </button>
       {error && (
-        <p role="alert" className="w-full text-red-900">
+        <p role="alert" className="w-full text-danger">
           {error.message}
         </p>
       )}

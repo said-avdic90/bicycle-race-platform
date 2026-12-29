@@ -45,7 +45,7 @@ function SignInForm({ demoUser }: { demoUser: DemoUser | undefined }) {
         });
       }}
     >
-      {demoUser && <p className="text-slate-700">Filled in for the demo user {demoUser.name}.</p>}
+      {demoUser && <p className="text-muted">Filled in for the demo user {demoUser.name}.</p>}
       <label className="grid gap-1 font-medium">
         Username
         <input
@@ -69,7 +69,7 @@ function SignInForm({ demoUser }: { demoUser: DemoUser | undefined }) {
         />
       </label>
       {signIn.isError && (
-        <p role="alert" className="text-red-800">
+        <p role="alert" className="text-danger">
           {signIn.error.message}
         </p>
       )}

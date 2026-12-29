@@ -11,9 +11,9 @@ export function EventList({ events }: { events: LiveEvent[] }) {
       {events.length === 0 ? (
         <EmptyMessage>Nothing has been recorded.</EmptyMessage>
       ) : (
-        <ul className="rounded-lg bg-white">
+        <ul className="rounded-lg bg-surface">
           {events.map((event) => (
-            <li key={event.id} className="border-b border-slate-200 px-3 py-2 last:border-0">
+            <li key={event.id} className="border-b border-line px-3 py-2 last:border-0">
               <EventText event={event} />
             </li>
           ))}
@@ -39,7 +39,7 @@ export function EventText({ event }: { event: LiveEvent }) {
           ))}
         </ul>
       )}
-      {event.note && <p className="text-slate-600">{event.note}</p>}
+      {event.note && <p className="text-muted">{event.note}</p>}
     </div>
   );
 }

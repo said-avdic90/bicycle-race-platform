@@ -61,7 +61,7 @@ function RiderSearch({ edition, teams }: { edition: OwnEditionDetails; teams: Te
           onChange={(event) => setText(event.target.value)}
         />
       </label>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-muted">
         A team comes with all its current riders. Bib numbers are given automatically.
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -118,7 +118,7 @@ function AddButton({ name, details, isAdding, onClick }: AddButtonProps) {
         <span className="sr-only">Add </span>
         {name}
       </span>
-      <span className="text-slate-600">{details}</span>
+      <span className="text-muted">{details}</span>
     </button>
   );
 }
@@ -138,10 +138,10 @@ function StartList({ edition }: { edition: OwnEditionDetails }) {
       <ControlProblem error={remove.error} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {[...teams].map(([teamId, entries]) => (
-          <li key={teamId} className="rounded-lg border border-slate-200 bg-white p-4">
+          <li key={teamId} className="rounded-lg border border-line bg-surface p-4">
             <h3 className="mb-2 flex justify-between gap-3 font-semibold">
               {entries[0]?.team_name}
-              <span className="font-normal text-slate-600">{countRiders(entries.length)}</span>
+              <span className="font-normal text-muted">{countRiders(entries.length)}</span>
             </h3>
             <ul>
               {entries.map((entry) => (
@@ -170,7 +170,7 @@ interface EntryRowProps {
 function EntryRow({ entry, isRemoving, onRemove }: EntryRowProps) {
   return (
     <li className="flex items-center gap-3">
-      <span className="w-8 text-right text-slate-600 tabular-nums">{entry.bib_number}</span>
+      <span className="w-8 text-right text-muted tabular-nums">{entry.bib_number}</span>
       <span className="grow">{entry.rider_name}</span>
       {onRemove && (
         <button

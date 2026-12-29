@@ -27,7 +27,7 @@ export function RaceProgress({ progress, distanceKm, updatedAt, waypoints }: Rac
         <span className="font-semibold tabular-nums">
           {ridden} of {distanceKm} km
         </span>
-        <span className="text-slate-600 tabular-nums">
+        <span className="text-muted tabular-nums">
           {kilometre < distanceKm ? `${left} km to go` : "The first riders have finished"}
         </span>
       </p>
@@ -37,15 +37,15 @@ export function RaceProgress({ progress, distanceKm, updatedAt, waypoints }: Rac
         aria-valuemin={0}
         aria-valuemax={distanceKm}
         aria-valuenow={Math.floor(kilometre)}
-        className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"
+        className="mt-2 h-3 overflow-hidden rounded-full bg-primary-soft"
       >
         <div
-          className="h-full rounded-full bg-blue-700 transition-[width] duration-1000 ease-linear"
+          className="h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear"
           style={{ width: `${(kilometre / distanceKm) * 100}%` }}
         />
       </div>
       {waypoints && <WaypointMarks waypoints={waypoints} distanceKm={distanceKm} />}
-      <p className="mt-1 text-sm text-slate-600 tabular-nums">Updated {seconds} s ago</p>
+      <p className="mt-1 text-sm text-muted tabular-nums">Updated {seconds} s ago</p>
     </div>
   );
 }
@@ -57,11 +57,11 @@ interface WaypointMarksProps {
 
 function WaypointMarks({ waypoints, distanceKm }: WaypointMarksProps) {
   return (
-    <ul aria-label="Sprints and climbs on the way" className="relative h-6 text-xs text-slate-600">
+    <ul aria-label="Sprints and climbs on the way" className="relative h-6 text-xs text-muted">
       {waypoints.map((waypoint) => (
         <li
           key={waypoint.id}
-          className="absolute -translate-x-1/2 border-t-4 border-slate-400 pt-0.5 whitespace-nowrap"
+          className="absolute -translate-x-1/2 border-t-4 border-control pt-0.5 whitespace-nowrap"
           style={{ left: `${(waypoint.kilometre / distanceKm) * 100}%` }}
         >
           {waypoint.kind === "sprint" ? "Sprint" : `Cat. ${waypoint.category}`}

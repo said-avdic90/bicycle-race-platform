@@ -9,9 +9,9 @@ export function Statistics({ items }: StatisticsProps) {
       {items.map(([title, value]) => (
         <div
           key={title}
-          className="flex flex-col-reverse rounded-lg border border-slate-200 bg-white px-4 py-3"
+          className="flex flex-col-reverse rounded-lg border border-line bg-surface px-4 py-3"
         >
-          <dt className="text-sm text-slate-600">{title}</dt>
+          <dt className="text-sm text-muted">{title}</dt>
           <dd className="text-2xl font-semibold tabular-nums">{value ?? "–"}</dd>
         </div>
       ))}

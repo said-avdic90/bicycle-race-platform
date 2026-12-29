@@ -67,19 +67,19 @@ function OwnRaceCard({ edition }: { edition: OwnEdition }) {
   const stages = edition.stage_count === 1 ? "1 stage" : `${edition.stage_count} stages`;
 
   return (
-    <li className="relative rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400">
+    <li className="relative rounded-lg border border-line bg-surface p-4 shadow-sm hover:border-control">
       <h3 className="text-lg font-semibold">
         {/* The link covers the whole card. */}
         <Link to={`/setup/${edition.id}`} className="after:absolute after:inset-0">
           {edition.name} {edition.year}
         </Link>
       </h3>
-      <p className="text-slate-600">
+      <p className="text-muted">
         {edition.start_date && edition.end_date
           ? formatDateRange(edition.start_date, edition.end_date)
           : "No dates yet"}
       </p>
-      <p className="mt-3 border-t border-slate-200 pt-3 text-slate-600">
+      <p className="mt-3 border-t border-line pt-3 text-muted">
         {RACE_TYPE_NAMES[edition.type]}
         {edition.type === "multi_stage" && `, ${stages}`}
         {!edition.can_edit && ". Locked, because it has started."}

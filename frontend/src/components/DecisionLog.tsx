@@ -26,9 +26,9 @@ function Decisions({ stage }: { stage: StageDetails }) {
     return <EmptyMessage>There are no decisions about this stage.</EmptyMessage>;
   }
   return (
-    <ol className="rounded-lg bg-white">
+    <ol className="rounded-lg bg-surface">
       {decisions.data.map((decision) => (
-        <li key={decision.id} className="border-b border-slate-200 px-3 py-2 last:border-0">
+        <li key={decision.id} className="border-b border-line px-3 py-2 last:border-0">
           <p className="font-medium">{decisionText(decision)}</p>
           {decision.entry && (
             <p>
@@ -36,7 +36,7 @@ function Decisions({ stage }: { stage: StageDetails }) {
             </p>
           )}
           {decision.reason && <p>Reason: {decision.reason}</p>}
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             {decision.commissaire_name},{" "}
             <time dateTime={decision.decided_at}>{formatDateTime(decision.decided_at)}</time>
           </p>

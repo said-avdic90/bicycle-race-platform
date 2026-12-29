@@ -57,7 +57,7 @@ export function StandingsView() {
           />
         )}
       </div>
-      <p className="mb-3 text-slate-600">{EXPLANATIONS[classification]}</p>
+      <p className="mb-3 text-muted">{EXPLANATIONS[classification]}</p>
       {standings.data ? (
         <ClassificationTable standings={standings.data} classification={classification} />
       ) : (
@@ -86,7 +86,7 @@ function ClassificationLinks({ current }: { current: Classification }) {
           to={`?${new URLSearchParams({ ...Object.fromEntries(searchParams), classification })}`}
           preventScrollReset
           aria-current={classification === current ? "page" : undefined}
-          className="button-secondary aria-[current]:border-slate-900 aria-[current]:bg-slate-900 aria-[current]:text-white"
+          className="button-secondary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-white"
         >
           {title}
         </Link>

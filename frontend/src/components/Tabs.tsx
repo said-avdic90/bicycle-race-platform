@@ -10,7 +10,7 @@ export function Tabs({ label, tabs }: TabsProps) {
   return (
     <nav
       aria-label={label}
-      className="mt-6 mb-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-300"
+      className="mt-6 mb-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-line"
     >
       {tabs.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end className="tab">

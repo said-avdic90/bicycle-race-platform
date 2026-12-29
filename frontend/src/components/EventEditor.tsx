@@ -20,7 +20,7 @@ export function EventEditor({ stage }: { stage: StageDetails }) {
         {stage.events.length === 0 && <p>Nothing has been recorded.</p>}
         <ul>
           {stage.events.map((event) => (
-            <li key={event.id} className="border-b border-blue-200 py-3 first:pt-0 last:border-0">
+            <li key={event.id} className="border-b border-primary-line py-3 first:pt-0 last:border-0">
               <RecordedEvent stage={stage} event={event} />
             </li>
           ))}

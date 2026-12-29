@@ -81,7 +81,7 @@ function MyStanding({ race }: { race: MyCurrentRace }) {
 function MyStages({ race }: { race: MyCurrentRace }) {
   return (
     <>
-      <p className="mt-6 mb-3 text-slate-600">
+      <p className="mt-6 mb-3 text-muted">
         Your place on every stage. GC is your place in the general classification after it.
       </p>
       <ResultTable
@@ -98,7 +98,7 @@ function MyStages({ race }: { race: MyCurrentRace }) {
               <Link to={`/stages/${stage.stage_id}`} className="profile-link">
                 Stage {stage.stage_number}
               </Link>
-              <span className="block text-sm text-slate-600">
+              <span className="block text-sm text-muted">
                 {STAGE_TYPE_NAMES[stage.stage_type]}
               </span>
             </>

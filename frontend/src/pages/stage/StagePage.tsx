@@ -21,7 +21,7 @@ export function StagePage() {
             </Link>
           </p>
           <h1 className="mt-2 text-3xl font-semibold">Stage {stage.data.number}</h1>
-          <p className="mt-1 mb-6 text-slate-600">{formatDate(stage.data.date)}</p>
+          <p className="mt-1 mb-6 text-muted">{formatDate(stage.data.date)}</p>
         </>
       )}
       <StageOverview stageId={stageId} />

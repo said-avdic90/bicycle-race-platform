@@ -63,7 +63,7 @@ function FavouriteCards() {
 
 function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <li className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+    <li className="rounded-lg border border-accent bg-accent-soft p-4">
       <h3 className="text-lg font-semibold">
         <Star isSaved /> {title}
       </h3>
@@ -77,7 +77,7 @@ function RiderCard({ favourite }: { favourite: Favourites["riders"][number] }) {
 
   return (
     <Card title={<RiderLink {...rider} />}>
-      {team && <p className="text-slate-600">{team.name}</p>}
+      {team && <p className="text-muted">{team.name}</p>}
       <Standing standing={standing} classification="general classification" />
     </Card>
   );
@@ -89,7 +89,7 @@ function RaceCard({ edition }: { edition: EditionSummary }) {
       {edition.next_stage ? (
         <NextStage edition={edition} stage={edition.next_stage} />
       ) : (
-        <p className="text-slate-600">Finished</p>
+        <p className="text-muted">Finished</p>
       )}
     </Card>
   );

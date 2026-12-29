@@ -34,12 +34,12 @@ function RaceSetup({ edition }: { edition: OwnEditionDetails }) {
         <h1 className="text-3xl font-semibold">
           {edition.name} {edition.year}
         </h1>
-        <span className="font-semibold text-slate-600">
+        <span className="font-semibold text-muted">
           {edition.is_published ? "Published" : "Draft"}
         </span>
       </div>
       {edition.start_date && edition.end_date && (
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-muted">
           {formatDateRange(edition.start_date, edition.end_date)}
         </p>
       )}

@@ -33,9 +33,9 @@ function WaypointList({ stage, waypoints, correction }: WaypointsProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {waypoints.map((waypoint) => (
-        <li key={waypoint.id} className="rounded-lg border border-slate-200 bg-white p-4">
+        <li key={waypoint.id} className="rounded-lg border border-line bg-surface p-4">
           <h3 className="font-semibold">{formatWaypoint(waypoint)}</h3>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             {waypoint.kilometre} km of {stage.distance_km} km
           </p>
           <ol className="mt-2 grid gap-1">
@@ -46,7 +46,7 @@ function WaypointList({ stage, waypoints, correction }: WaypointsProps) {
                   <RiderLink id={place.entry.rider_id} name={place.entry.rider_name} />
                 </span>
                 {givesPoints && (
-                  <span className="whitespace-nowrap text-slate-600">
+                  <span className="whitespace-nowrap text-muted">
                     {place.points === 1 ? "1 point" : `${place.points} points`}
                   </span>
                 )}

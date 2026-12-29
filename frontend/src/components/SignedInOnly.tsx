@@ -17,7 +17,7 @@ export function SignedInOnly() {
     return (
       <>
         <h1 className="text-3xl font-semibold">Sign in to see this page</h1>
-        <p className="mt-2 text-slate-700">
+        <p className="mt-2 text-muted">
           Races, results, standings and profiles are for signed-in users.
         </p>
         <Link to="/demo-users" className="button-primary mt-6 inline-block">

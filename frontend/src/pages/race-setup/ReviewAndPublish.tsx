@@ -31,8 +31,8 @@ function Review({ edition }: { edition: OwnEditionDetails }) {
     <ControlPanel title="Review and publish">
       <dl>
         {facts.map(([name, value]) => (
-          <div key={name} className="flex justify-between gap-3 border-b border-blue-200 py-2">
-            <dt className="text-slate-600">{name}</dt>
+          <div key={name} className="flex justify-between gap-3 border-b border-primary-line py-2">
+            <dt className="text-muted">{name}</dt>
             <dd>{value}</dd>
           </div>
         ))}

@@ -24,7 +24,7 @@ export function UnofficialTopTen({ stage }: { stage: StageDetails }) {
   return (
     <>
       <h2 className="text-xl font-semibold">Unofficial top 10</h2>
-      <p className="mb-3 text-slate-600">
+      <p className="mb-3 text-muted">
         The commissaire is reviewing the result. It can still change.
       </p>
       <ResultTable caption="Unofficial top 10" valueTitles={["Gap"]} rows={stage.top_ten}>
@@ -60,7 +60,7 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
   return (
     <>
       <h2 className="text-xl font-semibold">Unofficial result</h2>
-      <p className="mb-3 text-slate-600">
+      <p className="mb-3 text-muted">
         Only media and commissaires see all of it before it is confirmed.
       </p>
       {canCorrect ? (

@@ -54,7 +54,7 @@ function CorrectionForm(props: WaypointCorrectionProps & { onClose: () => void }
   return (
     <form
       onSubmit={submit}
-      className="mt-4 grid gap-4 rounded-md border border-blue-300 bg-blue-50 p-4"
+      className="mt-4 grid gap-4 rounded-md border border-primary-line bg-primary-soft p-4"
     >
       <RiderPicker
         label="Rider"
@@ -72,7 +72,7 @@ function CorrectionForm(props: WaypointCorrectionProps & { onClose: () => void }
               min={1}
               required={!hasNoPlace}
               disabled={hasNoPlace}
-              className="text-field mt-1 w-full disabled:bg-slate-100"
+              className="text-field mt-1 w-full disabled:bg-page"
               value={hasNoPlace ? "" : place}
               onChange={(event) => setPlace(event.target.value)}
             />

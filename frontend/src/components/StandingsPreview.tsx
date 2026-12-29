@@ -30,14 +30,14 @@ function Effect({ stage, preview }: { stage: StageDetails; preview: Preview }) {
 
   if (stages_after < stage.number) {
     return (
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted">
         The standings stay the same until every earlier stage is official.
       </p>
     );
   }
   return (
     <>
-      <p className="mb-2 text-sm text-slate-600">
+      <p className="mb-2 text-sm text-muted">
         {stages_before === 0
           ? `The standings after stage ${stages_after}. The public sees none now.`
           : `The standings after stage ${stages_after}, compared with those after stage ${stages_before}.`}
@@ -85,7 +85,7 @@ function OldPosition(props: { position: number; oldPosition: number | null }) {
   const isUp = position < oldPosition;
   return (
     <>
-      <span aria-hidden="true" className={isUp ? "text-green-800" : "text-red-800"}>
+      <span aria-hidden="true" className={isUp ? "text-success" : "text-danger"}>
         {isUp ? "▲" : "▼"}
       </span>
       <span className="sr-only">{isUp ? "Up from" : "Down from"}</span> {oldPosition}

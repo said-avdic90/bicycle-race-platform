@@ -26,7 +26,7 @@ export function StagesView() {
 
 function StageItem({ stage }: { stage: EditionDetails["stages"][number] }) {
   return (
-    <li className="relative grid gap-x-6 rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400 sm:grid-cols-2">
+    <li className="relative grid gap-x-6 rounded-lg border border-line bg-surface p-4 hover:border-control sm:grid-cols-2">
       <div>
         <h2 className="font-semibold">
           <Link to={`/stages/${stage.id}`} className="after:absolute after:inset-0">
@@ -34,12 +34,12 @@ function StageItem({ stage }: { stage: EditionDetails["stages"][number] }) {
           </Link>
         </h2>
         <p>{formatStage(stage)}</p>
-        <p className="text-slate-600">{formatDate(stage.date)}</p>
+        <p className="text-muted">{formatDate(stage.date)}</p>
       </div>
       <p className="mt-2 sm:mt-0">
         {stage.winner ? (
           <>
-            <span className="block text-slate-600">Winner</span>
+            <span className="block text-muted">Winner</span>
             <RiderName entry={stage.winner} />
           </>
         ) : (

@@ -30,7 +30,7 @@ export function RiderPage() {
         <FavouriteButton kind="rider" id={rider.data.id} />
       </div>
       <p className="mt-1">{team ? <TeamLink {...team} /> : "Without a team"}</p>
-      <p className="text-slate-600">
+      <p className="text-muted">
         {RIDER_TYPE_NAMES[type]}, born {formatDate(birthDate)}
       </p>
       <Statistics
@@ -50,7 +50,7 @@ export function RiderPage() {
               <p>
                 {describeRiderRace(race)}
                 {race.team.id !== team?.id && (
-                  <span className="block text-sm text-slate-600">Rode for {race.team.name}</span>
+                  <span className="block text-sm text-muted">Rode for {race.team.name}</span>
                 )}
               </p>
               {race.edition.type === "multi_stage" && race.stages.length > 0 && (
