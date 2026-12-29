@@ -17,7 +17,7 @@ from app.domain.simulator import RoadGroup, take_snapshot
 from app.domain.stage_results import finishers_in_order, gaps_to_winner
 from app.domain.types import StageState
 from app.models import Stage
-from app.services.simulation import write_stage_script
+from app.services.simulation import find_abandons, write_stage_script
 from app.services.stage_control import stage_clock
 from app.services.standings import load_edition_data, result_data
 
@@ -40,12 +40,13 @@ def find_live_race(session: Session, stage: Stage, now: datetime) -> LiveRace | 
     if stage.state is not StageState.LIVE:
         return None
     script = write_stage_script(session, stage)
+    abandons = find_abandons(session, stage)
     clock = stage_clock(stage)
     race_seconds = clock.race_seconds(now)
     sample_seconds = SPEED_SAMPLE_SECONDS * clock.speed if clock.started_at else 0
 
-    groups = take_snapshot(script, race_seconds, abandons={}).groups
-    later_groups = take_snapshot(script, race_seconds + sample_seconds, abandons={}).groups
+    groups = take_snapshot(script, race_seconds, abandons).groups
+    later_groups = take_snapshot(script, race_seconds + sample_seconds, abandons).groups
     kilometre = groups[0].kilometre
     return LiveRace(
         groups=groups,

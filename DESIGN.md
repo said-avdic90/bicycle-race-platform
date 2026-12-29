@@ -201,7 +201,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `entry` | Edition, rider, team at that time, bib number |
 | `stage_result` | Stage, entry, status, position, time |
 | `waypoint_result` | Waypoint, entry, position |
-| `live_event`, `live_event_entry` | Stage, kind, kilometre, note. The second table lists the riders involved |
+| `live_event`, `live_event_entry` | Stage, kind, kilometre, note, version. The second table lists the riders involved |
 | `decision_log` | Stage, corrected rider or waypoint, commissaire, time, old value, new value, reason |
 | `account`, `session` | Name, username, password hash, role, linked rider or team. A session belongs to one account and expires after 7 days |
 | `favourite` | Account, and one rider, team or race |
@@ -209,7 +209,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 - **Standings are not stored.** They are calculated from official results when someone asks for them.
 - **Times are whole seconds,** stored as integers. Kilometres have one decimal.
 - **The database protects the key rules:** one result per rider and stage, one entry per rider and edition, unique bib numbers and positions, and a decision log that cannot be changed or deleted.
-- **Every stage has a version number.** If two commissaires change the same stage, the second gets a warning and does not overwrite the first.
+- **Every stage and live event has a version number.** If two commissaires change the same one, the second gets a warning and does not overwrite the first.
 
 ### 2.3 API
 

@@ -12,36 +12,39 @@ type Group = LiveDetails["groups"][number];
 const NAMES_SHOWN_AT_ONCE = 5;
 const ROWS_SHOWN_AT_ONCE = 10;
 
-interface LiveStageProps {
+interface LiveProgressProps {
   stage: StageDetails;
   live: LiveDetails;
   updatedAt: number;
 }
 
-export function LiveStage({ stage, live, updatedAt }: LiveStageProps) {
+export function LiveProgress({ stage, live, updatedAt }: LiveProgressProps) {
   return (
-    <>
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
-        <RaceProgress
-          progress={live.progress}
-          distanceKm={stage.distance_km}
-          updatedAt={updatedAt}
-          waypoints={stage.waypoints}
-        />
-        {!live.clock.is_running && <p className="mt-2 font-medium">The stage is paused.</p>}
-      </div>
-      <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
-        <section aria-label="On the road">
-          <h2 className="mb-3 text-xl font-semibold">On the road</h2>
-          <ol className="rounded-lg bg-white">
-            {live.groups.map((group, index) => (
-              <GroupItem key={index} group={group} distanceKm={stage.distance_km} />
-            ))}
-          </ol>
-        </section>
-        {stage.edition_type === "multi_stage" && <VirtualGeneral rows={live.virtual_general} />}
-      </div>
-    </>
+    <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
+      <RaceProgress
+        progress={live.progress}
+        distanceKm={stage.distance_km}
+        updatedAt={updatedAt}
+        waypoints={stage.waypoints}
+      />
+      {!live.clock.is_running && <p className="mt-2 font-medium">The stage is paused.</p>}
+    </div>
+  );
+}
+
+export function LiveStage({ stage, live }: { stage: StageDetails; live: LiveDetails }) {
+  return (
+    <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
+      <section aria-label="On the road">
+        <h2 className="mb-3 text-xl font-semibold">On the road</h2>
+        <ol className="rounded-lg bg-white">
+          {live.groups.map((group, index) => (
+            <GroupItem key={index} group={group} distanceKm={stage.distance_km} />
+          ))}
+        </ol>
+      </section>
+      {stage.edition_type === "multi_stage" && <VirtualGeneral rows={live.virtual_general} />}
+    </div>
   );
 }
 

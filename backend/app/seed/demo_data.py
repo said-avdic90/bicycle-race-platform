@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.domain.types import LiveEventKind, Role, StageState, WaypointKind
+from app.domain.types import Role, StageState, WaypointKind
 from app.models import (
     Account,
     Base,
@@ -199,35 +199,30 @@ def create_stage(
 
 def ride_stage(session: Session, stage: Stage, demo_stage: DemoStage) -> None:
     """Let the simulator ride the whole stage and make its result official."""
-    abandons = record_events(session, stage, demo_stage)
-    finish_stage(session, stage, abandons)
+    record_events(session, stage, demo_stage)
+    finish_stage(session, stage)
     stage.state = StageState.OFFICIAL
     session.flush()
 
 
-def record_events(session: Session, stage: Stage, demo_stage: DemoStage) -> dict[int, float]:
-    """Save the live events and return where each rider abandoned."""
+def record_events(session: Session, stage: Stage, demo_stage: DemoStage) -> None:
     rows = session.execute(
         select(Rider.name, Entry.id)
         .join(Entry, Entry.rider_id == Rider.id)
         .where(Entry.edition_id == stage.edition_id)
     )
     entry_ids = {name: entry_id for name, entry_id in rows}
-    abandons: dict[int, float] = {}
-    for demo_event in demo_stage.events:
-        event = LiveEvent(
+    session.add_all(
+        LiveEvent(
             stage_id=stage.id,
             kind=demo_event.kind,
             kilometre=demo_event.kilometre,
             note=demo_event.note,
+            entries=[LiveEventEntry(entry_id=entry_ids[name]) for name in demo_event.riders],
         )
-        session.add(event)
-        session.flush()
-        for name in demo_event.riders:
-            session.add(LiveEventEntry(live_event_id=event.id, entry_id=entry_ids[name]))
-            if demo_event.kind is LiveEventKind.ABANDON:
-                abandons[entry_ids[name]] = demo_event.kilometre
-    return abandons
+        for demo_event in demo_stage.events
+    )
+    session.flush()
 
 
 def save_favourites(session: Session, everyone: People) -> None:

@@ -58,6 +58,12 @@ def last_finish_seconds(script: StageScript, abandons: Mapping[int, float]) -> i
     return max(finishes, default=0)
 
 
+def final_snapshot(script: StageScript, abandons: Mapping[int, float]) -> StageSnapshot:
+    """The end of the stage for everyone."""
+    # A rider who abandoned may have passed a sprint or climb after the last finish.
+    return take_snapshot(script, last_finish_seconds(script, abandons={}), abandons)
+
+
 def results_so_far(
     script: StageScript, riding: Mapping[int, Track], race_seconds: int
 ) -> tuple[StageResultData, ...]:

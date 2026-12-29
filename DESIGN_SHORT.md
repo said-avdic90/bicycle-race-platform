@@ -93,7 +93,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 
 - **The classification engine and the simulator are plain Python functions,** tested directly against the business rules.
 - **The simulator is a calculation, not a background process.** The API works out the state of the race from the stage clock on each request, so a restart loses nothing.
-- **Every stage has a version number,** so two commissaires cannot overwrite each other.
+- **Every stage and live event has a version number,** so two commissaires cannot overwrite each other.
 - **Simulation speeds** are ×1, ×10, ×30 and ×60, and a stage starts at ×30. A 140 km stage takes about 7 minutes at that speed.
 
 **Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result`, `live_event` and `live_event_entry`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.

@@ -1,49 +1,16 @@
-from string import ascii_uppercase
-
 import pytest
 from conftest import CurrentTime, sign_in
-from factories import FOUR_HOURS, add_edition, add_entries, add_results
+from factories import add_edition, add_entries
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from live_helpers import ONE_DAY, RIDERS, page_of, set_clock, start
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.domain.types import Role, StageState
 from app.models import Edition, Stage, StageResult
 
-SCHEDULED, OFFICIAL = StageState.SCHEDULED, StageState.OFFICIAL
-RIDERS = ascii_uppercase[:12]
-# Longer than any stage takes at the slowest speed.
-ONE_DAY = 24 * 60 * 60
-
-
-@pytest.fixture
-def stage(session: Session) -> Stage:
-    """Stage 2 of a tour with 12 riders. Rider A won stage 1 and leads."""
-    edition = add_edition(session, "Test Tour", [OFFICIAL, SCHEDULED, SCHEDULED])
-    add_entries(session, edition, *RIDERS)
-    finishers = [(name, FOUR_HOURS + 10 * index) for index, name in enumerate(RIDERS)]
-    add_results(session, edition, 1, *finishers)
-    return edition.stages[1]
-
-
-def start(browser: TestClient, stage: Stage) -> int:
-    return browser.post(f"/api/v1/stages/{stage.id}/start").status_code
-
-
-def set_clock(
-    browser: TestClient, stage: Stage, *, is_running: bool, speed: int, version: int | None = None
-) -> int:
-    change = {
-        "version": version or page_of(browser, stage)["version"],
-        "is_running": is_running,
-        "speed": speed,
-    }
-    return browser.patch(f"/api/v1/stages/{stage.id}/clock", json=change).status_code
-
-
-def page_of(browser: TestClient, stage: Stage) -> dict:
-    return browser.get(f"/api/v1/stages/{stage.id}").json()
+SCHEDULED = StageState.SCHEDULED
 
 
 def saved_results(session: Session, stage: Stage) -> int:

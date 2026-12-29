@@ -17,7 +17,7 @@ from app.api.schemas import (
 from app.domain.live_race import GroupKind, RiderGap
 from app.domain.permissions import Permission
 from app.domain.scoring import waypoint_points
-from app.domain.types import ClockSpeed, RaceType, ResultStatus, WaypointKind
+from app.domain.types import ClockSpeed, LiveEventKind, RaceType, ResultStatus, WaypointKind
 from app.models import Stage, Waypoint
 from app.services.live_stage import LiveRace
 from app.services.stage_control import change_clock, start_stage
@@ -77,6 +77,15 @@ class ClockChange(Clock):
     version: int
 
 
+class EventDetails(BaseModel):
+    id: int
+    version: int
+    kind: LiveEventKind
+    kilometre: float
+    note: str | None
+    entries: list[EntrySummary]
+
+
 class StageDetails(StageSummary):
     version: int
     edition_id: int
@@ -92,6 +101,8 @@ class StageDetails(StageSummary):
     top_ten: list[GapRow]
     # Empty unless the stage is live.
     live: LiveDetails | None
+    # The latest first.
+    events: list[EventDetails]
 
 
 # The answer includes the full live stage.
@@ -132,6 +143,17 @@ def get_stage(stage_id: int, session: DatabaseSession, now: CurrentTime) -> Stag
         live=live_details(stage, overview.live_race, overview.virtual_general, entries)
         if overview.live_race
         else None,
+        events=[
+            EventDetails(
+                id=event.id,
+                version=event.version,
+                kind=event.kind,
+                kilometre=event.kilometre,
+                note=event.note,
+                entries=[entries[rider.entry_id] for rider in event.entries],
+            )
+            for event in stage.events
+        ],
     )
 
 

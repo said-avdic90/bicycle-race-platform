@@ -18,6 +18,11 @@
   @apply cursor-pointer rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:cursor-wait disabled:opacity-60;
 }
 
+/* One of several buttons, of which exactly one is chosen. */
+@utility button-choice {
+  @apply button-secondary aria-pressed:border-slate-900 aria-pressed:bg-slate-900 aria-pressed:text-white;
+}
+
 @utility text-field {
   @apply rounded-md border border-slate-400 bg-white px-3 py-2 font-normal;
 }

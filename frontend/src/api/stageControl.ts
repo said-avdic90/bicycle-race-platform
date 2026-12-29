@@ -14,7 +14,7 @@ export function useChangeClock(stageId: number) {
   return useStageChange((change: ClockChange) => send("PATCH", `/stages/${stageId}/clock`, change));
 }
 
-function useStageChange<Input>(change: (input: Input) => Promise<void>) {
+export function useStageChange<Input>(change: (input: Input) => Promise<void>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: change,

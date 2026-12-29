@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 from app.services.errors import (
     ConflictError,
     DatabaseUnavailableError,
+    InvalidRequestError,
     NotAllowedError,
     NotFoundError,
     NotSignedInError,
@@ -17,6 +18,7 @@ from app.services.errors import (
 STATUS_BY_ERROR: dict[type[ServiceError], HTTPStatus] = {
     ConflictError: HTTPStatus.CONFLICT,
     DatabaseUnavailableError: HTTPStatus.SERVICE_UNAVAILABLE,
+    InvalidRequestError: HTTPStatus.UNPROCESSABLE_CONTENT,
     NotAllowedError: HTTPStatus.FORBIDDEN,
     NotFoundError: HTTPStatus.NOT_FOUND,
     NotSignedInError: HTTPStatus.UNAUTHORIZED,

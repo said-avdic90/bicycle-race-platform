@@ -1,4 +1,5 @@
 import type { RiderType } from "./api/profiles";
+import type { LiveEventKind } from "./api/liveEvents";
 import type { GroupKind, ResultStatus, StageSummary } from "./api/races";
 import type { Role } from "./api/session";
 
@@ -35,6 +36,13 @@ export const GROUP_NAMES: Record<GroupKind, string> = {
   chasers: "Chasers",
   peloton: "Peloton",
   dropped: "Dropped",
+};
+
+export const EVENT_NAMES: Record<LiveEventKind, string> = {
+  attack: "Attack",
+  crash: "Crash",
+  abandon: "Abandon",
+  note: "Note",
 };
 
 export const RESULT_STATUS_NAMES: Record<ResultStatus, string> = {

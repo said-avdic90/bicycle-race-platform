@@ -3,7 +3,7 @@ from typing import Any
 
 from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.types import LiveEventKind, ResultStatus
 from app.models.base import Base, Kilometres, PrimaryKey
@@ -56,6 +56,12 @@ class LiveEvent(Base):
     kind: Mapped[LiveEventKind]
     kilometre: Mapped[Kilometres]
     note: Mapped[str | None]
+    # Increases on every change, so that two commissaires cannot overwrite each other.
+    version: Mapped[int] = mapped_column(default=1)
+
+    entries: Mapped[list["LiveEventEntry"]] = relationship(
+        order_by="LiveEventEntry.entry_id", cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class LiveEventEntry(Base):

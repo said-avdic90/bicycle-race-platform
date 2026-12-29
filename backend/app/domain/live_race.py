@@ -1,6 +1,6 @@
 """What viewers see during a stage, worked out from the groups on the road."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -37,6 +37,14 @@ def group_kinds(groups: Sequence[RoadGroup]) -> list[GroupKind]:
         return GroupKind.BREAKAWAY if index == 0 else GroupKind.CHASERS
 
     return [kind(index) for index in range(len(groups))]
+
+
+def kilometres_reached(
+    groups: Iterable[RoadGroup], abandons: Mapping[int, float]
+) -> dict[int, float]:
+    """How far each rider has come: where their group is, or where they left the race."""
+    on_the_road = {entry_id: group.kilometre for group in groups for entry_id in group.entry_ids}
+    return on_the_road | dict(abandons)
 
 
 def road_order(groups: Iterable[RoadGroup]) -> list[RiderGap]:

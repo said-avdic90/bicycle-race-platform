@@ -11,7 +11,7 @@ from app.domain.types import ClockSpeed, StageState
 from app.models import Edition, Stage
 from app.services.editions import find_stage
 from app.services.errors import ConflictError
-from app.services.simulation import find_starters, finish_stage, write_stage_script
+from app.services.simulation import find_abandons, find_starters, finish_stage, write_stage_script
 
 
 def start_stage(session: Session, stage_id: int, now: datetime) -> None:
@@ -65,14 +65,15 @@ def finish_ended_stages(session: Session, now: datetime) -> None:
             stage = lock_stage(session, live_stage.id)
             # Another request may have done it while this one waited for the lock.
             if stage.state is StageState.LIVE:
-                finish_stage(session, stage, abandons={})
+                finish_stage(session, stage)
                 stage.state = StageState.PROVISIONAL
             session.commit()
 
 
 def has_ended(session: Session, stage: Stage, now: datetime) -> bool:
     script = write_stage_script(session, stage)
-    return stage_clock(stage).race_seconds(now) >= last_finish_seconds(script, abandons={})
+    last_finish = last_finish_seconds(script, find_abandons(session, stage))
+    return stage_clock(stage).race_seconds(now) >= last_finish
 
 
 def lock_stage(session: Session, stage_id: int) -> Stage:

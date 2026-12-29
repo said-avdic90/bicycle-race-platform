@@ -176,6 +176,41 @@ export interface paths {
         patch: operations["patch_clock_api_v1_stages__stage_id__clock_patch"];
         trace?: never;
     };
+    "/api/v1/stages/{stage_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Event */
+        post: operations["post_event_api_v1_stages__stage_id__events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Event */
+        delete: operations["remove_event_api_v1_events__event_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Event */
+        patch: operations["patch_event_api_v1_events__event_id__patch"];
+        trace?: never;
+    };
     "/api/v1/riders/{rider_id}": {
         parameters: {
             query?: never;
@@ -362,6 +397,32 @@ export interface components {
             /** Team Name */
             team_name: string;
         };
+        /** EventChange */
+        EventChange: {
+            kind: components["schemas"]["LiveEventKind"];
+            /** Entry Ids */
+            entry_ids: number[];
+            /** Kilometre */
+            kilometre: number | null;
+            /** Note */
+            note: string | null;
+            /** Version */
+            version: number;
+        };
+        /** EventDetails */
+        EventDetails: {
+            /** Id */
+            id: number;
+            /** Version */
+            version: number;
+            kind: components["schemas"]["LiveEventKind"];
+            /** Kilometre */
+            kilometre: number;
+            /** Note */
+            note: string | null;
+            /** Entries */
+            entries: components["schemas"]["EntrySummary"][];
+        };
         /** GapRow */
         GapRow: {
             /** Position */
@@ -413,6 +474,21 @@ export interface components {
             groups: components["schemas"]["GroupDetails"][];
             /** Virtual General */
             virtual_general: components["schemas"]["GapRow"][];
+        };
+        /**
+         * LiveEventKind
+         * @enum {string}
+         */
+        LiveEventKind: "attack" | "crash" | "abandon" | "note";
+        /** NewEvent */
+        NewEvent: {
+            kind: components["schemas"]["LiveEventKind"];
+            /** Entry Ids */
+            entry_ids: number[];
+            /** Kilometre */
+            kilometre: number | null;
+            /** Note */
+            note: string | null;
         };
         /** PointsRow */
         PointsRow: {
@@ -560,6 +636,8 @@ export interface components {
             /** Top Ten */
             top_ten: components["schemas"]["GapRow"][];
             live: components["schemas"]["LiveDetails"] | null;
+            /** Events */
+            events: components["schemas"]["EventDetails"][];
         };
         /** StageRow */
         StageRow: {
@@ -1070,6 +1148,107 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ClockChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_event_api_v1_stages__stage_id__events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_event_api_v1_events__event_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_event_api_v1_events__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChange"];
             };
         };
         responses: {

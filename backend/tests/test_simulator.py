@@ -1,6 +1,7 @@
 """The simulator makes up the race, so these tests check what must hold on every stage."""
 
 from collections import Counter
+from dataclasses import replace
 from functools import cache
 from itertools import pairwise
 from statistics import mean
@@ -8,7 +9,12 @@ from statistics import mean
 import pytest
 
 from app.domain.rider_abilities import Starter
-from app.domain.simulator import StageSnapshot, take_snapshot
+from app.domain.simulator import (
+    StageSnapshot,
+    final_snapshot,
+    last_finish_seconds,
+    take_snapshot,
+)
 from app.domain.stage_results import check_finish_order
 from app.domain.stage_script import (
     GROUP_GAP_SECONDS,
@@ -199,6 +205,28 @@ def test_LIVE_6_stage_ends_when_the_only_rider_still_on_the_road_abandons() -> N
 
     assert not take_snapshot(script, race_seconds, abandons={}).is_over
     assert take_snapshot(script, race_seconds, abandons={last: 139.0}).is_over
+
+
+def test_LIVE_6_last_riders_keep_a_climb_passed_after_the_others_finished() -> None:
+    climb = PlannedWaypoint(CLIMB_ID, WaypointKind.CLIMB, 1, 139.9)
+    script = write_script(replace(STAGES[-1], waypoints=(climb,)), starters())
+    last_seconds = finish_seconds(script)
+    abandons = {
+        entry_id: climb.kilometre
+        for entry_id, track in script.passing_seconds.items()
+        if track[-1] == last_seconds
+    }
+    checkpoint = script.checkpoints_km.index(climb.kilometre)
+    others_finished = last_finish_seconds(script, abandons)
+    # Without this, the test would prove nothing.
+    assert all(
+        script.passing_seconds[entry_id][checkpoint] > others_finished for entry_id in abandons
+    )
+
+    snapshot = final_snapshot(script, abandons)
+
+    assert snapshot.waypoint_orders[CLIMB_ID] == script.waypoint_orders[CLIMB_ID]
+    assert len(snapshot.results) == len(script.passing_seconds) - len(abandons)
 
 
 @pytest.mark.parametrize(

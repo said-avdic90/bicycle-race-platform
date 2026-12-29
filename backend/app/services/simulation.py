@@ -6,10 +6,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.rider_abilities import Starter
-from app.domain.simulator import StageSnapshot, last_finish_seconds, take_snapshot
+from app.domain.simulator import StageSnapshot, final_snapshot, last_finish_seconds
 from app.domain.stage_script import PlannedWaypoint, StagePlan, StageScript, write_script
-from app.domain.types import ResultStatus
-from app.models import Entry, Rider, Stage, StageResult, Waypoint, WaypointResult
+from app.domain.types import LiveEventKind, ResultStatus
+from app.models import (
+    Entry,
+    LiveEvent,
+    LiveEventEntry,
+    Rider,
+    Stage,
+    StageResult,
+    Waypoint,
+    WaypointResult,
+)
 
 
 def write_stage_script(session: Session, stage: Stage) -> StageScript:
@@ -49,12 +58,26 @@ def find_starters(session: Session, stage: Stage) -> Sequence[Starter]:
     return [Starter(entry_id, rider_id, rider_type) for entry_id, rider_id, rider_type in rows]
 
 
-def finish_stage(session: Session, stage: Stage, abandons: Mapping[int, float]) -> None:
+def find_abandons(
+    session: Session, stage: Stage, except_event_id: int | None = None
+) -> dict[int, float]:
+    """The kilometre at which each entry left the race on this stage (LIVE-6)."""
+    query = (
+        select(LiveEventEntry.entry_id, LiveEvent.kilometre)
+        .join(LiveEvent, LiveEvent.id == LiveEventEntry.live_event_id)
+        .where(LiveEvent.stage_id == stage.id, LiveEvent.kind == LiveEventKind.ABANDON)
+    )
+    if except_event_id is not None:
+        query = query.where(LiveEvent.id != except_event_id)
+    return {entry_id: kilometre for entry_id, kilometre in session.execute(query)}
+
+
+def finish_stage(session: Session, stage: Stage) -> None:
     """Save the results of a stage that is over and stop its clock."""
     script = write_stage_script(session, stage)
-    last_finish = last_finish_seconds(script, abandons)
-    save_results(session, stage, take_snapshot(script, last_finish, abandons), abandons)
-    stage.clock_elapsed_seconds = last_finish
+    abandons = find_abandons(session, stage)
+    save_results(session, stage, final_snapshot(script, abandons), abandons)
+    stage.clock_elapsed_seconds = last_finish_seconds(script, abandons)
     stage.clock_started_at = None
 
 

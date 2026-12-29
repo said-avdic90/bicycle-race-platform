@@ -83,10 +83,10 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 
 - **LIVE-1** The live page refreshes every 10 seconds.
 - **LIVE-2** The simulator provides kilometres, groups, gaps, the order at sprints and climbs, and finish times. It never records events or makes decisions.
-- **LIVE-3** Only a commissaire records live events: attack, crash, abandon or note. Each event has a kilometre, filled in automatically and editable.
-- **LIVE-4** An attack or abandon needs at least one rider. For a crash or note, riders are optional.
+- **LIVE-3** Only a commissaire records live events: attack, crash, abandon or note. Each event has a kilometre, filled in automatically and editable. The automatic one is where the riders of the event are, or the first rider if there are none. An event cannot be ahead of its riders.
+- **LIVE-4** An attack or abandon needs at least one rider. For a crash or note, riders are optional. A note needs a text.
 - **LIVE-5** New events can be added only while the stage is live. Existing ones can be edited or deleted until the stage is official.
-- **LIVE-6** An abandon sets the rider's status to DNF and removes them from the groups. They keep their place at sprints and climbs passed before that kilometre and get none after it. Deleting it while the stage is live undoes this. After the finish, the status changes only through a correction (COR-1).
+- **LIVE-6** An abandon sets the rider's status to DNF and removes them from the groups. They keep their place at sprints and climbs passed before that kilometre and get none after it. Deleting it while the stage is live undoes this. After the finish, the status changes only through a correction (COR-1). A rider can abandon only once, and not after reaching the finish.
 - **LIVE-7** Attacks, crashes and notes never affect results or standings.
 - **LIVE-8** The live top 10 is the order on the road. After the finish it is marked "Unofficial" until the stage is confirmed.
 - **LIVE-9** The virtual general classification is the official one plus the current gaps on the road. It leaves out the current stage's time bonuses. Riders who are level keep their official order.

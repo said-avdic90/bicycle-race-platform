@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.domain.types import ClockSpeed, RaceType, StageState, StageType, WaypointKind
 from app.models.base import Base, Kilometres, PrimaryKey
 from app.models.people import Rider, Team
-from app.models.results import StageResult, WaypointResult
+from app.models.results import LiveEvent, StageResult, WaypointResult
 
 ALLOWED_SPEEDS = ", ".join(str(speed.value) for speed in ClockSpeed)
 
@@ -64,6 +64,10 @@ class Stage(Base):
     waypoints: Mapped[list["Waypoint"]] = relationship(order_by="Waypoint.kilometre", viewonly=True)
     results: Mapped[list[StageResult]] = relationship(
         order_by=(StageResult.position, StageResult.status, StageResult.entry_id), viewonly=True
+    )
+    # The latest first.
+    events: Mapped[list[LiveEvent]] = relationship(
+        order_by=(LiveEvent.kilometre.desc(), LiveEvent.id.desc()), viewonly=True
     )
 
     # SQLAlchemy increases the version on every change and rejects one based on an old version.

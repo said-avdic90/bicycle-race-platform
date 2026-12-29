@@ -9,6 +9,7 @@ from alembic.config import Config
 from factories import FOUR_HOURS, PASSWORD, add_edition, add_entries, add_results, make_account
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from live_helpers import RIDERS
 from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
@@ -16,7 +17,7 @@ from app.api.dependencies import get_current_time, get_database_session
 from app.database import create_database_engine
 from app.domain.types import Role, StageState
 from app.main import create_app
-from app.models import Edition
+from app.models import Edition, Stage
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
 
@@ -127,3 +128,15 @@ def recreate_database(url: URL) -> None:
         connection.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
         connection.execute(text(f'CREATE DATABASE "{url.database}"'))
     server.dispose()
+
+
+@pytest.fixture
+def stage(session: Session) -> Stage:
+    """Stage 2 of a tour with 12 riders. Rider A won stage 1 and leads."""
+    edition = add_edition(
+        session, "Test Tour", [StageState.OFFICIAL, StageState.SCHEDULED, StageState.SCHEDULED]
+    )
+    add_entries(session, edition, *RIDERS)
+    finishers = [(name, FOUR_HOURS + 10 * index) for index, name in enumerate(RIDERS)]
+    add_results(session, edition, 1, *finishers)
+    return edition.stages[1]

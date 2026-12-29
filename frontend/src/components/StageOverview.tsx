@@ -1,6 +1,9 @@
 import { type StageDetails, useStage } from "../api/races";
+import { useSession } from "../api/session";
 import { formatGap, formatStage, formatTime, RESULT_STATUS_NAMES } from "../format";
-import { LiveStage } from "./LiveStage";
+import { EventEditor } from "./EventEditor";
+import { EventList } from "./EventList";
+import { LiveProgress, LiveStage } from "./LiveStage";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "./Messages";
 import { RiderLink } from "./ProfileLinks";
 import { ResultTable, RiderName } from "./ResultTable";
@@ -11,6 +14,7 @@ type Waypoint = StageDetails["waypoints"][number];
 
 export function StageOverview({ stageId }: { stageId: string }) {
   const stage = useStage(stageId);
+  const session = useSession();
 
   if (stage.isPending) {
     return <LoadingMessage>Loading the stage…</LoadingMessage>;
@@ -18,18 +22,26 @@ export function StageOverview({ stageId }: { stageId: string }) {
   if (stage.isError) {
     return <ErrorMessage error={stage.error} />;
   }
+  const { state, live } = stage.data;
+  // The server checks the role again.
+  const isCommissaire = session.data?.account?.role === "commissaire";
+  const canEditEvents = isCommissaire && (state === "live" || state === "provisional");
+
   return (
     <>
       <p className="mb-6 flex flex-wrap justify-between gap-x-4">
         {formatStage(stage.data)}
-        <StageState state={stage.data.state} />
+        <StageState state={state} />
       </p>
-      <StageControl stage={stage.data} />
-      {stage.data.live && (
-        <LiveStage stage={stage.data} live={stage.data.live} updatedAt={stage.dataUpdatedAt} />
+      {live && (
+        <LiveProgress stage={stage.data} live={live} updatedAt={stage.dataUpdatedAt} />
       )}
-      {stage.data.state === "provisional" && <UnofficialResult stage={stage.data} />}
-      {stage.data.state === "official" && <OfficialResult stage={stage.data} />}
+      {isCommissaire && <StageControl stage={stage.data} />}
+      {canEditEvents && <EventEditor stage={stage.data} />}
+      {live && <LiveStage stage={stage.data} live={live} />}
+      {state === "provisional" && <UnofficialResult stage={stage.data} />}
+      {state === "official" && <OfficialResult stage={stage.data} />}
+      {state !== "scheduled" && !canEditEvents && <EventList events={stage.data.events} />}
       <h2 className="mt-8 mb-3 text-xl font-semibold">Sprints and climbs</h2>
       <Waypoints stage={stage.data} />
     </>
