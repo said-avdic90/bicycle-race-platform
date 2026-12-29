@@ -129,6 +129,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **CLS-6** A rider is young if they turn 25 or less in the year of the race.
 - **CLS-7** Team times leave out time bonuses. The three riders can differ from stage to stage, and times set before a rider left the race still count.
 - **CLS-8** A team with fewer than three finishers on a stage leaves the team classification.
+- **CLS-9** The points and mountains classifications list only riders with at least one point.
 
 ### Points and time bonuses by place
 
@@ -162,6 +163,7 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 | **Team** | More stage wins by its riders | Best-placed rider in the general classification |
 
 - **TIE-1** Tie-breaks apply in the order shown.
+- **TIE-2** A stage win counts for the team even if the rider later leaves the race.
 
 ## 8. Corrections
 
