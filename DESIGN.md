@@ -74,6 +74,7 @@ Left out on purpose, so that the features above can be done well.
 | **Email and in-app notifications** | Fan, team staff | Email needs an external service. In-app alerts build on favourites, once those are in use |
 | **Live fan chat** | Fan | Needs moderation and abuse handling to be safe, which is a product of its own |
 | **Online appeals** | Team staff | A team contests a decision on a specific race. It needs its own process with deadlines, after the commissaire workflow is proven |
+| **Fantasy Zone** | Fan | Fans predict rider positions, earn points, create their own leagues and join global ones, similar to EPL Fantasy. Makes races more fun to follow, but needs registration and reliable official results to score against |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
 | **Individual and team time trials** | Organiser, commissaire | Riders start separately, so the live view, the simulator and the timing rules all need different logic |
 
@@ -164,3 +165,83 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 2. Team staff sign in and open "My team": the same information for every rider in the team.
 
 ![Rider and team staff: My races and My team](docs/wireframes/4-rider-and-staff.png)
+
+## 2. Technical Design
+
+### 2.1 Architecture
+
+```mermaid
+flowchart LR
+  B["Browser<br/>React + TypeScript"] -->|"every 10 s"| W["web<br/>nginx"]
+  W -->|"/api"| R["Routes<br/>access checks"]
+  subgraph API["api: Python + FastAPI"]
+    R --> S["Services<br/>stage lifecycle, corrections"]
+    S --> C["Classification engine"]
+    S --> M["Race simulator"]
+  end
+  S --> D[("db<br/>PostgreSQL")]
+```
+
+- **Three containers** start with one `docker compose up`: `web`, `api` and `db`. On startup, the API prepares the database and creates the demo data.
+- **The classification engine and the simulator are plain Python functions.** They do not know about the database or the web framework, so they can be tested directly against the [business rules](ai-instructions/BUSINESS_RULES.md).
+
+**The simulator is a calculation, not a background process.** The database stores the race time so far, when the clock last started and the current speed. On each request, the API works out where every rider is at that moment. A restart loses nothing, and the same stage always plays out the same way.
+
+### 2.2 Data Model
+
+The tables follow the domain model in 1.4, with four additions: accounts, favourites, the decision log and the simulation clock of each stage.
+
+- **Standings are not stored.** They are calculated from official results when someone asks for them.
+- **Times are whole seconds,** stored as integers.
+- **The database protects the key rules:** one result per rider and stage, one entry per rider and edition, and unique bib numbers.
+- **Every stage has a version number.** If two commissaires change the same stage, the second gets a warning and does not overwrite the first.
+
+### 2.3 API
+
+REST with JSON under `/api/v1`. TypeScript types for the frontend are generated from the API description, so both sides stay in step.
+
+| Area | Main endpoints | Access |
+|---|---|---|
+| **Home** | `GET /home` | Everyone |
+| **Sign-in** | `GET /demo-users`, `POST /session`, `DELETE /session` | Everyone |
+| **Races** | `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}`, `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
+| **Stages** | `GET /stages/{id}`, `GET /stages/{id}/live` | Signed in |
+| **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
+| **Race setup** | `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
+| **Running a stage** | `POST /stages/{id}/start`, `PATCH /stages/{id}/clock`, `POST /stages/{id}/events` | Commissaire |
+| **Deciding a result** | `PATCH /stages/{id}/results/{entry}`, `GET /stages/{id}/preview`, `POST /stages/{id}/confirm`, `POST /stages/{id}/reopen` | Commissaire |
+| **Personal** | `GET /me/races`, `GET /me/team`, `PUT /me/favourites/{type}/{id}` | Rider, team staff, fan |
+
+### 2.4 How Data Moves
+
+1. The commissaire starts a stage. The API stores the start of the clock and the speed.
+2. Browsers ask for the live stage every 10 seconds. The API calculates the current race and adds the recorded live events.
+3. Between two updates, the browser keeps the kilometres moving at the known speed, so the page does not jump.
+4. On the first request after the last rider has finished, the API saves the provisional result, exactly once.
+5. The commissaire corrects and confirms it. The next request for any classification already uses the new official result.
+
+**Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 3.5 hours at ×1, 7 minutes at ×30 and 3.5 minutes at ×60.
+
+### 2.5 Key Decisions and Trade-offs
+
+| Decision | Why | What it costs, and when to revisit |
+|---|---|---|
+| **FastAPI** | The MVP needs a light framework. Typed requests and API documentation come built in | No ready-made admin panel. Acceptable, because the administrator workspace will be custom built anyway |
+| **PostgreSQL, a relational database** | The product has a clear structure with strong links between races, stages, riders and results, which suits a relational database better than NoSQL. It also works very well with Python | Changes to the structure need migrations |
+| **Standings calculated on request** | They are never out of date, and a correction needs no extra work. A 21-stage tour with 176 riders has only about 3,700 results | Every read does some work. With millions of results, standings would be stored when a stage is confirmed |
+| **Polling every 10 seconds** | Simple, reliable and easy to cache. Enough to follow a stage | Updates arrive up to 10 seconds late. WebSockets follow after the MVP |
+| **Session in a secure cookie** | Signing out, and later blocking an account, takes effect immediately. The frontend never handles tokens | One small database lookup per request |
+
+### 2.6 Scaling and Evolution (Design Only)
+
+- **Many viewers.** 100,000 viewers polling every 10 seconds make about 10,000 requests per second, but they all ask for the same live stage. A CDN can keep that answer for a few seconds, so only a few requests reach the API. Personal and provisional data are never cached this way.
+- **More API servers.** The simulator has no background process and sessions are in the database, so servers can be added without changing the design.
+- **Instant updates.** WebSockets replace polling, with Redis passing each event to every API server.
+- **Live GPS tracking.** A separate service receives positions from the bikes and takes the simulator's place. Raw positions go to their own storage, away from official results.
+- **More data.** Standings are stored at confirmation, and read copies of the database serve public pages.
+
+### 2.7 Testing
+
+- **Classification engine and simulator:** the most tests, each named after the business rule it checks. Expected values are worked out by hand.
+- **API:** permissions for every role, the stage lifecycle, and recalculation after a correction.
+- **End to end:** one test that runs a stage, records an abandon, corrects a result, confirms it and checks the standings.

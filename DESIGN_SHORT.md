@@ -46,6 +46,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 | Email and in-app notifications | Email needs an external service |
 | Live fan chat | Needs moderation |
 | Online appeals by teams | Needs its own process with deadlines |
+| Fantasy Zone: predictions, points and leagues | Needs registration and reliable official results |
 | Race photos | Do not improve results or tracking |
 | Individual and team time trials | Riders start separately, which needs different live and timing logic |
 
@@ -85,3 +86,23 @@ Riders who finish in the same group get the same time. A time gap is the differe
 4. **Rider and team staff:** sign in → open "My races" or "My team".
 
 Wireframes for all four are in [docs/wireframes](docs/wireframes).
+
+## 2. Technical Design
+
+**Architecture.** React and TypeScript in the browser → nginx → Python with FastAPI → PostgreSQL. Three containers start with one `docker compose up`, and the demo data is created automatically.
+
+- **The classification engine and the simulator are plain Python functions,** tested directly against the business rules.
+- **The simulator is a calculation, not a background process.** The API works out the state of the race from the stage clock on each request, so a restart loses nothing.
+- **The API is REST.** Frontend types are generated from its description.
+- **Every stage has a version number,** so two commissaires cannot overwrite each other.
+- **Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 7 minutes at ×30.
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **FastAPI** | Light, typed and self-documenting | No ready-made admin panel, which will be custom built anyway |
+| **PostgreSQL** | Clear structure and strong links suit a relational database better than NoSQL, and it works very well with Python | Structure changes need migrations |
+| **Standings calculated on request** | Never out of date | Stored instead once results reach millions |
+| **Polling every 10 seconds** | Simple, reliable and easy to cache | Up to 10 seconds late |
+| **Session in a secure cookie** | Sign-out takes effect immediately | One lookup per request |
+
+**Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.

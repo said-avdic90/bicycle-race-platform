@@ -89,6 +89,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **LIVE-7** Attacks, crashes and notes never affect results or standings.
 - **LIVE-8** The live top 10 is the order on the road. After the finish it is marked "Unofficial" until the stage is confirmed.
 - **LIVE-9** The virtual general classification is the official one plus the current gaps on the road. It leaves out the current stage's time bonuses.
+- **LIVE-10** A stage runs at ×1, ×10, ×30 or ×60. The commissaire can change the speed or pause at any time.
 
 ## 5. Results and Time Gaps
 
@@ -179,9 +180,8 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 
 ## 10. Not in the MVP
 
-Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals and photos. The full list with reasons is in DESIGN.md, section 1.3.
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone and photos. The full list with reasons is in DESIGN.md, section 1.3.
 
 ## 11. Still Open
 
 - How many demo users each role gets
-- The highest simulation speed that still works with a 10-second refresh
