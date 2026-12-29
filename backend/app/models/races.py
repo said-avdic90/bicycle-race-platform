@@ -5,6 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.types import ClockSpeed, RaceType, StageState, StageType, WaypointKind
 from app.models.base import Base, Kilometres, PrimaryKey
+from app.models.people import Rider, Team
+from app.models.results import StageResult, WaypointResult
 
 ALLOWED_SPEEDS = ", ".join(str(speed.value) for speed in ClockSpeed)
 
@@ -28,7 +30,8 @@ class Edition(Base):
     is_published: Mapped[bool] = mapped_column(default=False)
 
     race: Mapped[Race] = relationship()
-    stages: Mapped[list["Stage"]] = relationship(order_by="Stage.number")
+    stages: Mapped[list["Stage"]] = relationship(order_by="Stage.number", back_populates="edition")
+    entries: Mapped[list["Entry"]] = relationship(order_by="Entry.bib_number", viewonly=True)
 
 
 class Stage(Base):
@@ -57,6 +60,12 @@ class Stage(Base):
     clock_started_at: Mapped[datetime | None]
     clock_speed: Mapped[int] = mapped_column(default=ClockSpeed.X1.value)
 
+    edition: Mapped[Edition] = relationship(back_populates="stages")
+    waypoints: Mapped[list["Waypoint"]] = relationship(order_by="Waypoint.kilometre", viewonly=True)
+    results: Mapped[list[StageResult]] = relationship(
+        order_by=(StageResult.position, StageResult.status, StageResult.entry_id), viewonly=True
+    )
+
     # SQLAlchemy increases the version on every change and rejects one based on an old version.
     __mapper_args__ = {"version_id_col": version}
 
@@ -77,6 +86,10 @@ class Waypoint(Base):
     category: Mapped[int | None]
     kilometre: Mapped[Kilometres]
 
+    results: Mapped[list[WaypointResult]] = relationship(
+        order_by=WaypointResult.position, viewonly=True
+    )
+
 
 class Entry(Base):
     __tablename__ = "entry"
@@ -92,3 +105,6 @@ class Entry(Base):
     # The team at the time of the race. A later transfer changes only rider.current_team_id.
     team_id: Mapped[int] = mapped_column(ForeignKey("team.id"))
     bib_number: Mapped[int]
+
+    rider: Mapped[Rider] = relationship()
+    team: Mapped[Team] = relationship()

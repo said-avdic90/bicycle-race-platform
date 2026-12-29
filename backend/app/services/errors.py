@@ -17,6 +17,10 @@ class WrongCredentialsError(ServiceError):
         super().__init__("The username or password is not correct.")
 
 
+class NotFoundError(ServiceError):
+    pass
+
+
 class NotAllowedError(ServiceError):
     def __init__(self) -> None:
         super().__init__("Your role does not allow this.")

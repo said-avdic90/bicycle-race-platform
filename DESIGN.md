@@ -220,7 +220,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Health** | `GET /health`: is the API running and connected to the database | Everyone |
 | **Home** | `GET /home` | Everyone |
 | **Sign-in** | `GET /demo-users`, `GET /session`, `POST /session`, `DELETE /session` | Everyone |
-| **Races** | `GET /editions?status=finished`, `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}?after_stage=2` | Signed in |
+| **Races** | `GET /editions`, `GET /editions/{id}`, `GET /editions/{id}/classifications?after_stage=2` with all five at once | Signed in |
 | **Profiles** | `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
 | **Stages** | `GET /stages/{id}`, `GET /stages/{id}/live` | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |

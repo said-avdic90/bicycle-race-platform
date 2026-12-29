@@ -6,9 +6,11 @@ The design and the reasons behind it are in [DESIGN.md](DESIGN.md), with a [shor
 
 ## Running the App
 
-You need only [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. In the project folder, run:
+You need only [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. Get the code and start the app:
 
 ```bash
+git clone https://github.com/said-avdic90/bicycle-race-platform.git
+cd bicycle-race-platform
 docker compose up
 ```
 

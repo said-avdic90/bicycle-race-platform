@@ -33,5 +33,9 @@ def sprint_bonus_seconds(kind: WaypointKind, position: int) -> int:
     return award(SPRINT_BONUS_SECONDS, position) if kind is WaypointKind.SPRINT else 0
 
 
+def waypoint_points(kind: WaypointKind, category: int | None, position: int) -> int:
+    return sprint_points(kind, position) + climb_points(category, position)
+
+
 def climb_points(category: int | None, position: int) -> int:
     return award(CLIMB_POINTS_BY_CATEGORY[category], position) if category else 0

@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 
-import { type EditionSummary, useHome } from "../../api/home";
+import { useHome } from "../../api/home";
 import { useSession } from "../../api/session";
-import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { EditionCard } from "./EditionCard";
+import { EditionList } from "../../components/EditionList";
+import { ErrorMessage, LoadingMessage } from "../../components/Messages";
 
 export function HomePage() {
   const home = useHome();
@@ -49,28 +49,5 @@ function GuestInvitation() {
       </Link>{" "}
       to follow the full race.
     </p>
-  );
-}
-
-interface EditionListProps {
-  title: string;
-  editions: EditionSummary[];
-  emptyText: string;
-}
-
-function EditionList({ title, editions, emptyText }: EditionListProps) {
-  return (
-    <section className="mt-8" aria-label={title}>
-      <h2 className="mb-3 text-xl font-semibold">{title}</h2>
-      {editions.length === 0 ? (
-        <EmptyMessage>{emptyText}</EmptyMessage>
-      ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {editions.map((edition) => (
-            <EditionCard key={edition.id} edition={edition} />
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }

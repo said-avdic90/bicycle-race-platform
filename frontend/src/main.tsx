@@ -6,11 +6,18 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { queryClient } from "./api/queryClient";
 import { GuestOnly } from "./components/GuestOnly";
 import { Layout } from "./components/Layout";
+import { SignedInOnly } from "./components/SignedInOnly";
 import "./index.css";
 import { DemoUsersPage } from "./pages/demo-users/DemoUsersPage";
 import { HomePage } from "./pages/home/HomePage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
+import { RacePage } from "./pages/race/RacePage";
+import { StagesView } from "./pages/race/StagesView";
+import { StandingsView } from "./pages/race/StandingsView";
+import { StartListView } from "./pages/race/StartListView";
+import { RacesPage } from "./pages/races/RacesPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
+import { StagePage } from "./pages/stage/StagePage";
 
 const router = createBrowserRouter([
   {
@@ -22,6 +29,22 @@ const router = createBrowserRouter([
         children: [
           { path: "/demo-users", element: <DemoUsersPage /> },
           { path: "/sign-in", element: <SignInPage /> },
+        ],
+      },
+      {
+        element: <SignedInOnly />,
+        children: [
+          { path: "/races", element: <RacesPage /> },
+          {
+            path: "/races/:editionId",
+            element: <RacePage />,
+            children: [
+              { index: true, element: <StagesView /> },
+              { path: "standings", element: <StandingsView /> },
+              { path: "start-list", element: <StartListView /> },
+            ],
+          },
+          { path: "/stages/:stageId", element: <StagePage /> },
         ],
       },
       { path: "*", element: <NotFoundPage /> },

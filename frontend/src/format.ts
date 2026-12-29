@@ -1,4 +1,4 @@
-import type { StageSummary } from "./api/home";
+import type { ResultStatus, StageSummary } from "./api/races";
 import type { Role } from "./api/session";
 
 export const ROLE_NAMES: Record<Role, string> = {
@@ -14,6 +14,21 @@ const STAGE_TYPE_NAMES: Record<StageSummary["type"], string> = {
   flat: "Flat",
   hilly: "Hilly",
   mountain: "Mountain",
+};
+
+export const STAGE_STATE_NAMES: Record<StageSummary["state"], string> = {
+  scheduled: "Not started yet",
+  live: "Live now",
+  provisional: "Finished, result not official yet",
+  official: "Official",
+};
+
+export const RESULT_STATUS_NAMES: Record<ResultStatus, string> = {
+  FINISHED: "Finished",
+  DNS: "Did not start",
+  DNF: "Did not finish",
+  OTL: "Outside the time limit",
+  DSQ: "Disqualified",
 };
 
 // The API sends plain dates. Reading them as UTC keeps the day the same in every time zone.
@@ -34,4 +49,24 @@ export function formatDateRange(start: string, end: string): string {
 
 export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
+}
+
+/** 14405 seconds is 4:00:05. */
+export function formatTime(seconds: number): string {
+  const [hours, minutes] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60];
+  return `${hours}:${twoDigits(minutes)}:${twoDigits(seconds % 60)}`;
+}
+
+/** The time behind the leader: +0:07 or +1:02:03. The leader has 0:00. */
+export function formatGap(seconds: number): string {
+  if (seconds === 0) {
+    return "0:00";
+  }
+  return seconds < 3600
+    ? `+${Math.floor(seconds / 60)}:${twoDigits(seconds % 60)}`
+    : `+${formatTime(seconds)}`;
+}
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, "0");
 }

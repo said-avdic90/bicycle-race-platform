@@ -44,6 +44,14 @@ def results_of_groups(groups: Iterable[FinishGroup]) -> list[StageResultData]:
     ]
 
 
+def gaps_to_winner(results: Iterable[StageResultData]) -> dict[int, int]:
+    """Seconds behind the winner for every rider who finished (RES-3)."""
+    finishers = finishers_in_order(results)
+    return {
+        result.entry_id: result.time_seconds - finishers[0].time_seconds for result in finishers
+    }
+
+
 def move_up(results: Sequence[StageResultData]) -> list[StageResultData]:
     """Fill the places of riders who lost their position (RES-5)."""
     new_positions = {

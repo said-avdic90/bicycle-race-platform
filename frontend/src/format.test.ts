@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDate, formatDateRange, formatStage } from "./format";
+import { formatDate, formatDateRange, formatGap, formatStage, formatTime } from "./format";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -34,6 +34,7 @@ describe("formatDateRange", () => {
 describe("formatStage", () => {
   it("shows the type and distance", () => {
     const stage = {
+      id: 1,
       number: 3,
       date: "2026-06-14",
       type: "mountain",
@@ -42,6 +43,28 @@ describe("formatStage", () => {
     } as const;
 
     expect(formatStage(stage)).toBe("Mountain, 140.5 km");
+  });
+});
+
+describe("formatTime", () => {
+  it.each([
+    [14405, "4:00:05"],
+    [59, "0:00:59"],
+    [58365, "16:12:45"],
+  ])("shows %i seconds as %s", (seconds, expected) => {
+    expect(formatTime(seconds)).toBe(expected);
+  });
+});
+
+describe("formatGap", () => {
+  it.each([
+    [0, "0:00"],
+    [7, "+0:07"],
+    [60, "+1:00"],
+    [3599, "+59:59"],
+    [3723, "+1:02:03"],
+  ])("shows %i seconds as %s", (seconds, expected) => {
+    expect(formatGap(seconds)).toBe(expected);
   });
 });
 

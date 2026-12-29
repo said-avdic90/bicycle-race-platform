@@ -103,7 +103,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | Area | Main endpoints | Access |
 |---|---|---|
 | **Home, sign-in** | `GET /home`, `GET /demo-users`, `POST /session` | Everyone |
-| **Following a race** | `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}`, `GET /stages/{id}/live` | Signed in |
+| **Following a race** | `GET /editions/{id}`, `GET /editions/{id}/classifications`, `GET /stages/{id}/live` | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
 | **Setting up a race** | `POST /editions`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
 | **Running a stage** | `POST /stages/{id}/start`, `POST /stages/{id}/events`, `PATCH /stages/{id}/results/{entry}`, `POST /stages/{id}/confirm` | Commissaire |

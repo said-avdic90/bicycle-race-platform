@@ -1,0 +1,40 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { get } from "./client";
+import type { components } from "./schema";
+
+type Schemas = components["schemas"];
+export type EditionSummary = Schemas["EditionSummary"];
+export type EditionDetails = Schemas["EditionDetails"];
+export type EntrySummary = Schemas["EntrySummary"];
+export type StageSummary = Schemas["StageSummary"];
+export type StageDetails = Schemas["StageDetails"];
+export type Standings = Schemas["Standings"];
+export type ResultStatus = Schemas["ResultStatus"];
+
+export function useEditions() {
+  return useQuery({ queryKey: ["editions"], queryFn: () => get<Schemas["Editions"]>("/editions") });
+}
+
+export function useEdition(editionId: string) {
+  return useQuery({
+    queryKey: ["edition", editionId],
+    queryFn: () => get<EditionDetails>(`/editions/${encodeURIComponent(editionId)}`),
+  });
+}
+
+/** Standings after the given stage, or after the last official one. */
+export function useStandings(editionId: number, afterStage: string | null = null) {
+  const query = afterStage ? `?${new URLSearchParams({ after_stage: afterStage })}` : "";
+  return useQuery({
+    queryKey: ["standings", editionId, afterStage],
+    queryFn: () => get<Standings>(`/editions/${editionId}/classifications${query}`),
+  });
+}
+
+export function useStage(stageId: string) {
+  return useQuery({
+    queryKey: ["stage", stageId],
+    queryFn: () => get<StageDetails>(`/stages/${encodeURIComponent(stageId)}`),
+  });
+}

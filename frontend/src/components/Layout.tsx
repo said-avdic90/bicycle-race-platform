@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
 import { ROLE_NAMES } from "../format";
@@ -11,6 +11,7 @@ export function Layout() {
           <Link to="/" className="text-lg font-semibold">
             Bicycle Race Platform
           </Link>
+          <Navigation />
           <AccountMenu />
         </div>
       </header>
@@ -18,6 +19,21 @@ export function Layout() {
         <Outlet />
       </main>
     </>
+  );
+}
+
+function Navigation() {
+  const session = useSession();
+
+  if (!session.data?.account) {
+    return null;
+  }
+  return (
+    <nav aria-label="Main" className="mr-auto">
+      <NavLink to="/races" className="underline-offset-4 hover:underline aria-[current]:underline">
+        All races
+      </NavLink>
+    </nav>
   );
 }
 
