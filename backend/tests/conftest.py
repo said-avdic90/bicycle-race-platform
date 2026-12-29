@@ -120,6 +120,15 @@ def tour(session: Session) -> Edition:
     return edition
 
 
+@pytest.fixture
+def reviewed(session: Session, tour: Edition) -> Stage:
+    """Stage 2 of the test tour, waiting for the commissaire."""
+    stage = tour.stages[1]
+    stage.state = StageState.PROVISIONAL
+    session.flush()
+    return stage
+
+
 def recreate_database(url: URL) -> None:
     if not (url.database or "").endswith("_test"):
         raise ValueError("Tests delete their database, so its name must end in _test.")

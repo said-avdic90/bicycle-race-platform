@@ -279,6 +279,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stages/{stage_id}/results/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Result */
+        patch: operations["patch_result_api_v1_stages__stage_id__results__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/waypoints/{waypoint_id}/results/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Waypoint Result */
+        patch: operations["patch_waypoint_result_api_v1_waypoints__waypoint_id__results__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/stages/{stage_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Preview */
+        get: operations["get_preview_api_v1_stages__stage_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/riders/{rider_id}": {
         parameters: {
             query?: never;
@@ -387,10 +438,24 @@ export interface components {
             decided_at: string;
             /** Commissaire Name */
             commissaire_name: string;
-            old_state: components["schemas"]["StageState"];
-            new_state: components["schemas"]["StageState"];
+            entry: components["schemas"]["EntrySummary"] | null;
+            waypoint: components["schemas"]["WaypointSummary"] | null;
+            old_value: components["schemas"]["DecisionValue"];
+            new_value: components["schemas"]["DecisionValue"];
             /** Reason */
             reason: string | null;
+        };
+        /**
+         * DecisionValue
+         * @description Only the fields that the decision was about are filled in.
+         */
+        DecisionValue: {
+            state?: components["schemas"]["StageState"] | null;
+            status?: components["schemas"]["ResultStatus"] | null;
+            /** Position */
+            position?: number | null;
+            /** Time Seconds */
+            time_seconds?: number | null;
         };
         /** DemoUser */
         DemoUser: {
@@ -555,6 +620,12 @@ export interface components {
             /** Upcoming */
             upcoming: components["schemas"]["EditionSummary"][];
         };
+        /** LeavingRider */
+        LeavingRider: {
+            entry: components["schemas"]["EntrySummary"];
+            /** Old Position */
+            old_position: number;
+        };
         /** LiveDetails */
         LiveDetails: {
             progress: components["schemas"]["RaceProgress"];
@@ -587,6 +658,27 @@ export interface components {
             /** Points */
             points: number;
         };
+        /** PreviewDetails */
+        PreviewDetails: {
+            /** Stages Before */
+            stages_before: number;
+            /** Stages After */
+            stages_after: number;
+            /** General */
+            general: components["schemas"]["PreviewRow"][];
+            /** Leaving */
+            leaving: components["schemas"]["LeavingRider"][];
+        };
+        /** PreviewRow */
+        PreviewRow: {
+            /** Position */
+            position: number;
+            entry: components["schemas"]["EntrySummary"];
+            /** Gap Seconds */
+            gap_seconds: number;
+            /** Old Position */
+            old_position: number | null;
+        };
         /** ProvisionalResultDetails */
         ProvisionalResultDetails: {
             /** Results */
@@ -609,12 +701,24 @@ export interface components {
          * @enum {string}
          */
         RaceType: "multi_stage" | "one_day";
-        /** Reopening */
-        Reopening: {
+        /** ReasonedDecision */
+        ReasonedDecision: {
             /** Version */
             version: number;
             /** Reason */
             reason: string;
+        };
+        /** ResultCorrection */
+        ResultCorrection: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["ResultStatus"];
+            /** Time Seconds */
+            time_seconds: number | null;
+            /** Position */
+            position: number | null;
         };
         /** ResultRow */
         ResultRow: {
@@ -876,6 +980,15 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WaypointCorrection */
+        WaypointCorrection: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
+            /** Position */
+            position: number | null;
+        };
         /** WaypointDetails */
         WaypointDetails: {
             /** Id */
@@ -900,6 +1013,16 @@ export interface components {
             entry: components["schemas"]["EntrySummary"];
             /** Points */
             points: number;
+        };
+        /** WaypointSummary */
+        WaypointSummary: {
+            /** Id */
+            id: number;
+            kind: components["schemas"]["WaypointKind"];
+            /** Category */
+            category: number | null;
+            /** Kilometre */
+            kilometre: number;
         };
     };
     responses: never;
@@ -1487,7 +1610,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Reopening"];
+                "application/json": components["schemas"]["ReasonedDecision"];
             };
         };
         responses: {
@@ -1497,6 +1620,111 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_result_api_v1_stages__stage_id__results__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+                entry_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultCorrection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_waypoint_result_api_v1_waypoints__waypoint_id__results__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                waypoint_id: number;
+                entry_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaypointCorrection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_preview_api_v1_stages__stage_id__preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewDetails"];
+                };
             };
             /** @description Validation Error */
             422: {

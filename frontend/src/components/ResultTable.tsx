@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import type { EntrySummary } from "../api/races";
 import { RiderLink, TeamLink } from "./ProfileLinks";
@@ -9,7 +9,14 @@ interface ResultTableProps<Row> {
   /** Titles of the columns after the position and the name. */
   valueTitles: string[];
   rows: Row[];
-  children: (row: Row) => { key: number | string; position: ReactNode; name: ReactNode; values: string[] };
+  children: (row: Row) => {
+    key: number | string;
+    position: ReactNode;
+    name: ReactNode;
+    values: ReactNode[];
+    /** Shown under the row, over its whole width. */
+    details?: ReactNode;
+  };
 }
 
 /** Every result and classification: a position, a name, and one or two values. */
@@ -42,22 +49,29 @@ export function ResultTable<Row>({
       </thead>
       <tbody>
         {rows.map((row) => {
-          const { key, position, name, values } = children(row);
+          const { key, position, name, values, details } = children(row);
           return (
-            <tr key={key} className="border-b border-slate-200 last:border-0">
-              <td className="py-2 pl-3 align-top tabular-nums">{position}</td>
-              <th scope="row" className="px-3 py-2 text-left font-normal">
-                {name}
-              </th>
-              {values.map((value, index) => (
-                <td
-                  key={valueTitles[index]}
-                  className="px-3 py-2 text-right align-top tabular-nums"
-                >
-                  {value}
-                </td>
-              ))}
-            </tr>
+            <Fragment key={key}>
+              <tr className="border-b border-slate-200 last:border-0">
+                <td className="py-2 pl-3 align-top tabular-nums">{position}</td>
+                <th scope="row" className="px-3 py-2 text-left font-normal">
+                  {name}
+                </th>
+                {values.map((value, index) => (
+                  <td
+                    key={valueTitles[index]}
+                    className="px-3 py-2 text-right align-top tabular-nums"
+                  >
+                    {value}
+                  </td>
+                ))}
+              </tr>
+              {details && (
+                <tr className="border-b border-slate-200 last:border-0">
+                  <td colSpan={2 + valueTitles.length}>{details}</td>
+                </tr>
+              )}
+            </Fragment>
           );
         })}
       </tbody>

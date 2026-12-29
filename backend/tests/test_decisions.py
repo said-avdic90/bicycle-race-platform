@@ -1,56 +1,17 @@
-from typing import Any
-
 import pytest
 from conftest import CurrentTime, sign_in
-from factories import FOUR_HOURS, add_edition, add_entries, add_results, entry_id
+from factories import FOUR_HOURS, add_edition, add_entries, add_results
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from review_helpers import add_sprint, confirm, decisions, reopen, role_browser, standings
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.domain.types import Role, StageState, WaypointKind
-from app.models import DecisionLog, Edition, Stage, Waypoint, WaypointResult
+from app.domain.types import Role, StageState
+from app.models import DecisionLog, Edition, Stage
 
 SCHEDULED, LIVE = StageState.SCHEDULED, StageState.LIVE
 PROVISIONAL, OFFICIAL = StageState.PROVISIONAL, StageState.OFFICIAL
-
-
-@pytest.fixture
-def reviewed(session: Session, tour: Edition) -> Stage:
-    """Stage 2 of the test tour, waiting for the commissaire."""
-    stage = tour.stages[1]
-    stage.state = PROVISIONAL
-    session.flush()
-    return stage
-
-
-def confirm(browser: TestClient, stage: Stage, version: int | None = None) -> int:
-    body = {"version": version or stage.version}
-    return browser.post(f"/api/v1/stages/{stage.id}/confirm", json=body).status_code
-
-
-def reopen(
-    browser: TestClient, stage: Stage, reason: str = "Wrong photo finish", version: int = 0
-) -> int:
-    body = {"version": version or stage.version, "reason": reason}
-    return browser.post(f"/api/v1/stages/{stage.id}/reopen", json=body).status_code
-
-
-def decisions(browser: TestClient, stage: Stage) -> list[dict[str, Any]]:
-    return browser.get(f"/api/v1/stages/{stage.id}/decisions").json()
-
-
-def standings(browser: TestClient, edition: Edition) -> dict[str, Any]:
-    return browser.get(f"/api/v1/editions/{edition.id}/classifications").json()
-
-
-def role_browser(app: FastAPI, session: Session, tour: Edition, role: Role | None) -> TestClient:
-    entry = tour.entries[0]
-    links = {
-        Role.RIDER: {"rider_id": entry.rider_id},
-        Role.TEAM_STAFF: {"team_id": entry.team_id},
-    }
-    return sign_in(app, session, role, **links.get(role, {})) if role else TestClient(app)
 
 
 @pytest.mark.parametrize("role", [None, *Role])
@@ -78,17 +39,9 @@ def test_ACC_1_only_media_and_commissaires_see_the_review(
 
 
 def test_provisional_result_has_every_rider_and_every_place(
-    commissaire: TestClient, session: Session, tour: Edition, reviewed: Stage
+    commissaire: TestClient, session: Session, reviewed: Stage
 ) -> None:
-    sprint = Waypoint(stage_id=reviewed.id, kind=WaypointKind.SPRINT, kilometre=40.0)
-    session.add(sprint)
-    session.flush()
-    for position, name in enumerate(("C", "A"), start=1):
-        session.add(
-            WaypointResult(waypoint_id=sprint.id, entry_id=entry_id(tour, name), position=position)
-        )
-    session.flush()
-    session.expire_all()
+    add_sprint(session, reviewed, "C", "A")
 
     result = commissaire.get(f"/api/v1/stages/{reviewed.id}/provisional").json()
 
@@ -197,25 +150,21 @@ def test_COR_5_log_says_who_when_what_and_why(
     reopen(commissaire, reviewed, reason="  Wrong photo finish ")
 
     reopening, confirmation = decisions(commissaire, reviewed)
-    assert (
-        confirmation.items()
-        >= {
-            "commissaire_name": "Test Account",
-            "decided_at": "2026-06-12T12:00:00Z",
-            "old_state": "provisional",
-            "new_state": "official",
-            "reason": None,
-        }.items()
-    )
-    assert (
-        reopening.items()
-        >= {
-            "decided_at": "2026-06-12T12:01:30Z",
-            "old_state": "official",
-            "new_state": "provisional",
-            "reason": "Wrong photo finish",
-        }.items()
-    )
+    state = {"status": None, "position": None, "time_seconds": None}
+    assert confirmation == {
+        "id": confirmation["id"],
+        "commissaire_name": "Test Account",
+        "decided_at": "2026-06-12T12:00:00Z",
+        "entry": None,
+        "waypoint": None,
+        "old_value": {"state": "provisional", **state},
+        "new_value": {"state": "official", **state},
+        "reason": None,
+    }
+    assert reopening["decided_at"] == "2026-06-12T12:01:30Z"
+    assert reopening["old_value"]["state"] == "official"
+    assert reopening["new_value"]["state"] == "provisional"
+    assert reopening["reason"] == "Wrong photo finish"
 
 
 def test_ACC_4_another_commissaire_can_reopen(

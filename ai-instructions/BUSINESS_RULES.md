@@ -110,9 +110,9 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RES-3** A time gap is the rider's time minus the leader's time. It is never negative.
 - **RES-4** Positions start at 1 with no repeats or missing numbers. A rider cannot be placed ahead of someone with a faster time.
 - **RES-5** When a rider loses their position, everyone behind moves up. Points and bonuses are recalculated.
-- **RES-6** The order at a sprint or climb changes only if the commissaire corrects it.
+- **RES-6** The order at a sprint or climb changes only if the commissaire corrects it, or if a rider no longer counts on that stage (RES-8).
 - **RES-7** The commissaire decides on OTL and DSQ. The system never sets them by itself.
-- **RES-8** A rider with any status other than FINISHED does not take part in later stages.
+- **RES-8** A rider with any status other than FINISHED does not take part in later stages. If a correction gives a rider such a status after later stages were ridden, their results, sprints and climbs on those stages stop counting once the corrected stage is official, and the others move up. Nothing is deleted, so they count again if the status is corrected back.
 
 ## 6. Classifications
 
@@ -178,10 +178,10 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 
 ## 8. Corrections
 
-- **COR-1** A commissaire can correct a rider's status, time and position, and the order at a sprint or climb.
+- **COR-1** A commissaire can correct a rider's status, time and position, and the order at a sprint or climb. Without a position, a rider is placed by time, as close to the old position as possible. At a sprint or climb, a rider gets a new place or none.
 - **COR-2** Corrections are possible only while the stage is provisional. An official stage must be reopened first.
 - **COR-3** Every correction and every reopening needs a reason. A confirmation does not.
-- **COR-4** The commissaire sees the effect on the general classification before confirming.
+- **COR-4** The commissaire sees the effect on the general classification before confirming: the standings after the confirmation, next to the public ones now.
 - **COR-5** The decision log records every confirmation, reopening and correction: who decided, when, the old and new value, and the reason if there is one. Entries cannot be changed or deleted.
 - **COR-6** After confirmation, all later standings are recalculated.
 

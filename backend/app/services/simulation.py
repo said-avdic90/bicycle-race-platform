@@ -2,13 +2,13 @@
 
 from collections.abc import Mapping, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.domain.rider_abilities import Starter
 from app.domain.simulator import StageSnapshot, final_snapshot, last_finish_seconds
 from app.domain.stage_script import PlannedWaypoint, StagePlan, StageScript, write_script
-from app.domain.types import LiveEventKind, ResultStatus
+from app.domain.types import LiveEventKind, ResultStatus, StageState
 from app.models import (
     Entry,
     LiveEvent,
@@ -40,22 +40,30 @@ def write_stage_script(session: Session, stage: Stage) -> StageScript:
 
 def find_starters(session: Session, stage: Stage) -> Sequence[Starter]:
     """Everyone on the start list who finished all earlier stages (RES-8)."""
-    left_the_race = (
-        select(StageResult.entry_id)
-        .join(Stage, Stage.id == StageResult.stage_id)
-        .where(
-            Stage.edition_id == stage.edition_id,
-            Stage.number < stage.number,
-            StageResult.status != ResultStatus.FINISHED,
-        )
-    )
     rows = session.execute(
         select(Entry.id, Rider.id, Rider.type)
         .join(Rider, Rider.id == Entry.rider_id)
-        .where(Entry.edition_id == stage.edition_id, Entry.id.not_in(left_the_race))
+        .where(Entry.edition_id == stage.edition_id, took_part(stage))
         .order_by(Entry.id)
     )
     return [Starter(entry_id, rider_id, rider_type) for entry_id, rider_id, rider_type in rows]
+
+
+def took_part(stage: Stage) -> ColumnElement[bool]:
+    if stage.state in (StageState.PROVISIONAL, StageState.OFFICIAL):
+        # A stage that is over stays as it was ridden, even if an earlier one is corrected.
+        return Entry.id.in_(select(StageResult.entry_id).where(StageResult.stage_id == stage.id))
+    finished_stages = (
+        select(func.count())
+        .select_from(StageResult)
+        .join(Stage, Stage.id == StageResult.stage_id)
+        .where(
+            StageResult.entry_id == Entry.id,
+            StageResult.status == ResultStatus.FINISHED,
+            Stage.number < stage.number,
+        )
+    )
+    return finished_stages.scalar_subquery() == stage.number - 1
 
 
 def find_abandons(

@@ -1,13 +1,15 @@
 """Answers used by more than one route."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
+from app.domain.classifications import StageData
 from app.domain.edition_status import EditionStatus
 from app.domain.live_race import RiderGap
 from app.domain.scoring import waypoint_points
+from app.domain.stage_results import StageResultData, gaps_to_winner
 from app.domain.types import RaceType, ResultStatus, StageState, StageType, WaypointKind
 from app.models import Edition, Entry, Stage, Waypoint
 from app.services.editions import edition_status
@@ -85,11 +87,16 @@ class WaypointPlace(BaseModel):
     points: int
 
 
-class WaypointDetails(BaseModel):
+class WaypointSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     kind: WaypointKind
     category: int | None
     kilometre: float
+
+
+class WaypointDetails(WaypointSummary):
     # The places that earn points.
     places: list[WaypointPlace]
 
@@ -138,8 +145,9 @@ def race_progress(live_race: LiveRace) -> RaceProgress:
 
 
 def result_rows(
-    stage: Stage, gaps: Mapping[int, int], entries: Mapping[int, EntrySummary]
+    results: Sequence[StageResultData], entries: Mapping[int, EntrySummary]
 ) -> list[ResultRow]:
+    gaps = gaps_to_winner(results)
     return [
         ResultRow(
             entry=entries[result.entry_id],
@@ -148,32 +156,37 @@ def result_rows(
             time_seconds=result.time_seconds,
             gap_seconds=gaps.get(result.entry_id),
         )
-        for result in stage.results
+        for result in results
     ]
 
 
 def waypoint_details(
-    stage: Stage, entries: Mapping[int, EntrySummary], *, with_places: bool = True
+    stage: Stage, results: StageData | None, entries: Mapping[int, EntrySummary]
 ) -> list[WaypointDetails]:
+    """Without results, the places stay empty."""
+    orders = (
+        [waypoint.entry_ids for waypoint in results.waypoints]
+        if results
+        else [()] * len(stage.waypoints)
+    )
     return [
         WaypointDetails(
-            id=waypoint.id,
-            kind=waypoint.kind,
-            category=waypoint.category,
-            kilometre=waypoint.kilometre,
-            places=waypoint_places(waypoint, entries) if with_places else [],
+            **WaypointSummary.model_validate(waypoint).model_dump(),
+            places=waypoint_places(waypoint, order, entries),
         )
-        for waypoint in stage.waypoints
+        for waypoint, order in zip(stage.waypoints, orders, strict=True)
     ]
 
 
-def waypoint_places(waypoint: Waypoint, entries: Mapping[int, EntrySummary]) -> list[WaypointPlace]:
+def waypoint_places(
+    waypoint: Waypoint, order: Iterable[int], entries: Mapping[int, EntrySummary]
+) -> list[WaypointPlace]:
     places = (
         WaypointPlace(
-            position=result.position,
-            entry=entries[result.entry_id],
-            points=waypoint_points(waypoint.kind, waypoint.category, result.position),
+            position=position,
+            entry=entries[entry_id],
+            points=waypoint_points(waypoint.kind, waypoint.category, position),
         )
-        for result in waypoint.results
+        for position, entry_id in enumerate(order, start=1)
     )
     return [place for place in places if place.points > 0]

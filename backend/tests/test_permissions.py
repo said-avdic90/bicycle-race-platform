@@ -37,6 +37,7 @@ TABLE = {
     Permission.SEE_FULL_LIVE_STAGE: "- Y Y Y Y Y Y",
     Permission.SEE_PROVISIONAL_RESULT: "- - - - Y - Y",
     Permission.SEE_DECISION_LOG: "- - - - Y - Y",
+    Permission.SEE_EFFECT_OF_CORRECTIONS: "- - - - - - Y",
     Permission.SEE_MY_RACES: "- - Y - - - -",
     Permission.SEE_MY_TEAM: "- - - Y - - -",
 }

@@ -5,9 +5,10 @@ from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.domain.edition_status import EditionStatus, find_edition_status
-from app.domain.types import ResultStatus, StageState
-from app.models import Edition, Entry, Stage, StageResult
+from app.domain.types import ResultStatus
+from app.models import Edition, Entry, Stage
 from app.services.errors import NotFoundError
+from app.services.results import load_official_results
 
 WITH_START_LIST = (
     joinedload(Edition.race),
@@ -83,21 +84,13 @@ def find_editions_with(session: Session, entry_condition: ColumnElement[bool]) -
 
 def find_edition_overview(session: Session, edition_id: int) -> EditionOverview:
     edition = find_edition(session, edition_id)
-    official_results = (
-        select(Stage, StageResult)
-        .join(StageResult, StageResult.stage_id == Stage.id)
-        .where(Stage.edition_id == edition.id, Stage.state == StageState.OFFICIAL)
-    )
-    winners = session.execute(official_results.where(StageResult.position == 1))
-    left_the_race = session.execute(
-        official_results.where(StageResult.status != ResultStatus.FINISHED)
-    )
     entries = {entry.id: entry for entry in edition.entries}
-    return EditionOverview(
-        edition=edition,
-        winners={stage.id: entries[result.entry_id] for stage, result in winners},
-        withdrawals={
-            result.entry_id: Withdrawal(stage.number, result.status)
-            for stage, result in left_the_race
-        },
-    )
+    winners: dict[int, Entry] = {}
+    withdrawals: dict[int, Withdrawal] = {}
+    for stage, data in load_official_results(session, edition):
+        for result in data.results:
+            if result.position == 1:
+                winners[stage.id] = entries[result.entry_id]
+            if result.status is not ResultStatus.FINISHED:
+                withdrawals[result.entry_id] = Withdrawal(stage.number, result.status)
+    return EditionOverview(edition, winners, withdrawals)

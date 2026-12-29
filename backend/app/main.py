@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api import (
+    corrections,
     decisions,
     demo_users,
     editions,
@@ -35,6 +36,7 @@ def create_app(url: str) -> FastAPI:
         stages.router,
         live_events.router,
         decisions.router,
+        corrections.router,
         profiles.router,
     ):
         app.include_router(router, prefix=API_PREFIX)

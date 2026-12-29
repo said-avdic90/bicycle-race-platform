@@ -43,4 +43,4 @@ def follow_edition(session: Session, edition: Edition, now: datetime) -> ActiveE
 
     find_edition(session, edition.id)
     live_race = find_live_race(session, stage, now)
-    return ActiveEdition(edition, live_race, find_top_ten(stage, live_race))
+    return ActiveEdition(edition, live_race, find_top_ten(session, stage, live_race))

@@ -81,7 +81,9 @@ class DecisionLog(Base):
 
     __tablename__ = "decision_log"
     __table_args__ = (
-        CheckConstraint("num_nonnulls(entry_id, waypoint_id) <= 1", name="one_subject"),
+        CheckConstraint(
+            "waypoint_id IS NULL OR entry_id IS NOT NULL", name="waypoint_correction_has_rider"
+        ),
         CheckConstraint("trim(reason) <> ''", name="reason"),
         CheckConstraint(
             "reason IS NOT NULL OR (new_value ->> 'state') IS NOT DISTINCT FROM 'official'",
@@ -91,8 +93,8 @@ class DecisionLog(Base):
 
     id: Mapped[PrimaryKey]
     stage_id: Mapped[int] = mapped_column(ForeignKey("stage.id"), index=True)
-    # The corrected rider or the corrected sprint or climb. Both are empty for a confirmation
-    # or a reopening.
+    # The corrected rider, empty for a confirmation or a reopening. With a waypoint, the
+    # correction is about their place at that sprint or climb.
     entry_id: Mapped[int | None] = mapped_column(ForeignKey("entry.id"))
     waypoint_id: Mapped[int | None] = mapped_column(ForeignKey("waypoint.id"))
     commissaire_id: Mapped[int] = mapped_column(ForeignKey("account.id"))

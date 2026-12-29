@@ -1,6 +1,6 @@
 import { type Decision, useDecisions } from "../api/decisions";
 import type { StageDetails } from "../api/races";
-import { formatDateTime } from "../format";
+import { formatDateTime, formatTime, formatWaypoint, RESULT_STATUS_NAMES } from "../format";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "./Messages";
 
 /** Every decision about the result, for media and commissaires. */
@@ -30,6 +30,11 @@ function Decisions({ stage }: { stage: StageDetails }) {
       {decisions.data.map((decision) => (
         <li key={decision.id} className="border-b border-slate-200 px-3 py-2 last:border-0">
           <p className="font-medium">{decisionText(decision)}</p>
+          {decision.entry && (
+            <p>
+              Before: {valueText(decision.old_value)}. After: {valueText(decision.new_value)}.
+            </p>
+          )}
           {decision.reason && <p>Reason: {decision.reason}</p>}
           <p className="text-sm text-slate-600">
             {decision.commissaire_name},{" "}
@@ -41,6 +46,18 @@ function Decisions({ stage }: { stage: StageDetails }) {
   );
 }
 
-function decisionText(decision: Decision): string {
-  return decision.new_state === "official" ? "Confirmed the result" : "Reopened the stage";
+function decisionText({ entry, waypoint, new_value }: Decision): string {
+  if (entry === null) {
+    return new_value.state === "official" ? "Confirmed the result" : "Reopened the stage";
+  }
+  const place = waypoint ? `${formatWaypoint(waypoint)}, ${waypoint.kilometre} km` : "result";
+  return `Corrected ${entry.rider_name}: ${place}`;
+}
+
+function valueText({ status, position, time_seconds }: Decision["old_value"]): string {
+  if (status && status !== "FINISHED") {
+    return RESULT_STATUS_NAMES[status];
+  }
+  const place = position ? `place ${position}` : "no place";
+  return time_seconds ? `${place}, ${formatTime(time_seconds)}` : place;
 }

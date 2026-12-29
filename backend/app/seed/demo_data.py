@@ -23,7 +23,7 @@ from app.models import (
 from app.seed import people
 from app.seed.people import DemoRider
 from app.seed.races import RACES, DemoRace, DemoStage
-from app.services.decisions import change_state
+from app.services.decisions import Decision, change_state
 from app.services.demo_users import DEMO_PASSWORD
 from app.services.passwords import hash_password
 from app.services.simulation import finish_stage
@@ -214,7 +214,8 @@ def confirm_result(session: Session, stage: Stage, everyone: People) -> None:
         account for account in everyone.accounts.values() if account.role is Role.COMMISSAIRE
     )
     evening = datetime.combine(stage.date, CONFIRMATION_TIME, UTC)
-    change_state(session, stage, StageState.OFFICIAL, commissaire.id, evening, reason=None)
+    decision = Decision(commissaire.id, evening, stage.version)
+    change_state(session, stage, StageState.OFFICIAL, decision)
     session.flush()
 
 

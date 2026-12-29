@@ -1,8 +1,12 @@
+import { type ReactNode, useState } from "react";
+
 import { useProvisionalResult } from "../api/decisions";
-import type { StageDetails } from "../api/races";
+import type { ResultRow, StageDetails } from "../api/races";
 import { formatGap, formatTime, RESULT_STATUS_NAMES } from "../format";
 import { ErrorMessage, LoadingMessage } from "./Messages";
+import { ResultCorrection } from "./ResultCorrection";
 import { ResultTable, RiderName } from "./ResultTable";
+import { WaypointCorrection } from "./WaypointCorrection";
 import { Waypoints } from "./Waypoints";
 
 export function OfficialResult({ stage }: { stage: StageDetails }) {
@@ -36,8 +40,13 @@ export function UnofficialTopTen({ stage }: { stage: StageDetails }) {
   );
 }
 
+interface ProvisionalResultProps {
+  stage: StageDetails;
+  canCorrect: boolean;
+}
+
 /** The whole result before the confirmation, for media and commissaires. */
-export function ProvisionalResult({ stage }: { stage: StageDetails }) {
+export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps) {
   const provisional = useProvisionalResult(stage);
 
   if (provisional.isPending) {
@@ -46,19 +55,64 @@ export function ProvisionalResult({ stage }: { stage: StageDetails }) {
   if (provisional.isError) {
     return <ErrorMessage error={provisional.error} />;
   }
+  const { results, waypoints } = provisional.data;
+  const riders = results.map((row) => row.entry);
   return (
     <>
       <h2 className="text-xl font-semibold">Unofficial result</h2>
       <p className="mb-3 text-slate-600">
         Only media and commissaires see all of it before it is confirmed.
       </p>
-      <FullResult results={provisional.data.results} />
-      <Waypoints stage={stage} waypoints={provisional.data.waypoints} />
+      {canCorrect ? (
+        <CorrectableResult stage={stage} results={results} />
+      ) : (
+        <FullResult results={results} />
+      )}
+      <Waypoints
+        stage={stage}
+        waypoints={waypoints}
+        correction={
+          canCorrect
+            ? (waypoint) => <WaypointCorrection stage={stage} waypoint={waypoint} riders={riders} />
+            : undefined
+        }
+      />
     </>
   );
 }
 
-function FullResult({ results }: { results: StageDetails["results"] }) {
+function CorrectableResult({ stage, results }: { stage: StageDetails; results: ResultRow[] }) {
+  const [openEntryId, setOpenEntryId] = useState<number | null>(null);
+  const close = () => setOpenEntryId(null);
+
+  return (
+    <FullResult
+      results={results}
+      action={({ entry }) => (
+        <button
+          type="button"
+          className="button-link"
+          aria-label={`Correct ${entry.rider_name}`}
+          aria-expanded={entry.id === openEntryId}
+          onClick={() => setOpenEntryId(entry.id === openEntryId ? null : entry.id)}
+        >
+          Correct
+        </button>
+      )}
+      details={(row) =>
+        row.entry.id === openEntryId && <ResultCorrection stage={stage} row={row} onClose={close} />
+      }
+    />
+  );
+}
+
+interface FullResultProps {
+  results: ResultRow[];
+  action?: (row: ResultRow) => ReactNode;
+  details?: (row: ResultRow) => ReactNode;
+}
+
+function FullResult({ results, action, details }: FullResultProps) {
   return (
     <ResultTable caption="Result" valueTitles={["Time", "Gap"]} rows={results}>
       {(row) => ({
@@ -70,12 +124,14 @@ function FullResult({ results }: { results: StageDetails["results"] }) {
             {row.status !== "FINISHED" && (
               <span className="block text-sm font-medium">{RESULT_STATUS_NAMES[row.status]}</span>
             )}
+            {action?.(row)}
           </>
         ),
         values: [
           row.time_seconds === null ? "" : formatTime(row.time_seconds),
           row.gap_seconds === null ? "" : formatGap(row.gap_seconds),
         ],
+        details: details?.(row),
       })}
     </ResultTable>
   );

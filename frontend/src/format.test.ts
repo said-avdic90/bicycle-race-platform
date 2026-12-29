@@ -8,6 +8,8 @@ import {
   formatProgress,
   formatStage,
   formatTime,
+  parseTime,
+  TIME_PATTERN,
 } from "./format";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -102,3 +104,29 @@ describe("formatGap", () => {
 function plain(text: string): string {
   return text.replace(/\s/g, " ").replace(/–/g, "-");
 }
+
+describe("parseTime", () => {
+  it.each([
+    ["4:00:05", 14_405],
+    ["04:03:11", 14_591],
+    ["0:00:01", 1],
+  ])("reads %s", (time, seconds) => {
+    expect(parseTime(time)).toBe(seconds);
+  });
+
+  it("reads what formatTime writes", () => {
+    expect(parseTime(formatTime(14_591))).toBe(14_591);
+  });
+});
+
+describe("TIME_PATTERN", () => {
+  const isAccepted = (time: string) => new RegExp(`^(?:${TIME_PATTERN})$`, "v").test(time);
+
+  it.each(["4:03:11", "12:00:00"])("accepts %s", (time) => {
+    expect(isAccepted(time)).toBe(true);
+  });
+
+  it.each(["4:03", "4:60:00", "4:3:11", "+0:45", ""])("refuses '%s'", (time) => {
+    expect(isAccepted(time)).toBe(false);
+  });
+});

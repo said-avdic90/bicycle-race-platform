@@ -49,7 +49,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
 | 6 | **Live event entry** | Commissaire | Records attacks, crashes, abandons and notes during a stage | Full |
-| 7 | **Result review** | Commissaire | Corrects a rider's status, time or position with a reason, and previews the effect on the standings | Full |
+| 7 | **Result review** | Commissaire | Corrects a rider's status, time or position, or the order at a sprint or climb, with a reason, and previews the effect on the standings | Full |
 | 8 | **Stage confirmation** | Commissaire | Makes the result official. Reopening it requires a reason | Full |
 | 9 | **Race simulator** | Commissaire | Stands in for a timing system: moves the race and provides groups, gaps, sprint and climb order, and finish times. Start, pause and speed control | Full |
 | 10 | **Race setup** | Organiser | Multi-stage or one-day race, with its stages. Stays a draft until the organiser publishes it | Full |
@@ -111,7 +111,7 @@ erDiagram
 **Key decisions**
 
 - **Results belong to the entry, not to the rider.** When a rider changes teams, old results still show the right team.
-- **Standings are calculated, never entered.** Correcting one stage immediately corrects every standing after it.
+- **Standings are calculated, never entered.** Correcting one stage immediately corrects every standing after it, and a rider disqualified afterwards no longer counts on later stages.
 - **The simulator measures, the commissaire records and decides.** Recording an abandon sets the rider's status to DNF and removes them from the race on the road. Other live events never affect the standings.
 - **A race is a draft until the organiser publishes it.** Only its organiser can see a draft.
 - **A stage moves through four states:** scheduled → live → provisional → official. Public standings count official stages only. Reopening an official stage returns it to provisional.
@@ -202,7 +202,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `stage_result` | Stage, entry, status, position, time |
 | `waypoint_result` | Waypoint, entry, position |
 | `live_event`, `live_event_entry` | Stage, kind, kilometre, note, version. The second table lists the riders involved |
-| `decision_log` | Stage, corrected rider or waypoint, commissaire, time, old value, new value, reason. Only a confirmation can be without a reason |
+| `decision_log` | Stage, corrected rider, the waypoint if it was about a sprint or climb, commissaire, time, old value, new value, reason. Only a confirmation can be without a reason |
 | `account`, `session` | Name, username, password hash, role, linked rider or team. A session belongs to one account and expires after 7 days |
 | `favourite` | Account, and one rider, team or race |
 
@@ -229,7 +229,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Start list** | `POST /editions/{id}/entries` with a team or a rider, `DELETE /entries/{id}` | Organiser, own races |
 | **Running a stage** | `POST /stages/{id}/start`, `PATCH /stages/{id}/clock` to pause or change speed | Commissaire |
 | **Live events** | `POST /stages/{id}/events`, `PATCH /events/{id}`, `DELETE /events/{id}` | Commissaire |
-| **Corrections** | `PATCH /stages/{id}/results/{entry}`, `PUT /waypoints/{id}/results`, `GET /stages/{id}/preview` | Commissaire |
+| **Corrections** | `PATCH /stages/{id}/results/{entry}`, `PATCH /waypoints/{id}/results/{entry}`, `GET /stages/{id}/preview` | Commissaire |
 | **Decisions** | `POST /stages/{id}/confirm`, `POST /stages/{id}/reopen` | Commissaire |
 | **Personal** | `GET /me/races` (rider), `GET /me/team` (team staff), `GET /me/favourites`, `PUT` and `DELETE /me/favourites/{type}/{id}` (fan) | As shown |
 

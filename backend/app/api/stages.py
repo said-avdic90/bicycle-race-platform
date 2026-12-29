@@ -88,7 +88,7 @@ class StageDetails(StageSummary):
 @router.get("/stages/{stage_id}", dependencies=[Depends(require(Permission.SEE_FULL_LIVE_STAGE))])
 def get_stage(stage_id: int, session: DatabaseSession, now: CurrentTime) -> StageDetails:
     overview = find_stage_overview(session, stage_id, now)
-    stage = overview.stage
+    stage, official = overview.stage, overview.official_results
     entries = summarise_entries(stage.edition)
     return StageDetails(
         **StageSummary.model_validate(stage).model_dump(),
@@ -97,8 +97,8 @@ def get_stage(stage_id: int, session: DatabaseSession, now: CurrentTime) -> Stag
         edition_name=stage.edition.race.name,
         edition_year=stage.edition.year,
         edition_type=stage.edition.race.type,
-        waypoints=waypoint_details(stage, entries, with_places=overview.is_official),
-        results=result_rows(stage, overview.gaps, entries) if overview.is_official else [],
+        waypoints=waypoint_details(stage, official, entries),
+        results=result_rows(official.results, entries) if official else [],
         start_problem=overview.start_problem,
         top_ten=gap_rows(overview.top_ten, entries),
         live=live_details(stage, overview.live_race, overview.virtual_general, entries)

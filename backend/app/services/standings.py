@@ -1,22 +1,20 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from app.domain.classifications import (
     Classifications,
     EditionData,
     EntryData,
-    StageData,
-    WaypointData,
     calculate_classifications,
 )
 from app.domain.edition_status import count_public_stages
-from app.domain.stage_results import StageResultData, finishers_in_order
-from app.models import Edition, Stage, Waypoint
+from app.domain.stage_results import finishers_in_order
+from app.models import Edition, Stage
 from app.services.editions import find_edition
 from app.services.errors import NotFoundError
+from app.services.results import load_results
 
 
 @dataclass(frozen=True)
@@ -71,16 +69,11 @@ def find_race_places(session: Session, edition: Edition) -> RacePlaces:
     )
 
 
-def load_edition_data(session: Session, edition: Edition, stage_count: int) -> EditionData:
-    stages = session.scalars(
-        select(Stage)
-        .where(Stage.edition_id == edition.id, Stage.number <= stage_count)
-        .order_by(Stage.number)
-        .options(
-            selectinload(Stage.results),
-            selectinload(Stage.waypoints).selectinload(Waypoint.results),
-        )
-    )
+def load_edition_data(
+    session: Session, edition: Edition, stage_count: int, confirmed: Stage | None = None
+) -> EditionData:
+    """The first stages of a race. All of them must be official, or be the confirmed one."""
+    results = load_results(session, edition, confirmed)
     return EditionData(
         race_type=edition.race.type,
         year=edition.year,
@@ -88,26 +81,5 @@ def load_edition_data(session: Session, edition: Edition, stage_count: int) -> E
             EntryData(entry.id, entry.team_id, entry.rider.birth_date.year)
             for entry in edition.entries
         ),
-        stages=tuple(stage_data(stage) for stage in stages),
-    )
-
-
-def stage_data(stage: Stage) -> StageData:
-    return StageData(
-        results=result_data(stage),
-        waypoints=tuple(
-            WaypointData(
-                waypoint.kind,
-                waypoint.category,
-                tuple(result.entry_id for result in waypoint.results),
-            )
-            for waypoint in stage.waypoints
-        ),
-    )
-
-
-def result_data(stage: Stage) -> tuple[StageResultData, ...]:
-    return tuple(
-        StageResultData(result.entry_id, result.status, result.position, result.time_seconds)
-        for result in stage.results
+        stages=tuple(results[stage.id] for stage in edition.stages[:stage_count]),
     )

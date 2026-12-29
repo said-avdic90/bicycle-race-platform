@@ -1,6 +1,6 @@
 import type { RiderType } from "./api/profiles";
 import type { LiveEventKind } from "./api/liveEvents";
-import type { GroupKind, ResultStatus, StageSummary } from "./api/races";
+import type { GroupKind, ResultStatus, StageSummary, WaypointSummary } from "./api/races";
 import type { Role } from "./api/session";
 
 export const ROLE_NAMES: Record<Role, string> = {
@@ -78,6 +78,10 @@ export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
 }
 
+export function formatWaypoint(waypoint: WaypointSummary): string {
+  return waypoint.kind === "sprint" ? "Sprint" : `Climb, category ${waypoint.category}`;
+}
+
 /** Kilometres ridden and left. Together they are always the whole distance. */
 export function formatProgress(kilometre: number, distanceKm: number) {
   // Rounded down, so that nobody finishes early on the screen.
@@ -89,6 +93,14 @@ export function formatProgress(kilometre: number, distanceKm: number) {
 export function formatTime(seconds: number): string {
   const [hours, minutes] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60];
   return `${hours}:${twoDigits(minutes)}:${twoDigits(seconds % 60)}`;
+}
+
+/** What a form accepts as a time, for example 4:00:05. */
+export const TIME_PATTERN = "\\d{1,2}:[0-5]\\d:[0-5]\\d";
+
+/** The seconds of a time that matches the pattern: the opposite of formatTime. */
+export function parseTime(time: string): number {
+  return time.split(":").reduce((seconds, part) => seconds * 60 + Number(part), 0);
 }
 
 /** The time behind the leader: +0:07 or +1:02:03. The leader has 0:00. */

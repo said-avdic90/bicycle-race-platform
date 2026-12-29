@@ -4,6 +4,7 @@ from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.domain.simulator import last_finish_seconds
 from app.domain.stage_clock import START_SPEED, StageClock
@@ -88,6 +89,11 @@ def check_version(stage: Stage, version: int) -> None:
     """Refuse a change that is based on an old state of the stage."""
     if stage.version != version:
         raise ConflictError("Someone else has just changed this stage. Check it and try again.")
+
+
+def mark_changed(stage: Stage) -> None:
+    """Give the stage a new version when something outside its own row has changed."""
+    flag_modified(stage, "state")
 
 
 def stage_clock(stage: Stage) -> StageClock:

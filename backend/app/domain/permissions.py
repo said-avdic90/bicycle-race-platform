@@ -22,6 +22,7 @@ class Permission(StrEnum):
     SEE_FULL_LIVE_STAGE = auto()
     SEE_PROVISIONAL_RESULT = auto()
     SEE_DECISION_LOG = auto()
+    SEE_EFFECT_OF_CORRECTIONS = auto()
     SEE_MY_RACES = auto()
     SEE_MY_TEAM = auto()
 
@@ -44,6 +45,7 @@ ROLES_BY_PERMISSION: dict[Permission, frozenset[Role | None]] = {
     Permission.SEE_FULL_LIVE_STAGE: SIGNED_IN,
     Permission.SEE_PROVISIONAL_RESULT: MEDIA_AND_COMMISSAIRE,
     Permission.SEE_DECISION_LOG: MEDIA_AND_COMMISSAIRE,
+    Permission.SEE_EFFECT_OF_CORRECTIONS: COMMISSAIRE_ONLY,
     Permission.SEE_MY_RACES: frozenset({Role.RIDER}),
     Permission.SEE_MY_TEAM: frozenset({Role.TEAM_STAFF}),
 }

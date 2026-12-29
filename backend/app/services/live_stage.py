@@ -17,9 +17,10 @@ from app.domain.simulator import RoadGroup, take_snapshot
 from app.domain.stage_results import finishers_in_order, gaps_to_winner
 from app.domain.types import StageState
 from app.models import Stage
+from app.services.results import load_results
 from app.services.simulation import find_abandons, write_stage_script
 from app.services.stage_control import stage_clock
-from app.services.standings import load_edition_data, result_data
+from app.services.standings import load_edition_data
 
 # The distance covered in this time gives the speed of the race.
 SPEED_SAMPLE_SECONDS = 10
@@ -57,13 +58,13 @@ def find_live_race(session: Session, stage: Stage, now: datetime) -> LiveRace | 
     )
 
 
-def find_top_ten(stage: Stage, live_race: LiveRace | None) -> Sequence[RiderGap]:
+def find_top_ten(session: Session, stage: Stage, live_race: LiveRace | None) -> Sequence[RiderGap]:
     """The order on the road, and after the finish the unofficial result (LIVE-8)."""
     if live_race:
         return live_race.order[:TOP_TEN]
     if stage.state is not StageState.PROVISIONAL:
         return []
-    results = result_data(stage)
+    results = load_results(session, stage.edition)[stage.id].results
     gaps = gaps_to_winner(results)
     return [
         RiderGap(result.position, result.entry_id, gaps[result.entry_id])

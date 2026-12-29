@@ -12,15 +12,18 @@ from app.api.dependencies import (
     require,
 )
 from app.api.schemas import (
+    EntrySummary,
     ResultRow,
     WaypointDetails,
+    WaypointSummary,
     result_rows,
     summarise_entries,
     waypoint_details,
 )
 from app.domain.permissions import Permission
-from app.domain.types import StageState
+from app.domain.types import ResultStatus, StageState
 from app.services.decisions import (
+    Decision,
     confirm_stage,
     find_decisions,
     find_provisional_result,
@@ -38,12 +41,25 @@ class ProvisionalResultDetails(BaseModel):
     waypoints: list[WaypointDetails]
 
 
+class DecisionValue(BaseModel):
+    """Only the fields that the decision was about are filled in."""
+
+    state: StageState | None = None
+    status: ResultStatus | None = None
+    position: int | None = None
+    time_seconds: int | None = None
+
+
 class DecisionDetails(BaseModel):
     id: int
     decided_at: datetime
     commissaire_name: str
-    old_state: StageState
-    new_state: StageState
+    # The corrected rider. Empty for a confirmation or a reopening.
+    entry: EntrySummary | None
+    # Where the rider got a new place, if the correction was about a sprint or climb.
+    waypoint: WaypointSummary | None
+    old_value: DecisionValue
+    new_value: DecisionValue
     # Empty for a confirmation.
     reason: str | None
 
@@ -53,8 +69,11 @@ class Confirmation(BaseModel):
     version: int
 
 
-class Reopening(Confirmation):
+class ReasonedDecision(Confirmation):
     reason: str = Field(max_length=MAX_REASON_LENGTH)
+
+    def by(self, commissaire_id: int, now: datetime) -> Decision:
+        return Decision(commissaire_id, now, self.version, self.reason.strip())
 
 
 @router.get(
@@ -65,8 +84,8 @@ def get_provisional_result(stage_id: int, session: DatabaseSession) -> Provision
     provisional = find_provisional_result(session, stage_id)
     entries = summarise_entries(provisional.stage.edition)
     return ProvisionalResultDetails(
-        results=result_rows(provisional.stage, provisional.gaps, entries),
-        waypoints=waypoint_details(provisional.stage, entries),
+        results=result_rows(provisional.results.results, entries),
+        waypoints=waypoint_details(provisional.stage, provisional.results, entries),
     )
 
 
@@ -74,16 +93,24 @@ def get_provisional_result(stage_id: int, session: DatabaseSession) -> Provision
     "/stages/{stage_id}/decisions", dependencies=[Depends(require(Permission.SEE_DECISION_LOG))]
 )
 def get_decisions(stage_id: int, session: DatabaseSession) -> list[DecisionDetails]:
+    history = find_decisions(session, stage_id)
+    entries = summarise_entries(history.stage.edition)
+    waypoints = {
+        waypoint.id: WaypointSummary.model_validate(waypoint)
+        for waypoint in history.stage.waypoints
+    }
     return [
         DecisionDetails(
             id=decision.id,
             decided_at=decision.decided_at,
             commissaire_name=decision.commissaire.name,
-            old_state=decision.old_value["state"],
-            new_state=decision.new_value["state"],
+            entry=entries[decision.entry_id] if decision.entry_id else None,
+            waypoint=waypoints[decision.waypoint_id] if decision.waypoint_id else None,
+            old_value=DecisionValue(**decision.old_value),
+            new_value=DecisionValue(**decision.new_value),
             reason=decision.reason,
         )
-        for decision in find_decisions(session, stage_id)
+        for decision in history.decisions
     ]
 
 
@@ -97,9 +124,7 @@ def post_confirmation(
     account: SignedInAccount,
     now: CurrentTime,
 ) -> None:
-    confirm_stage(
-        session, stage_id, version=confirmation.version, commissaire_id=account.id, now=now
-    )
+    confirm_stage(session, stage_id, Decision(account.id, now, confirmation.version))
 
 
 @router.post(
@@ -107,16 +132,9 @@ def post_confirmation(
 )
 def post_reopening(
     stage_id: int,
-    reopening: Reopening,
+    reopening: ReasonedDecision,
     session: DatabaseSession,
     account: SignedInAccount,
     now: CurrentTime,
 ) -> None:
-    reopen_stage(
-        session,
-        stage_id,
-        version=reopening.version,
-        commissaire_id=account.id,
-        reason=reopening.reason.strip(),
-        now=now,
-    )
+    reopen_stage(session, stage_id, reopening.by(account.id, now))

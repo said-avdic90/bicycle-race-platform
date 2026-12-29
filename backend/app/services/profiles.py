@@ -5,19 +5,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.edition_status import EditionStatus
-from app.domain.stage_results import gaps_to_winner
+from app.domain.stage_results import StageResultData, gaps_to_winner
 from app.domain.statistics import StageStatistics, calculate_stage_statistics
-from app.domain.types import StageState
-from app.models import Edition, Entry, Rider, Stage, StageResult, Team
+from app.models import Edition, Entry, Rider, Stage, Team
 from app.services.editions import edition_status, find_editions_with
 from app.services.errors import NotFoundError
-from app.services.standings import find_race_places, result_data
+from app.services.results import load_official_results
+from app.services.standings import find_race_places
 
 
 @dataclass(frozen=True)
 class OfficialResult:
     stage: Stage
-    result: StageResult
+    result: StageResultData
     # Empty for a rider without a position.
     gap_seconds: int | None
 
@@ -86,9 +86,9 @@ def rider_race(session: Session, edition: Edition, rider_id: int) -> RiderRace:
         after_stage=places.after_stage,
         place=places.riders.get(entry.id),
         results=[
-            OfficialResult(stage, result, gaps_to_winner(result_data(stage)).get(entry.id))
-            for stage in official_stages(edition)
-            for result in stage.results
+            OfficialResult(stage, result, gaps_to_winner(data.results).get(entry.id))
+            for stage, data in load_official_results(session, edition)
+            for result in data.results
             if result.entry_id == entry.id
         ],
     )
@@ -113,7 +113,7 @@ def find_team_profile(session: Session, team_id: int) -> TeamProfile:
         races=[team_race(session, edition, team_id) for edition in editions],
         stage_statistics=calculate_stage_statistics(
             stage_places(
-                result for edition in editions for result in team_results(edition, team_id)
+                result for edition in editions for result in team_results(session, edition, team_id)
             )
         ),
     )
@@ -132,12 +132,12 @@ def team_race(session: Session, edition: Edition, team_id: int) -> TeamRace:
     )
 
 
-def team_results(edition: Edition, team_id: int) -> list[StageResult]:
+def team_results(session: Session, edition: Edition, team_id: int) -> list[StageResultData]:
     entry_ids = {entry.id for entry in team_entries(edition, team_id)}
     return [
         result
-        for stage in official_stages(edition)
-        for result in stage.results
+        for _, data in load_official_results(session, edition)
+        for result in data.results
         if result.entry_id in entry_ids
     ]
 
@@ -147,9 +147,5 @@ def team_entries(edition: Edition, team_id: int) -> list[Entry]:
     return [entry for entry in edition.entries if entry.team_id == team_id]
 
 
-def official_stages(edition: Edition) -> list[Stage]:
-    return [stage for stage in edition.stages if stage.state is StageState.OFFICIAL]
-
-
-def stage_places(results: Iterable[StageResult]) -> list[int]:
+def stage_places(results: Iterable[StageResultData]) -> list[int]:
     return [result.position for result in results if result.position is not None]

@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
+from itertools import count
 
 from app.domain.types import ResultStatus
 
@@ -52,11 +53,17 @@ def gaps_to_winner(results: Iterable[StageResultData]) -> dict[int, int]:
     }
 
 
-def move_up(results: Sequence[StageResultData]) -> list[StageResultData]:
-    """Fill the places of riders who lost their position (RES-5)."""
+def move_up(
+    results: Sequence[StageResultData], free_position: int | None = None
+) -> list[StageResultData]:
+    """Fill the places of riders who lost their position (RES-5).
+
+    One position can stay free for a rider who gets it back.
+    """
+    positions = (position for position in count(1) if position != free_position)
     new_positions = {
         result.entry_id: position
-        for position, result in enumerate(finishers_in_order(results), start=1)
+        for result, position in zip(finishers_in_order(results), positions, strict=False)
     }
     return [replace(result, position=new_positions.get(result.entry_id)) for result in results]
 

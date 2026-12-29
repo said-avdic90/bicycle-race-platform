@@ -1,29 +1,32 @@
-import type { StageDetails } from "../api/races";
+import type { ReactNode } from "react";
+
+import type { StageDetails, WaypointDetails } from "../api/races";
+import { formatWaypoint } from "../format";
 import { EmptyMessage } from "./Messages";
 import { RiderLink } from "./ProfileLinks";
-
-type Waypoint = StageDetails["waypoints"][number];
 
 interface WaypointsProps {
   stage: StageDetails;
   /** With the places, if the reader may see them. */
-  waypoints: Waypoint[];
+  waypoints: WaypointDetails[];
+  /** What a commissaire can do with the order. */
+  correction?: (waypoint: WaypointDetails) => ReactNode;
 }
 
-export function Waypoints({ stage, waypoints }: WaypointsProps) {
+export function Waypoints(props: WaypointsProps) {
   return (
     <section aria-label="Sprints and climbs">
       <h2 className="mt-8 mb-3 text-xl font-semibold">Sprints and climbs</h2>
-      {waypoints.length === 0 ? (
+      {props.waypoints.length === 0 ? (
         <EmptyMessage>This stage has no sprints or climbs.</EmptyMessage>
       ) : (
-        <WaypointList stage={stage} waypoints={waypoints} />
+        <WaypointList {...props} />
       )}
     </section>
   );
 }
 
-function WaypointList({ stage, waypoints }: WaypointsProps) {
+function WaypointList({ stage, waypoints, correction }: WaypointsProps) {
   // A one-day race has no classifications, so its sprints and climbs give no points.
   const givesPoints = stage.edition_type === "multi_stage";
 
@@ -31,7 +34,7 @@ function WaypointList({ stage, waypoints }: WaypointsProps) {
     <ul className="grid gap-4 sm:grid-cols-2">
       {waypoints.map((waypoint) => (
         <li key={waypoint.id} className="rounded-lg border border-slate-200 bg-white p-4">
-          <h3 className="font-semibold">{waypointTitle(waypoint)}</h3>
+          <h3 className="font-semibold">{formatWaypoint(waypoint)}</h3>
           <p className="text-sm text-slate-600">
             {waypoint.kilometre} km of {stage.distance_km} km
           </p>
@@ -50,12 +53,9 @@ function WaypointList({ stage, waypoints }: WaypointsProps) {
               </li>
             ))}
           </ol>
+          {correction?.(waypoint)}
         </li>
       ))}
     </ul>
   );
-}
-
-function waypointTitle(waypoint: Waypoint): string {
-  return waypoint.kind === "sprint" ? "Sprint" : `Climb, category ${waypoint.category}`;
 }

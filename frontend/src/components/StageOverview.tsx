@@ -57,7 +57,11 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
       {canEditEvents && <EventEditor stage={stage} />}
       {live && <LiveStage stage={stage} live={live} />}
       {state === "provisional" &&
-        (canReview ? <ProvisionalResult stage={stage} /> : <UnofficialTopTen stage={stage} />)}
+        (canReview ? (
+          <ProvisionalResult stage={stage} canCorrect={isCommissaire} />
+        ) : (
+          <UnofficialTopTen stage={stage} />
+        ))}
       {state === "official" && <OfficialResult stage={stage} />}
       {state !== "scheduled" && !canEditEvents && <EventList events={stage.events} />}
       {!hasFinished && <Waypoints stage={stage} waypoints={stage.waypoints} />}

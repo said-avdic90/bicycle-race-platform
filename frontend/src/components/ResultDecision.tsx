@@ -3,8 +3,8 @@ import { type FormEvent, useState } from "react";
 import { useConfirmStage, useReopenStage } from "../api/decisions";
 import type { StageDetails } from "../api/races";
 import { ControlPanel, ControlProblem } from "./ControlPanel";
-
-const MAX_REASON_LENGTH = 500;
+import { ReasonField } from "./ReasonField";
+import { StandingsPreview } from "./StandingsPreview";
 
 /** Where a commissaire makes a result official, or takes that back. */
 export function ResultDecision({ stage }: { stage: StageDetails }) {
@@ -21,9 +21,11 @@ function Confirm({ stage }: { stage: StageDetails }) {
   return (
     <>
       <p className="mb-3">
-        Check the result below. Once you confirm it, everyone sees it and it counts in the
-        standings.
+        Check the result below and correct it if needed. Once you confirm it, everyone sees it
+        and it counts in the standings.
       </p>
+      {/* A one-day race has no classifications. */}
+      {stage.edition_type === "multi_stage" && <StandingsPreview stage={stage} />}
       <button
         type="button"
         className="button-primary"
@@ -62,17 +64,7 @@ function Reopen({ stage }: { stage: StageDetails }) {
         Until you confirm it again, the public does not see this result, and the standings stop
         before this stage.
       </p>
-      <label className="block font-medium">
-        Reason
-        <input
-          type="text"
-          required
-          maxLength={MAX_REASON_LENGTH}
-          className="text-field mt-1 w-full"
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </label>
+      <ReasonField reason={reason} onChange={setReason} />
       <div className="flex flex-wrap gap-3">
         <button type="submit" className="button-primary" disabled={reopen.isPending}>
           Reopen
