@@ -4,6 +4,7 @@ import { useHome } from "../../api/home";
 import { useSession } from "../../api/session";
 import { EditionList } from "../../components/EditionList";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { TopTenCard } from "./TopTenCard";
 
 export function HomePage() {
   const home = useHome();
@@ -20,6 +21,18 @@ export function HomePage() {
       )}
       {home.isSuccess && (
         <>
+          {home.data.active.map(
+            (edition) =>
+              edition.next_stage &&
+              edition.top_ten.length > 0 && (
+                <TopTenCard
+                  key={edition.id}
+                  edition={edition}
+                  stage={edition.next_stage}
+                  updatedAt={home.dataUpdatedAt}
+                />
+              ),
+          )}
           <EditionList
             title="Active"
             editions={home.data.active}

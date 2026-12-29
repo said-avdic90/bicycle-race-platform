@@ -1,5 +1,6 @@
 import os
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_database_session
+from app.api.dependencies import get_current_time, get_database_session
 from app.database import create_database_engine
 from app.domain.types import Role, StageState
 from app.main import create_app
@@ -65,15 +66,45 @@ def client(app: FastAPI) -> TestClient:
     return TestClient(app)
 
 
+class CurrentTime:
+    """The time the API sees. Tests move it forward instead of waiting."""
+
+    def __init__(self) -> None:
+        self.now = datetime(2026, 6, 12, 12, 0, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def pass_seconds(self, seconds: float) -> None:
+        self.now += timedelta(seconds=seconds)
+
+
 @pytest.fixture
-def fan(client: TestClient, session: Session) -> TestClient:
-    """A browser in which a fan has signed in."""
-    account = make_account(Role.FAN)
+def time(app: FastAPI) -> CurrentTime:
+    time = CurrentTime()
+    app.dependency_overrides[get_current_time] = time
+    return time
+
+
+def sign_in(app: FastAPI, session: Session, role: Role, **links: int) -> TestClient:
+    """A browser of its own in which a user with this role has signed in."""
+    account = make_account(role, **links)
     session.add(account)
     session.flush()
+    browser = TestClient(app)
     credentials = {"username": account.username, "password": PASSWORD}
-    assert client.post("/api/v1/session", json=credentials).status_code == 204
-    return client
+    assert browser.post("/api/v1/session", json=credentials).status_code == 204
+    return browser
+
+
+@pytest.fixture
+def fan(app: FastAPI, session: Session) -> TestClient:
+    return sign_in(app, session, Role.FAN)
+
+
+@pytest.fixture
+def commissaire(app: FastAPI, session: Session) -> TestClient:
+    return sign_in(app, session, Role.COMMISSAIRE)
 
 
 @pytest.fixture

@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import type { EditionDetails } from "../../api/races";
 import { RiderName } from "../../components/ResultTable";
 import { StageOverview } from "../../components/StageOverview";
-import { formatDate, formatStage, STAGE_STATE_NAMES } from "../../format";
+import { StageState } from "../../components/StageState";
+import { formatDate, formatStage } from "../../format";
 import { useCurrentEdition } from "./RacePage";
 
 /** The stages of a tour. A one-day race shows its only stage at once. */
@@ -42,9 +43,7 @@ function StageItem({ stage }: { stage: EditionDetails["stages"][number] }) {
             <RiderName entry={stage.winner} />
           </>
         ) : (
-          <span className={stage.state === "live" ? "font-semibold text-red-700" : "text-slate-600"}>
-            {STAGE_STATE_NAMES[stage.state]}
-          </span>
+          <StageState state={stage.state} />
         )}
       </p>
     </li>

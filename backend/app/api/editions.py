@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
-from app.api.dependencies import DatabaseSession, require
+from app.api.dependencies import DatabaseSession, finish_stages, require
 from app.api.schemas import (
     EditionSummary,
     EntrySummary,
@@ -20,7 +20,7 @@ from app.models import Entry, Stage
 from app.services.editions import Withdrawal, find_edition_overview, find_published_editions
 from app.services.standings import find_standings
 
-router = APIRouter(dependencies=[Depends(require(Permission.SEE_RACES))])
+router = APIRouter(dependencies=[Depends(require(Permission.SEE_RACES)), Depends(finish_stages)])
 
 
 class Editions(BaseModel):

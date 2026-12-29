@@ -21,6 +21,10 @@ class NotFoundError(ServiceError):
     pass
 
 
+class ConflictError(ServiceError):
+    """The request does not fit the state the race is in now."""
+
+
 class NotAllowedError(ServiceError):
     def __init__(self) -> None:
         super().__init__("Your role does not allow this.")

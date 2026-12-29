@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { get } from "./client";
+import { REFRESH_MS } from "./refresh";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -9,6 +10,9 @@ export type EditionDetails = Schemas["EditionDetails"];
 export type EntrySummary = Schemas["EntrySummary"];
 export type StageSummary = Schemas["StageSummary"];
 export type StageDetails = Schemas["StageDetails"];
+export type LiveDetails = Schemas["LiveDetails"];
+export type RaceProgress = Schemas["RaceProgress"];
+export type GroupKind = Schemas["GroupKind"];
 export type Standings = Schemas["Standings"];
 export type ResultStatus = Schemas["ResultStatus"];
 
@@ -20,6 +24,7 @@ export function useEdition(editionId: string) {
   return useQuery({
     queryKey: ["edition", editionId],
     queryFn: () => get<EditionDetails>(`/editions/${encodeURIComponent(editionId)}`),
+    refetchInterval: (query) => (query.state.data?.status === "finished" ? false : REFRESH_MS),
   });
 }
 
@@ -38,5 +43,6 @@ export function useStage(stageId: string) {
   return useQuery({
     queryKey: ["stage", stageId],
     queryFn: () => get<StageDetails>(`/stages/${encodeURIComponent(stageId)}`),
+    refetchInterval: (query) => (query.state.data?.state === "official" ? false : REFRESH_MS),
   });
 }

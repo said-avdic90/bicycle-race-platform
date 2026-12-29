@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.rider_abilities import Starter
-from app.domain.simulator import StageSnapshot
+from app.domain.simulator import StageSnapshot, last_finish_seconds, take_snapshot
 from app.domain.stage_script import PlannedWaypoint, StagePlan, StageScript, write_script
 from app.domain.types import ResultStatus
 from app.models import Entry, Rider, Stage, StageResult, Waypoint, WaypointResult
@@ -47,6 +47,15 @@ def find_starters(session: Session, stage: Stage) -> Sequence[Starter]:
         .order_by(Entry.id)
     )
     return [Starter(entry_id, rider_id, rider_type) for entry_id, rider_id, rider_type in rows]
+
+
+def finish_stage(session: Session, stage: Stage, abandons: Mapping[int, float]) -> None:
+    """Save the results of a stage that is over and stop its clock."""
+    script = write_stage_script(session, stage)
+    last_finish = last_finish_seconds(script, abandons)
+    save_results(session, stage, take_snapshot(script, last_finish, abandons), abandons)
+    stage.clock_elapsed_seconds = last_finish
+    stage.clock_started_at = None
 
 
 def save_results(

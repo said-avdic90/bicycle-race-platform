@@ -1,6 +1,11 @@
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+from app.domain.types import ClockSpeed
+
+# At this speed a whole stage can be followed in about ten minutes.
+START_SPEED = ClockSpeed.X30
+
 
 @dataclass(frozen=True)
 class StageClock:

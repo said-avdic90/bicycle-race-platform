@@ -94,7 +94,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 - **The classification engine and the simulator are plain Python functions,** tested directly against the business rules.
 - **The simulator is a calculation, not a background process.** The API works out the state of the race from the stage clock on each request, so a restart loses nothing.
 - **Every stage has a version number,** so two commissaires cannot overwrite each other.
-- **Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 7 minutes at ×30.
+- **Simulation speeds** are ×1, ×10, ×30 and ×60, and a stage starts at ×30. A 140 km stage takes about 7 minutes at that speed.
 
 **Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result`, `live_event` and `live_event_entry`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
 
@@ -103,7 +103,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | Area | Main endpoints | Access |
 |---|---|---|
 | **Home, sign-in** | `GET /home`, `GET /demo-users`, `POST /session` | Everyone |
-| **Following a race** | `GET /editions/{id}`, `GET /editions/{id}/classifications`, `GET /stages/{id}/live` | Signed in |
+| **Following a race** | `GET /editions/{id}`, `GET /editions/{id}/classifications`, `GET /stages/{id}` | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
 | **Setting up a race** | `POST /editions`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
 | **Running a stage** | `POST /stages/{id}/start`, `POST /stages/{id}/events`, `PATCH /stages/{id}/results/{entry}`, `POST /stages/{id}/confirm` | Commissaire |

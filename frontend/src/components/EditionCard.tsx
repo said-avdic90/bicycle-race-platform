@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 
 import type { EditionSummary, StageSummary } from "../api/races";
-import { formatDate, formatDateRange, formatStage, STAGE_STATE_NAMES } from "../format";
+import { formatDate, formatDateRange, formatStage } from "../format";
+import { StageState } from "./StageState";
 
 export function EditionCard({ edition }: { edition: EditionSummary }) {
   return (
@@ -31,8 +32,8 @@ function NextStage({ edition, stage }: { edition: EditionSummary; stage: StageSu
 
   return (
     <dl>
-      <dt className={stage.state === "live" ? "font-semibold text-red-700" : "text-slate-600"}>
-        {stage.state === "scheduled" ? "Next" : STAGE_STATE_NAMES[stage.state]}
+      <dt className="text-slate-600">
+        {stage.state === "scheduled" ? "Next" : <StageState state={stage.state} />}
       </dt>
       <dd>
         {isOneDay ? "One-day race" : `Stage ${stage.number} of ${edition.stage_count}`}

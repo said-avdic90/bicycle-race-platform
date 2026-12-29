@@ -58,6 +58,8 @@ def test_guest_sees_the_active_race_with_its_next_stage(
                     "distance_km": 150.5,
                     "state": "scheduled",
                 },
+                "progress": None,
+                "top_ten": [],
             }
         ],
         "upcoming": [],

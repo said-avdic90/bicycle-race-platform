@@ -89,10 +89,11 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **LIVE-6** An abandon sets the rider's status to DNF and removes them from the groups. They keep their place at sprints and climbs passed before that kilometre and get none after it. Deleting it while the stage is live undoes this. After the finish, the status changes only through a correction (COR-1).
 - **LIVE-7** Attacks, crashes and notes never affect results or standings.
 - **LIVE-8** The live top 10 is the order on the road. After the finish it is marked "Unofficial" until the stage is confirmed.
-- **LIVE-9** The virtual general classification is the official one plus the current gaps on the road. It leaves out the current stage's time bonuses.
-- **LIVE-10** A stage runs at ×1, ×10, ×30 or ×60. The commissaire can change the speed or pause at any time.
+- **LIVE-9** The virtual general classification is the official one plus the current gaps on the road. It leaves out the current stage's time bonuses. Riders who are level keep their official order.
+- **LIVE-10** A stage starts at ×30 and can run at ×1, ×10, ×30 or ×60. The commissaire can change the speed or pause at any time.
 - **LIVE-11** Every rider has one type, which the simulator uses. A sprinter is strongest on flat stages and at sprints, a climber in the mountains and at climbs, and an all-rounder is good everywhere.
 - **LIVE-12** The same stage with the same riders always plays out the same way. An abandon does not change how the others ride.
+- **LIVE-13** The largest group on the road is the peloton. The first group ahead of it is the breakaway, others ahead are chasers, and all groups behind it are dropped.
 
 ## 5. Results and Time Gaps
 

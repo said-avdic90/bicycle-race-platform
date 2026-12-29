@@ -1,24 +1,49 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.api.dependencies import DatabaseSession, require
-from app.api.schemas import EditionSummary, summarise_edition
-from app.domain.edition_status import EditionStatus
+from app.api.dependencies import CurrentTime, DatabaseSession, finish_stages, require
+from app.api.schemas import (
+    EditionSummary,
+    GapRow,
+    RaceProgress,
+    gap_rows,
+    race_progress,
+    summarise_edition,
+    summarise_entries,
+)
 from app.domain.permissions import Permission
-from app.services.editions import find_published_editions
+from app.services.home import ActiveEdition, find_home
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(require(Permission.SEE_HOME)), Depends(finish_stages)])
+
+
+class ActiveEditionSummary(EditionSummary):
+    # Empty unless a stage is live.
+    progress: RaceProgress | None
+    # The order on the road, or the unofficial result after the finish.
+    top_ten: list[GapRow]
 
 
 class Home(BaseModel):
-    active: list[EditionSummary]
+    active: list[ActiveEditionSummary]
     upcoming: list[EditionSummary]
 
 
-@router.get("/home", dependencies=[Depends(require(Permission.SEE_HOME))])
-def get_home(session: DatabaseSession) -> Home:
-    editions = find_published_editions(session)
+@router.get("/home")
+def get_home(session: DatabaseSession, now: CurrentTime) -> Home:
+    home = find_home(session, now)
     return Home(
-        active=[summarise_edition(edition) for edition in editions[EditionStatus.ACTIVE]],
-        upcoming=[summarise_edition(edition) for edition in editions[EditionStatus.UPCOMING]],
+        active=[summarise_active(active) for active in home.active],
+        upcoming=[summarise_edition(edition) for edition in home.upcoming],
+    )
+
+
+def summarise_active(active: ActiveEdition) -> ActiveEditionSummary:
+    return ActiveEditionSummary(
+        **summarise_edition(active.edition).model_dump(),
+        progress=race_progress(active.live_race) if active.live_race else None,
+        # The start list is read only when there is something to show from it.
+        top_ten=gap_rows(active.top_ten, summarise_entries(active.edition))
+        if active.top_ten
+        else [],
     )

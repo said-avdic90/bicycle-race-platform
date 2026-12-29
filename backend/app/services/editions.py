@@ -62,6 +62,15 @@ def find_edition(session: Session, edition_id: int) -> Edition:
     return edition
 
 
+def find_stage(session: Session, stage_id: int) -> Stage:
+    """One stage of a published race, with the start list."""
+    stage = session.get(Stage, stage_id)
+    if stage is None:
+        raise NotFoundError("This stage does not exist.")
+    find_edition(session, stage.edition_id)
+    return stage
+
+
 def find_editions_with(session: Session, entry_condition: ColumnElement[bool]) -> list[Edition]:
     """Published editions with such an entry in the start list, the latest first."""
     editions = session.scalars(

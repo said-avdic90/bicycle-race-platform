@@ -1,13 +1,16 @@
 """Answers used by more than one route."""
 
+from collections.abc import Iterable, Mapping
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
 from app.domain.edition_status import EditionStatus
+from app.domain.live_race import RiderGap
 from app.domain.types import RaceType, StageState, StageType
 from app.models import Edition, Entry
 from app.services.editions import edition_status
+from app.services.live_stage import LiveRace
 
 
 class StageSummary(BaseModel):
@@ -52,6 +55,20 @@ class EntrySummary(BaseModel):
     team_name: str
 
 
+class GapRow(BaseModel):
+    position: int
+    entry: EntrySummary
+    gap_seconds: int
+
+
+class RaceProgress(BaseModel):
+    """Where the first rider is. The page moves them on at this speed until the next answer."""
+
+    kilometre: float
+    # For one second of real time. Zero while the stage is paused.
+    kilometres_per_second: float
+
+
 def summarise_edition(edition: Edition) -> EditionSummary:
     remaining = [stage for stage in edition.stages if stage.state is not StageState.OFFICIAL]
     return EditionSummary(
@@ -79,4 +96,17 @@ def summarise_entry(entry: Entry) -> EntrySummary:
         rider_name=entry.rider.name,
         team_id=entry.team_id,
         team_name=entry.team.name,
+    )
+
+
+def gap_rows(gaps: Iterable[RiderGap], entries: Mapping[int, EntrySummary]) -> list[GapRow]:
+    return [
+        GapRow(position=row.position, entry=entries[row.entry_id], gap_seconds=row.gap_seconds)
+        for row in gaps
+    ]
+
+
+def race_progress(live_race: LiveRace) -> RaceProgress:
+    return RaceProgress(
+        kilometre=live_race.kilometre, kilometres_per_second=live_race.kilometres_per_second
     )

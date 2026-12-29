@@ -1,5 +1,5 @@
 import type { RiderType } from "./api/profiles";
-import type { ResultStatus, StageSummary } from "./api/races";
+import type { GroupKind, ResultStatus, StageSummary } from "./api/races";
 import type { Role } from "./api/session";
 
 export const ROLE_NAMES: Record<Role, string> = {
@@ -26,8 +26,15 @@ const STAGE_TYPE_NAMES: Record<StageSummary["type"], string> = {
 export const STAGE_STATE_NAMES: Record<StageSummary["state"], string> = {
   scheduled: "Not started yet",
   live: "Live now",
-  provisional: "Finished, result not official yet",
+  provisional: "Unofficial result",
   official: "Official",
+};
+
+export const GROUP_NAMES: Record<GroupKind, string> = {
+  breakaway: "Breakaway",
+  chasers: "Chasers",
+  peloton: "Peloton",
+  dropped: "Dropped",
 };
 
 export const RESULT_STATUS_NAMES: Record<ResultStatus, string> = {
@@ -56,6 +63,13 @@ export function formatDateRange(start: string, end: string): string {
 
 export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
+}
+
+/** Kilometres ridden and left. Together they are always the whole distance. */
+export function formatProgress(kilometre: number, distanceKm: number) {
+  // Rounded down, so that nobody finishes early on the screen.
+  const ridden = Math.floor(kilometre * 10) / 10;
+  return { ridden: ridden.toFixed(1), left: (distanceKm - ridden).toFixed(1) };
 }
 
 /** 14405 seconds is 4:00:05. */

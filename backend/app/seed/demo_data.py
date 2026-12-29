@@ -5,7 +5,6 @@ from datetime import date, timedelta
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.domain.simulator import take_snapshot
 from app.domain.types import LiveEventKind, Role, StageState, WaypointKind
 from app.models import (
     Account,
@@ -26,7 +25,7 @@ from app.seed.people import DemoRider
 from app.seed.races import RACES, DemoRace, DemoStage
 from app.services.demo_users import DEMO_PASSWORD
 from app.services.passwords import hash_password
-from app.services.simulation import save_results, write_stage_script
+from app.services.simulation import finish_stage
 
 BIB_NUMBERS_PER_TEAM = 10
 
@@ -201,12 +200,7 @@ def create_stage(
 def ride_stage(session: Session, stage: Stage, demo_stage: DemoStage) -> None:
     """Let the simulator ride the whole stage and make its result official."""
     abandons = record_events(session, stage, demo_stage)
-    script = write_stage_script(session, stage)
-    last_finish = max(
-        track[-1] for entry_id, track in script.passing_seconds.items() if entry_id not in abandons
-    )
-    save_results(session, stage, take_snapshot(script, last_finish, abandons), abandons)
-    stage.clock_elapsed_seconds = last_finish
+    finish_stage(session, stage, abandons)
     stage.state = StageState.OFFICIAL
     session.flush()
 

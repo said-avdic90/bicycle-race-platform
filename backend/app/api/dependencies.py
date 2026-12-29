@@ -11,6 +11,7 @@ from app.domain.permissions import GUEST, Permission, is_allowed
 from app.models import Account
 from app.services.errors import NotAllowedError, NotSignedInError
 from app.services.sign_in import find_account
+from app.services.stage_control import finish_ended_stages
 
 # Cookies on localhost are shared by all ports, so a plain "session" could belong to another app.
 SESSION_COOKIE = "bicycle_race_session"
@@ -34,6 +35,11 @@ def get_current_account(
     session: DatabaseSession, now: CurrentTime, token: SessionToken = None
 ) -> Account | None:
     return find_account(session, token, now) if token else None
+
+
+def finish_stages(session: DatabaseSession, now: CurrentTime) -> None:
+    """Nothing runs in the background, so a request first saves the stages that have ended."""
+    finish_ended_stages(session, now)
 
 
 CurrentAccount = Annotated[Account | None, Depends(get_current_account)]

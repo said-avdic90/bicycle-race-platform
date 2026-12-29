@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDate, formatDateRange, formatGap, formatStage, formatTime } from "./format";
+import { formatDate, formatDateRange, formatGap, formatProgress, formatStage, formatTime } from "./format";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -53,6 +53,17 @@ describe("formatTime", () => {
     [58365, "16:12:45"],
   ])("shows %i seconds as %s", (seconds, expected) => {
     expect(formatTime(seconds)).toBe(expected);
+  });
+});
+
+describe("formatProgress", () => {
+  it.each([
+    [0, "0.0", "138.5"],
+    [1.39, "1.3", "137.2"],
+    [138.49, "138.4", "0.1"],
+    [138.5, "138.5", "0.0"],
+  ])("after %f of 138.5 km shows %s ridden and %s left", (kilometre, ridden, left) => {
+    expect(formatProgress(kilometre, 138.5)).toEqual({ ridden, left });
   });
 });
 

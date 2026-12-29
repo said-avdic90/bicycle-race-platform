@@ -50,6 +50,14 @@ def take_snapshot(
     )
 
 
+def last_finish_seconds(script: StageScript, abandons: Mapping[int, float]) -> int:
+    """The race time at which the stage is over."""
+    finishes = (
+        track[-1] for entry_id, track in script.passing_seconds.items() if entry_id not in abandons
+    )
+    return max(finishes, default=0)
+
+
 def results_so_far(
     script: StageScript, riding: Mapping[int, Track], race_seconds: int
 ) -> tuple[StageResultData, ...]:

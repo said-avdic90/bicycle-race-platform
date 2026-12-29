@@ -1,14 +1,11 @@
 import { type StageDetails, useStage } from "../api/races";
-import {
-  formatGap,
-  formatStage,
-  formatTime,
-  RESULT_STATUS_NAMES,
-  STAGE_STATE_NAMES,
-} from "../format";
+import { formatGap, formatStage, formatTime, RESULT_STATUS_NAMES } from "../format";
+import { LiveStage } from "./LiveStage";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "./Messages";
 import { RiderLink } from "./ProfileLinks";
 import { ResultTable, RiderName } from "./ResultTable";
+import { StageControl } from "./StageControl";
+import { StageState } from "./StageState";
 
 type Waypoint = StageDetails["waypoints"][number];
 
@@ -23,38 +20,64 @@ export function StageOverview({ stageId }: { stageId: string }) {
   }
   return (
     <>
-      <p>{formatStage(stage.data)}</p>
-      <h2 className="mt-8 mb-3 text-xl font-semibold">Result</h2>
-      <StageResult stage={stage.data} />
+      <p className="mb-6 flex flex-wrap justify-between gap-x-4">
+        {formatStage(stage.data)}
+        <StageState state={stage.data.state} />
+      </p>
+      <StageControl stage={stage.data} />
+      {stage.data.live && (
+        <LiveStage stage={stage.data} live={stage.data.live} updatedAt={stage.dataUpdatedAt} />
+      )}
+      {stage.data.state === "provisional" && <UnofficialResult stage={stage.data} />}
+      {stage.data.state === "official" && <OfficialResult stage={stage.data} />}
       <h2 className="mt-8 mb-3 text-xl font-semibold">Sprints and climbs</h2>
       <Waypoints stage={stage.data} />
     </>
   );
 }
 
-function StageResult({ stage }: { stage: StageDetails }) {
-  if (stage.state !== "official") {
-    return <EmptyMessage>{`${STAGE_STATE_NAMES[stage.state]}.`}</EmptyMessage>;
-  }
+function UnofficialResult({ stage }: { stage: StageDetails }) {
   return (
-    <ResultTable caption="Result" valueTitles={["Time", "Gap"]} rows={stage.results}>
-      {(row) => ({
-        key: row.entry.id,
-        position: row.position ?? "–",
-        name: (
-          <>
-            <RiderName entry={row.entry} />
-            {row.status !== "FINISHED" && (
-              <span className="block text-sm font-medium">{RESULT_STATUS_NAMES[row.status]}</span>
-            )}
-          </>
-        ),
-        values: [
-          row.time_seconds === null ? "" : formatTime(row.time_seconds),
-          row.gap_seconds === null ? "" : formatGap(row.gap_seconds),
-        ],
-      })}
-    </ResultTable>
+    <>
+      <h2 className="text-xl font-semibold">Unofficial top 10</h2>
+      <p className="mb-3 text-slate-600">
+        The commissaire is reviewing the result. It can still change.
+      </p>
+      <ResultTable caption="Unofficial top 10" valueTitles={["Gap"]} rows={stage.top_ten}>
+        {(row) => ({
+          key: row.entry.id,
+          position: row.position,
+          name: <RiderName entry={row.entry} />,
+          values: [formatGap(row.gap_seconds)],
+        })}
+      </ResultTable>
+    </>
+  );
+}
+
+function OfficialResult({ stage }: { stage: StageDetails }) {
+  return (
+    <>
+      <h2 className="mb-3 text-xl font-semibold">Result</h2>
+      <ResultTable caption="Result" valueTitles={["Time", "Gap"]} rows={stage.results}>
+        {(row) => ({
+          key: row.entry.id,
+          position: row.position ?? "–",
+          name: (
+            <>
+              <RiderName entry={row.entry} />
+              {row.status !== "FINISHED" && (
+                <span className="block text-sm font-medium">{RESULT_STATUS_NAMES[row.status]}</span>
+              )}
+            </>
+          ),
+          values: [
+            row.time_seconds === null ? "" : formatTime(row.time_seconds),
+            row.gap_seconds === null ? "" : formatGap(row.gap_seconds),
+          ],
+        })}
+      </ResultTable>
+    </>
   );
 }
 

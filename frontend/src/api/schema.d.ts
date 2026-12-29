@@ -142,6 +142,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stages/{stage_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Start */
+        post: operations["post_start_api_v1_stages__stage_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stages/{stage_id}/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Clock */
+        patch: operations["patch_clock_api_v1_stages__stage_id__clock_patch"];
+        trace?: never;
+    };
     "/api/v1/riders/{rider_id}": {
         parameters: {
             query?: never;
@@ -188,6 +222,52 @@ export interface components {
             name: string;
             role: components["schemas"]["Role"];
         };
+        /** ActiveEditionSummary */
+        ActiveEditionSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Year */
+            year: number;
+            type: components["schemas"]["RaceType"];
+            status: components["schemas"]["EditionStatus"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Stage Count */
+            stage_count: number;
+            next_stage: components["schemas"]["StageSummary"] | null;
+            progress: components["schemas"]["RaceProgress"] | null;
+            /** Top Ten */
+            top_ten: components["schemas"]["GapRow"][];
+        };
+        /** Clock */
+        Clock: {
+            speed: components["schemas"]["ClockSpeed"];
+            /** Is Running */
+            is_running: boolean;
+        };
+        /** ClockChange */
+        ClockChange: {
+            speed: components["schemas"]["ClockSpeed"];
+            /** Is Running */
+            is_running: boolean;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ClockSpeed
+         * @enum {integer}
+         */
+        ClockSpeed: 1 | 10 | 30 | 60;
         /** DemoUser */
         DemoUser: {
             /** Name */
@@ -282,6 +362,29 @@ export interface components {
             /** Team Name */
             team_name: string;
         };
+        /** GapRow */
+        GapRow: {
+            /** Position */
+            position: number;
+            entry: components["schemas"]["EntrySummary"];
+            /** Gap Seconds */
+            gap_seconds: number;
+        };
+        /** GroupDetails */
+        GroupDetails: {
+            kind: components["schemas"]["GroupKind"];
+            /** Kilometre */
+            kilometre: number;
+            /** Gap Seconds */
+            gap_seconds: number;
+            /** Entries */
+            entries: components["schemas"]["EntrySummary"][];
+        };
+        /**
+         * GroupKind
+         * @enum {string}
+         */
+        GroupKind: "breakaway" | "chasers" | "peloton" | "dropped";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -298,9 +401,18 @@ export interface components {
         /** Home */
         Home: {
             /** Active */
-            active: components["schemas"]["EditionSummary"][];
+            active: components["schemas"]["ActiveEditionSummary"][];
             /** Upcoming */
             upcoming: components["schemas"]["EditionSummary"][];
+        };
+        /** LiveDetails */
+        LiveDetails: {
+            progress: components["schemas"]["RaceProgress"];
+            clock: components["schemas"]["Clock"];
+            /** Groups */
+            groups: components["schemas"]["GroupDetails"][];
+            /** Virtual General */
+            virtual_general: components["schemas"]["GapRow"][];
         };
         /** PointsRow */
         PointsRow: {
@@ -309,6 +421,16 @@ export interface components {
             entry: components["schemas"]["EntrySummary"];
             /** Points */
             points: number;
+        };
+        /**
+         * RaceProgress
+         * @description Where the first rider is. The page moves them on at this speed until the next answer.
+         */
+        RaceProgress: {
+            /** Kilometre */
+            kilometre: number;
+            /** Kilometres Per Second */
+            kilometres_per_second: number;
         };
         /**
          * RaceType
@@ -420,6 +542,8 @@ export interface components {
             /** Distance Km */
             distance_km: number;
             state: components["schemas"]["StageState"];
+            /** Version */
+            version: number;
             /** Edition Id */
             edition_id: number;
             /** Edition Name */
@@ -431,6 +555,11 @@ export interface components {
             waypoints: components["schemas"]["WaypointDetails"][];
             /** Results */
             results: components["schemas"]["ResultRow"][];
+            /** Start Problem */
+            start_problem: string | null;
+            /** Top Ten */
+            top_ten: components["schemas"]["GapRow"][];
+            live: components["schemas"]["LiveDetails"] | null;
         };
         /** StageRow */
         StageRow: {
@@ -884,6 +1013,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StageDetails"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_start_api_v1_stages__stage_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_clock_api_v1_stages__stage_id__clock_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -222,7 +222,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Sign-in** | `GET /demo-users`, `GET /session`, `POST /session`, `DELETE /session` | Everyone |
 | **Races** | `GET /editions`, `GET /editions/{id}`, `GET /editions/{id}/classifications?after_stage=2` with all five at once | Signed in |
 | **Profiles** | `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
-| **Stages** | `GET /stages/{id}`, `GET /stages/{id}/live` | Signed in |
+| **Stages** | `GET /stages/{id}`, with the race on the road while the stage is live | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
 | **Race setup** | `GET /me/editions`, `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/publish` | Organiser, own races |
 | **Stage setup** | `POST /editions/{id}/stages`, `PATCH /stages/{id}`, `DELETE /stages/{id}` | Organiser, own races |
@@ -243,7 +243,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 4. On the first request after the last rider has finished, the API saves the provisional result, exactly once.
 5. The commissaire corrects and confirms it. The next request for any classification already uses the new official result.
 
-**Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 3.5 hours at ×1, 7 minutes at ×30 and 3.5 minutes at ×60.
+**Simulation speeds** are ×1, ×10, ×30 and ×60, and a stage starts at ×30. A 140 km stage takes about 3.5 hours at ×1, 7 minutes at ×30 and 3.5 minutes at ×60.
 
 ### 2.5 Key Decisions and Trade-offs
 
