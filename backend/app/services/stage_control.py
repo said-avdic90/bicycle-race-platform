@@ -9,8 +9,8 @@ from sqlalchemy.orm.attributes import flag_modified
 from app.domain.simulator import last_finish_seconds
 from app.domain.stage_clock import START_SPEED, StageClock
 from app.domain.types import ClockSpeed, StageState
-from app.models import Edition, Stage
-from app.services.editions import find_stage
+from app.models import Stage
+from app.services.editions import find_stage, lock_edition
 from app.services.errors import ConflictError
 from app.services.simulation import find_abandons, find_starters, finish_stage, write_stage_script
 
@@ -77,11 +77,8 @@ def has_ended(session: Session, stage: Stage, now: datetime) -> bool:
 
 
 def lock_stage(session: Session, stage_id: int) -> Stage:
-    """Load a stage for a change. Changes in the same race wait for each other."""
-    edition_id = select(Stage.edition_id).where(Stage.id == stage_id).scalar_subquery()
-    session.execute(select(Edition.id).where(Edition.id == edition_id).with_for_update())
-    # What was read before the lock may be old by now.
-    session.expire_all()
+    """Load a stage for a change."""
+    lock_edition(session, select(Stage.edition_id).where(Stage.id == stage_id).scalar_subquery())
     return find_stage(session, stage_id)
 
 

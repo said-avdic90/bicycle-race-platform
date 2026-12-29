@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** A part of the page that only the person in charge of the stage sees. */
+/** A part of the page that only the person in charge of the race or stage sees. */
 export function ControlPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section

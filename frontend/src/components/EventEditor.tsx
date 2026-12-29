@@ -3,6 +3,7 @@ import { useState } from "react";
 import { type LiveEvent, useAddEvent, useChangeEvent, useDeleteEvent } from "../api/liveEvents";
 import type { StageDetails } from "../api/races";
 import { ControlPanel } from "./ControlPanel";
+import { DeleteQuestion } from "./DeleteQuestion";
 import { EventForm } from "./EventForm";
 import { EventText } from "./EventList";
 
@@ -96,24 +97,12 @@ function DeleteEvent({ event, onClose }: { event: LiveEvent; onClose: () => void
   const remove = useDeleteEvent(event.id);
 
   return (
-    <div role="group" aria-label="Delete this event?" className="flex flex-wrap items-center gap-2">
-      <span>Delete this event?</span>
-      <button
-        type="button"
-        className="button-primary"
-        disabled={remove.isPending}
-        onClick={() => remove.mutate(undefined)}
-      >
-        Delete
-      </button>
-      <button type="button" className="button-secondary" onClick={onClose}>
-        Keep
-      </button>
-      {remove.error && (
-        <p role="alert" className="w-full text-red-900">
-          {remove.error.message}
-        </p>
-      )}
-    </div>
+    <DeleteQuestion
+      question="Delete this event?"
+      isDeleting={remove.isPending}
+      error={remove.error}
+      onDelete={() => remove.mutate(undefined)}
+      onKeep={onClose}
+    />
   );
 }

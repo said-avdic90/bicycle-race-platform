@@ -1,6 +1,12 @@
 import type { RiderType } from "./api/profiles";
 import type { LiveEventKind } from "./api/liveEvents";
-import type { GroupKind, ResultStatus, StageSummary, WaypointSummary } from "./api/races";
+import type {
+  EditionSummary,
+  GroupKind,
+  ResultStatus,
+  StageSummary,
+  WaypointSummary,
+} from "./api/races";
 import type { Role } from "./api/session";
 
 export const ROLE_NAMES: Record<Role, string> = {
@@ -18,10 +24,15 @@ export const RIDER_TYPE_NAMES: Record<RiderType, string> = {
   all_rounder: "All-rounder",
 };
 
-const STAGE_TYPE_NAMES: Record<StageSummary["type"], string> = {
+export const STAGE_TYPE_NAMES: Record<StageSummary["type"], string> = {
   flat: "Flat",
   hilly: "Hilly",
   mountain: "Mountain",
+};
+
+export const RACE_TYPE_NAMES: Record<EditionSummary["type"], string> = {
+  multi_stage: "Multi-stage",
+  one_day: "One-day",
 };
 
 export const STAGE_STATE_NAMES: Record<StageSummary["state"], string> = {
@@ -63,6 +74,13 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 
 export function formatDate(date: string): string {
   return dateFormat.format(new Date(date));
+}
+
+/** The next calendar day, in the form the API and date fields use. */
+export function dayAfter(date: string): string {
+  const day = new Date(date);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, "2026-01-01".length);
 }
 
 /** A moment in the time zone of the reader. */

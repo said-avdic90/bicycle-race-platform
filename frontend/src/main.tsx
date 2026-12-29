@@ -15,6 +15,9 @@ import { RacePage } from "./pages/race/RacePage";
 import { StagesView } from "./pages/race/StagesView";
 import { StandingsView } from "./pages/race/StandingsView";
 import { StartListView } from "./pages/race/StartListView";
+import { NewRacePage } from "./pages/race-setup/NewRacePage";
+import { OwnRacesPage } from "./pages/race-setup/OwnRacesPage";
+import { RaceSetupPage } from "./pages/race-setup/RaceSetupPage";
 import { RacesPage } from "./pages/races/RacesPage";
 import { RiderPage } from "./pages/rider/RiderPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
@@ -47,6 +50,9 @@ const router = createBrowserRouter([
             ],
           },
           { path: "/stages/:stageId", element: <StagePage /> },
+          { path: "/setup", element: <OwnRacesPage /> },
+          { path: "/setup/new", element: <NewRacePage /> },
+          { path: "/setup/:editionId", element: <RaceSetupPage /> },
           { path: "/riders/:riderId", element: <RiderPage /> },
           { path: "/teams/:teamId", element: <TeamPage /> },
         ],

@@ -30,5 +30,5 @@ class InvalidRequestError(ServiceError):
 
 
 class NotAllowedError(ServiceError):
-    def __init__(self) -> None:
-        super().__init__("Your role does not allow this.")
+    def __init__(self, message: str = "Your role does not allow this.") -> None:
+        super().__init__(message)

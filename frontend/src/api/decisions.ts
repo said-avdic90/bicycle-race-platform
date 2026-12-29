@@ -1,9 +1,9 @@
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 
+import { useChange } from "./change";
 import { get, send } from "./client";
 import type { StageDetails } from "./races";
 import type { components } from "./schema";
-import { useStageChange } from "./stageControl";
 
 type Schemas = components["schemas"];
 export type Decision = Schemas["DecisionDetails"];
@@ -46,7 +46,7 @@ export function useDecisions(stage: StageDetails) {
 }
 
 export function useCorrectResult(stage: StageDetails, entryId: number) {
-  return useStageChange((correction: ResultCorrection) =>
+  return useChange((correction: ResultCorrection) =>
     send("PATCH", `/stages/${stage.id}/results/${entryId}`, {
       ...correction,
       version: stage.version,
@@ -55,7 +55,7 @@ export function useCorrectResult(stage: StageDetails, entryId: number) {
 }
 
 export function useCorrectWaypoint(stage: StageDetails, waypointId: number) {
-  return useStageChange(({ entryId, ...correction }: WaypointCorrection & { entryId: number }) =>
+  return useChange(({ entryId, ...correction }: WaypointCorrection & { entryId: number }) =>
     send("PATCH", `/waypoints/${waypointId}/results/${entryId}`, {
       ...correction,
       version: stage.version,
@@ -64,13 +64,13 @@ export function useCorrectWaypoint(stage: StageDetails, waypointId: number) {
 }
 
 export function useConfirmStage(stage: StageDetails) {
-  return useStageChange(() =>
+  return useChange(() =>
     send("POST", `/stages/${stage.id}/confirm`, { version: stage.version }),
   );
 }
 
 export function useReopenStage(stage: StageDetails) {
-  return useStageChange((reason: string) =>
+  return useChange((reason: string) =>
     send("POST", `/stages/${stage.id}/reopen`, { version: stage.version, reason }),
   );
 }

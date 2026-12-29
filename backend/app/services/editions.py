@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, ScalarSelect, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.domain.edition_status import EditionStatus, find_edition_status
@@ -61,6 +61,13 @@ def find_edition(session: Session, edition_id: int) -> Edition:
     if edition is None:
         raise NotFoundError("This race does not exist.")
     return edition
+
+
+def lock_edition(session: Session, edition_id: int | ScalarSelect[int]) -> None:
+    """Changes in the same race wait for each other."""
+    session.execute(select(Edition.id).where(Edition.id == edition_id).with_for_update())
+    # What was read before the lock may be old by now.
+    session.expire_all()
 
 
 def find_stage(session: Session, stage_id: int) -> Stage:

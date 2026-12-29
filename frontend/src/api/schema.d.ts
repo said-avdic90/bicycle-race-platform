@@ -84,7 +84,8 @@ export interface paths {
         /** Get Editions */
         get: operations["get_editions_api_v1_editions_get"];
         put?: never;
-        post?: never;
+        /** Post Edition */
+        post: operations["post_edition_api_v1_editions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -105,7 +106,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Patch Edition */
+        patch: operations["patch_edition_api_v1_editions__edition_id__patch"];
         trace?: never;
     };
     "/api/v1/editions/{edition_id}/classifications": {
@@ -125,6 +127,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/editions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Editions */
+        get: operations["get_own_editions_api_v1_me_editions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/editions/{edition_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Own Edition */
+        get: operations["get_own_edition_api_v1_me_editions__edition_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/editions/{edition_id}/stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Stage */
+        post: operations["post_stage_api_v1_editions__edition_id__stages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stages/{stage_id}": {
         parameters: {
             query?: never;
@@ -136,10 +189,12 @@ export interface paths {
         get: operations["get_stage_api_v1_stages__stage_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Stage */
+        delete: operations["delete_stage_api_v1_stages__stage_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Patch Stage */
+        patch: operations["patch_stage_api_v1_stages__stage_id__patch"];
         trace?: never;
     };
     "/api/v1/stages/{stage_id}/start": {
@@ -427,6 +482,11 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CreatedEdition */
+        CreatedEdition: {
+            /** Id */
+            id: number;
+        };
         /** DecisionDetails */
         DecisionDetails: {
             /** Id */
@@ -650,6 +710,69 @@ export interface components {
             /** Note */
             note: string | null;
         };
+        /**
+         * OwnEdition
+         * @description A race as its organiser sees it. A draft can still be without stages.
+         */
+        OwnEdition: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            type: components["schemas"]["RaceType"];
+            /** Year */
+            year: number | null;
+            /** Start Date */
+            start_date: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Stage Count */
+            stage_count: number;
+            /** Is Published */
+            is_published: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+        };
+        /** OwnEditionDetails */
+        OwnEditionDetails: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            type: components["schemas"]["RaceType"];
+            /** Year */
+            year: number | null;
+            /** Start Date */
+            start_date: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** Stage Count */
+            stage_count: number;
+            /** Is Published */
+            is_published: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Stages */
+            stages: components["schemas"]["OwnStage"][];
+        };
+        /** OwnStage */
+        OwnStage: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            type: components["schemas"]["StageType"];
+            /** Distance Km */
+            distance_km: number;
+            state: components["schemas"]["StageState"];
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointSummary"][];
+        };
         /** PointsRow */
         PointsRow: {
             /** Position */
@@ -685,6 +808,12 @@ export interface components {
             results: components["schemas"]["ResultRow"][];
             /** Waypoints */
             waypoints: components["schemas"]["WaypointDetails"][];
+        };
+        /** RaceForm */
+        RaceForm: {
+            /** Name */
+            name: string;
+            type: components["schemas"]["RaceType"];
         };
         /**
          * RaceProgress
@@ -846,6 +975,19 @@ export interface components {
             /** Events */
             events: components["schemas"]["EventDetails"][];
         };
+        /** StageForm */
+        StageForm: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            type: components["schemas"]["StageType"];
+            /** Distance Km */
+            distance_km: number;
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointForm"][];
+        };
         /** StageRow */
         StageRow: {
             /** Id */
@@ -1000,6 +1142,14 @@ export interface components {
             kilometre: number;
             /** Places */
             places: components["schemas"]["WaypointPlace"][];
+        };
+        /** WaypointForm */
+        WaypointForm: {
+            kind: components["schemas"]["WaypointKind"];
+            /** Category */
+            category: number | null;
+            /** Kilometre */
+            kilometre: number;
         };
         /**
          * WaypointKind
@@ -1228,6 +1378,41 @@ export interface operations {
             };
         };
     };
+    post_edition_api_v1_editions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaceForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedEdition"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_edition_api_v1_editions__edition_id__get: {
         parameters: {
             query?: never;
@@ -1249,6 +1434,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EditionDetails"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_edition_api_v1_editions__edition_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edition_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RaceForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1296,6 +1516,105 @@ export interface operations {
             };
         };
     };
+    get_own_editions_api_v1_me_editions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnEdition"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_own_edition_api_v1_me_editions__edition_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edition_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnEditionDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_stage_api_v1_editions__edition_id__stages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                edition_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_stage_api_v1_stages__stage_id__get: {
         parameters: {
             query?: never;
@@ -1317,6 +1636,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StageDetails"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_stage_api_v1_stages__stage_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_stage_api_v1_stages__stage_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  dayAfter,
   formatDate,
   formatDateRange,
   formatDateTime,
@@ -23,6 +24,19 @@ describe("formatDate", () => {
       expect(formatDate("2026-06-12")).toBe("12 June 2026");
     },
   );
+});
+
+describe("dayAfter", () => {
+  it.each([
+    ["2026-06-12", "2026-06-13"],
+    ["2026-12-31", "2027-01-01"],
+    ["2028-02-28", "2028-02-29"],
+  ])("follows %s with %s", (date, next) => {
+    // A time zone in which the clocks change at midnight.
+    vi.stubEnv("TZ", "America/Santiago");
+
+    expect(dayAfter(date)).toBe(next);
+  });
 });
 
 describe("formatDateTime", () => {

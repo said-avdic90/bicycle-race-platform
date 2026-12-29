@@ -224,7 +224,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Profiles** | `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
 | **Stages** | `GET /stages/{id}`, with the race on the road while the stage is live | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
-| **Race setup** | `GET /me/editions`, `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/publish` | Organiser, own races |
+| **Race setup** | `GET /me/editions`, `GET /me/editions/{id}`, `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/publish` | Organiser, own races |
 | **Stage setup** | `POST /editions/{id}/stages`, `PATCH /stages/{id}`, `DELETE /stages/{id}` | Organiser, own races |
 | **Start list** | `POST /editions/{id}/entries` with a team or a rider, `DELETE /entries/{id}` | Organiser, own races |
 | **Running a stage** | `POST /stages/{id}/start`, `PATCH /stages/{id}/clock` to pause or change speed | Commissaire |

@@ -15,6 +15,12 @@ export async function get<T>(path: string): Promise<T> {
   return response.json();
 }
 
+/** Creates something and returns what the API says about it. */
+export async function create<T>(path: string, body: object): Promise<T> {
+  const response = await call("POST", path, body);
+  return response.json();
+}
+
 export async function send(method: "POST" | "PATCH" | "DELETE", path: string, body?: object): Promise<void> {
   await call(method, path, body);
 }

@@ -31,11 +31,20 @@ function Navigation() {
     return null;
   }
   return (
-    <nav aria-label="Main" className="mr-auto">
-      <NavLink to="/races" className="underline-offset-4 hover:underline aria-[current]:underline">
-        All races
-      </NavLink>
+    <nav aria-label="Main" className="mr-auto flex gap-4">
+      <NavigationLink to="/races">All races</NavigationLink>
+      {session.data.account.role === "organiser" && (
+        <NavigationLink to="/setup">Race setup</NavigationLink>
+      )}
     </nav>
+  );
+}
+
+function NavigationLink({ to, children }: { to: string; children: string }) {
+  return (
+    <NavLink to={to} className="underline-offset-4 hover:underline aria-[current]:underline">
+      {children}
+    </NavLink>
   );
 }
 

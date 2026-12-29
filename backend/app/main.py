@@ -9,6 +9,7 @@ from app.api import (
     home,
     live_events,
     profiles,
+    race_setup,
     sign_in,
     stages,
 )
@@ -33,6 +34,7 @@ def create_app(url: str) -> FastAPI:
         demo_users.router,
         sign_in.router,
         editions.router,
+        race_setup.router,
         stages.router,
         live_events.router,
         decisions.router,

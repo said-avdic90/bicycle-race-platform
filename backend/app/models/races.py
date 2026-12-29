@@ -61,7 +61,9 @@ class Stage(Base):
     clock_speed: Mapped[int] = mapped_column(default=ClockSpeed.X1.value)
 
     edition: Mapped[Edition] = relationship(back_populates="stages")
-    waypoints: Mapped[list["Waypoint"]] = relationship(order_by="Waypoint.kilometre", viewonly=True)
+    waypoints: Mapped[list["Waypoint"]] = relationship(
+        order_by="Waypoint.kilometre", cascade="all, delete-orphan", passive_deletes=True
+    )
     results: Mapped[list[StageResult]] = relationship(
         order_by=(StageResult.position, StageResult.status, StageResult.entry_id), viewonly=True
     )

@@ -55,9 +55,9 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 ## 2. Races and Start Lists
 
 - **RACE-1** A race is a draft until its organiser publishes it. A published race cannot go back to draft.
-- **RACE-2** A race needs at least one stage before it can be published. A one-day race has exactly one stage.
-- **RACE-3** A stage has a date, a type (flat, hilly or mountain) and a distance. Stage dates follow the stage order.
-- **RACE-4** Sprints and climbs lie between the start and the finish. Every climb has category 1 (hardest), 2 or 3 (easiest).
+- **RACE-2** A race needs at least one stage before it can be published. A one-day race has exactly one stage. A published race always keeps at least one.
+- **RACE-3** A stage has a date, a type (flat, hilly or mountain) and a distance of at most 400 km. Stages are numbered by date, and those on the same day in the order they were added. The year of a race is the year of its first stage.
+- **RACE-4** Sprints and climbs lie between the start and the finish. Every climb has category 1 (hardest), 2 or 3 (easiest). Two of them cannot be at the same kilometre.
 - **RACE-5** The organiser can edit a race and its start list until the first stage starts. After that, both are locked.
 - **RACE-6** Adding a team adds all its current riders. The organiser can then remove individuals.
 - **RACE-7** A single rider is added with their current team. A rider without a team cannot be added.
