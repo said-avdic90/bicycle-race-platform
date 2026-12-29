@@ -3,7 +3,7 @@ from datetime import date, datetime
 from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.domain.types import Role
+from app.domain.types import RiderType, Role
 from app.models.base import Base, PrimaryKey
 
 
@@ -20,6 +20,7 @@ class Rider(Base):
     id: Mapped[PrimaryKey]
     name: Mapped[str]
     birth_date: Mapped[date]
+    type: Mapped[RiderType]
     current_team_id: Mapped[int | None] = mapped_column(ForeignKey("team.id"), index=True)
 
 

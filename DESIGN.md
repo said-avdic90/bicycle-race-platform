@@ -197,7 +197,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `edition` | Race, year, organiser, published or draft |
 | `stage` | Edition, number, date, type, distance, state, version, clock (race time so far, last started at, speed) |
 | `waypoint` | Stage, kind (sprint or climb), category, kilometre |
-| `team`, `rider` | Name. A rider also has a birth date and a current team |
+| `team`, `rider` | Name. A rider also has a birth date, a type (sprinter, climber or all-rounder) and a current team |
 | `entry` | Edition, rider, team at that time, bib number |
 | `stage_result` | Stage, entry, status, position, time |
 | `waypoint_result` | Waypoint, entry, position |

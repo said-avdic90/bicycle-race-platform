@@ -13,6 +13,7 @@ from app.domain.types import (
     LiveEventKind,
     RaceType,
     ResultStatus,
+    RiderType,
     Role,
     StageState,
     StageType,
@@ -87,7 +88,12 @@ def data(session: Session) -> RaceData:
 
 
 def add_rider(session: Session, team: Team) -> Rider:
-    rider = Rider(name="Test Rider", birth_date=date(2000, 1, 1), current_team_id=team.id)
+    rider = Rider(
+        name="Test Rider",
+        birth_date=date(2000, 1, 1),
+        type=RiderType.SPRINTER,
+        current_team_id=team.id,
+    )
     return add(session, rider)
 
 

@@ -46,6 +46,12 @@ class LiveEventKind(StrEnum):
     NOTE = "note"
 
 
+class RiderType(StrEnum):
+    SPRINTER = "sprinter"
+    CLIMBER = "climber"
+    ALL_ROUNDER = "all_rounder"
+
+
 class Role(StrEnum):
     FAN = "fan"
     RIDER = "rider"
