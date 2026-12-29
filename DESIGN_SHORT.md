@@ -96,7 +96,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 - **Every stage has a version number,** so two commissaires cannot overwrite each other.
 - **Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 7 minutes at ×30.
 
-**Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result` and `live_event`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
+**Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result`, `live_event` and `live_event_entry`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
 
 **API.** REST with JSON. Frontend types are generated from its description, and the server checks access on every request.
 

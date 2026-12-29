@@ -31,6 +31,20 @@ services:
       interval: 5s
       retries: 12
 
+  # Runs only on request: docker compose run --rm --build test
+  test:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: test
+    environment:
+      # A separate database, created again for every run. Demo data is never touched.
+      TEST_DATABASE_URL: postgresql+psycopg://race@db:5432/race_test
+    networks: [database]
+    depends_on:
+      db:
+        condition: service_healthy
+
   web:
     build: ./frontend
     ports:
