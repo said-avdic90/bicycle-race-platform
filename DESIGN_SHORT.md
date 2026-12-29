@@ -29,7 +29,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 
 ### 1.2 MVP Features
 
-- **Full depth:** home page, race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
+- **Full depth:** home page, race list and race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
 - **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, sign-in with demo users
 - **If time allows:** detailed race view for media
 
@@ -93,9 +93,30 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 
 - **The classification engine and the simulator are plain Python functions,** tested directly against the business rules.
 - **The simulator is a calculation, not a background process.** The API works out the state of the race from the stage clock on each request, so a restart loses nothing.
-- **The API is REST.** Frontend types are generated from its description.
 - **Every stage has a version number,** so two commissaires cannot overwrite each other.
 - **Simulation speeds** are ×1, ×10, ×30 and ×60. A 140 km stage takes about 7 minutes at ×30.
+
+**Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result` and `live_event`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
+
+**API.** REST with JSON. Frontend types are generated from its description, and the server checks access on every request.
+
+| Area | Main endpoints | Access |
+|---|---|---|
+| **Home, sign-in** | `GET /home`, `GET /demo-users`, `POST /session` | Everyone |
+| **Following a race** | `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}`, `GET /stages/{id}/live` | Signed in |
+| **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
+| **Setting up a race** | `POST /editions`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
+| **Running a stage** | `POST /stages/{id}/start`, `POST /stages/{id}/events`, `PATCH /stages/{id}/results/{entry}`, `POST /stages/{id}/confirm` | Commissaire |
+| **Personal** | `GET /me/races`, `GET /me/team`, `GET /me/favourites` | Rider, team staff, fan |
+
+**How data moves**
+
+1. The commissaire starts a stage, and the API stores the clock and speed.
+2. Browsers ask for the live stage every 10 seconds. The API calculates the current race and adds the recorded events.
+3. After the last rider finishes, the API saves the provisional result.
+4. The commissaire corrects and confirms it. The next request for standings uses the new official result.
+
+**Key decisions**
 
 | Decision | Why | What it costs |
 |---|---|---|
@@ -104,5 +125,6 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | **Standings calculated on request** | Never out of date | Stored instead once results reach millions |
 | **Polling every 10 seconds** | Simple, reliable and easy to cache | Up to 10 seconds late |
 | **Session in a secure cookie** | Sign-out takes effect immediately | One lookup per request |
+| **Demo sign-in without a password** | Every role can be tried in one click | Not safe for real use. Passwords come with registration |
 
-**Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.
+**Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them after checking a short-lived signed pass from the API. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.

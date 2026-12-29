@@ -44,7 +44,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | # | Feature | For | What it covers | Depth |
 |---|---|---|---|---|
 | 1 | **Home page** | Guest | Active and upcoming races, live top 10 | Full |
-| 2 | **Race page** | Fan | Stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
+| 2 | **Race list and race page** | Fan | All published races, including finished ones. Each has its stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
 | 3 | **Live stage** | Fan | Kilometres to go, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
@@ -189,7 +189,22 @@ flowchart LR
 
 ### 2.2 Data Model
 
-The tables follow the domain model in 1.4, with four additions: accounts, favourites, the decision log and the simulation clock of each stage.
+The tables follow the domain model in 1.4 and add accounts, sessions, favourites, the decision log and a clock for each stage.
+
+| Table | Key fields |
+|---|---|
+| `race` | Name, type (multi-stage or one-day) |
+| `edition` | Race, year, organiser, published or draft |
+| `stage` | Edition, number, date, type, distance, state, version, clock (race time so far, last started at, speed) |
+| `waypoint` | Stage, kind (sprint or climb), category, kilometre |
+| `team`, `rider` | Name. A rider also has a birth date and a current team |
+| `entry` | Edition, rider, team at that time, bib number |
+| `stage_result` | Stage, entry, status, position, time |
+| `waypoint_result` | Waypoint, entry, position |
+| `live_event` | Stage, kind, kilometre, riders involved, note |
+| `decision_log` | Stage, commissaire, time, old value, new value, reason |
+| `account`, `session` | Role, linked rider or team. A session belongs to one account and expires |
+| `favourite` | Account, and one rider, team or race |
 
 - **Standings are not stored.** They are calculated from official results when someone asks for them.
 - **Times are whole seconds,** stored as integers.
@@ -200,17 +215,24 @@ The tables follow the domain model in 1.4, with four additions: accounts, favour
 
 REST with JSON under `/api/v1`. TypeScript types for the frontend are generated from the API description, so both sides stay in step.
 
-| Area | Main endpoints | Access |
+| Area | Endpoints | Access |
 |---|---|---|
 | **Home** | `GET /home` | Everyone |
-| **Sign-in** | `GET /demo-users`, `POST /session`, `DELETE /session` | Everyone |
-| **Races** | `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}`, `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
+| **Sign-in** | `GET /demo-users`, `GET /session`, `POST /session`, `DELETE /session` | Everyone |
+| **Races** | `GET /editions?status=finished`, `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}?after_stage=2` | Signed in |
+| **Profiles** | `GET /riders/{id}`, `GET /teams/{id}` | Signed in |
 | **Stages** | `GET /stages/{id}`, `GET /stages/{id}/live` | Signed in |
 | **Provisional data** | `GET /stages/{id}/provisional`, `GET /stages/{id}/decisions` | Media, commissaire |
-| **Race setup** | `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/stages`, `POST /editions/{id}/entries`, `POST /editions/{id}/publish` | Organiser, own races |
-| **Running a stage** | `POST /stages/{id}/start`, `PATCH /stages/{id}/clock`, `POST /stages/{id}/events` | Commissaire |
-| **Deciding a result** | `PATCH /stages/{id}/results/{entry}`, `GET /stages/{id}/preview`, `POST /stages/{id}/confirm`, `POST /stages/{id}/reopen` | Commissaire |
-| **Personal** | `GET /me/races`, `GET /me/team`, `PUT /me/favourites/{type}/{id}` | Rider, team staff, fan |
+| **Race setup** | `GET /me/editions`, `POST /editions`, `PATCH /editions/{id}`, `POST /editions/{id}/publish` | Organiser, own races |
+| **Stage setup** | `POST /editions/{id}/stages`, `PATCH /stages/{id}`, `DELETE /stages/{id}` | Organiser, own races |
+| **Start list** | `POST /editions/{id}/entries` with a team or a rider, `DELETE /entries/{id}` | Organiser, own races |
+| **Running a stage** | `POST /stages/{id}/start`, `PATCH /stages/{id}/clock` to pause or change speed | Commissaire |
+| **Live events** | `POST /stages/{id}/events`, `PATCH /events/{id}`, `DELETE /events/{id}` | Commissaire |
+| **Corrections** | `PATCH /stages/{id}/results/{entry}`, `PUT /waypoints/{id}/results`, `GET /stages/{id}/preview` | Commissaire |
+| **Decisions** | `POST /stages/{id}/confirm`, `POST /stages/{id}/reopen` | Commissaire |
+| **Personal** | `GET /me/races` (rider), `GET /me/team` (team staff), `GET /me/favourites`, `PUT` and `DELETE /me/favourites/{type}/{id}` (fan) | As shown |
+
+**Errors** use standard codes: `401` not signed in, `403` not allowed, `404` not found (also for someone else's draft), `409` the stage has changed or is in the wrong state, `422` invalid data. Each comes with a short message the page can show.
 
 ### 2.4 How Data Moves
 
@@ -231,10 +253,12 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Standings calculated on request** | They are never out of date, and a correction needs no extra work. A 21-stage tour with 176 riders has only about 3,700 results | Every read does some work. With millions of results, standings would be stored when a stage is confirmed |
 | **Polling every 10 seconds** | Simple, reliable and easy to cache. Enough to follow a stage | Updates arrive up to 10 seconds late. WebSockets follow after the MVP |
 | **Session in a secure cookie** | Signing out, and later blocking an account, takes effect immediately. The frontend never handles tokens | One small database lookup per request |
+| **Demo sign-in without a password** | Anyone reviewing the MVP can try every role in one click. Permissions are still checked on the server for every request | Not safe for real use. The full product needs passwords or an external sign-in provider, added together with registration |
 
 ### 2.6 Scaling and Evolution (Design Only)
 
-- **Many viewers.** 100,000 viewers polling every 10 seconds make about 10,000 requests per second, but they all ask for the same live stage. A CDN can keep that answer for a few seconds, so only a few requests reach the API. Personal and provisional data are never cached this way.
+- **Many viewers.** 100,000 viewers polling every 10 seconds make about 10,000 requests per second, but they all ask for the same live stage. A CDN can keep that answer for a few seconds, so only a few requests reach the API.
+- **Signed-in content on a CDN.** The full live stage is only for signed-in users, and a CDN does not know who they are. The API therefore gives each browser a signed pass that is valid for a few minutes, and the CDN checks it before answering. The guest top 10 needs no pass. Personal and provisional data always come from the API.
 - **More API servers.** The simulator has no background process and sessions are in the database, so servers can be added without changing the design.
 - **Instant updates.** WebSockets replace polling, with Redis passing each event to every API server.
 - **Live GPS tracking.** A separate service receives positions from the bikes and takes the simulator's place. Raw positions go to their own storage, away from official results.

@@ -29,7 +29,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Home page with active and upcoming races | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Live top 10, and unofficial top 10 after the finish | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Race pages, start lists, official results and classifications | – | Yes | Yes | Yes | Yes | Yes | Yes |
+| All published races, including finished ones: race pages, start lists, official results and classifications | – | Yes | Yes | Yes | Yes | Yes | Yes |
 | Rider and team profiles | – | Yes | Yes | Yes | Yes | Yes | Yes |
 | Full live stage: groups, gaps, events, virtual GC | – | Yes | Yes | Yes | Yes | Yes | Yes |
 | Full provisional result | – | – | – | – | Yes | – | Yes |
