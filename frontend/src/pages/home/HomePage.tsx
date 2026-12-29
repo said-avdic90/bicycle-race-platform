@@ -4,6 +4,7 @@ import { useHome } from "../../api/home";
 import { useSession } from "../../api/session";
 import { EditionList } from "../../components/EditionList";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { FavouriteList } from "./FavouriteList";
 import { TopTenCard } from "./TopTenCard";
 
 export function HomePage() {
@@ -33,6 +34,7 @@ export function HomePage() {
                 />
               ),
           )}
+          <FavouriteList />
           <EditionList
             title="Active"
             editions={home.data.active}

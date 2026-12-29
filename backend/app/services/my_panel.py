@@ -5,13 +5,12 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from app.domain.edition_status import EditionStatus
 from app.domain.stage_results import finishers_in_order
 from app.domain.statistics import StageStatistics, calculate_stage_statistics
 from app.models import Edition, Entry, Rider, Team
 from app.services.editions import (
     Withdrawal,
-    edition_status,
+    choose_current_edition,
     find_edition_overview,
     find_editions_with,
 )
@@ -74,7 +73,7 @@ class TeamPanel:
 
 def find_rider_panel(session: Session, rider_id: int) -> RiderPanel:
     editions = find_editions_with(session, Entry.rider_id == rider_id)
-    current = choose_current(editions)
+    current = choose_current_edition(editions)
     return RiderPanel(
         rider=session.get_one(Rider, rider_id),
         current=current_rider_race(session, current, rider_id) if current else None,
@@ -86,7 +85,7 @@ def find_rider_panel(session: Session, rider_id: int) -> RiderPanel:
 
 def find_team_panel(session: Session, team_id: int) -> TeamPanel:
     editions = find_editions_with(session, Entry.team_id == team_id)
-    current = choose_current(editions)
+    current = choose_current_edition(editions)
     return TeamPanel(
         team=session.get_one(Team, team_id),
         current=current_team_race(session, current, team_id) if current else None,
@@ -94,23 +93,6 @@ def find_team_panel(session: Session, team_id: int) -> TeamPanel:
             team_race(session, edition, team_id) for edition in editions if edition is not current
         ],
     )
-
-
-def choose_current(editions: Sequence[Edition]) -> Edition | None:
-    """The race shown first: the active one, or else the last finished, or else the next (ACC-6).
-
-    The editions come from the latest to the earliest.
-    """
-    by_status = {
-        status: [edition for edition in editions if edition_status(edition) is status]
-        for status in EditionStatus
-    }
-    in_order = [
-        *by_status[EditionStatus.ACTIVE],
-        *by_status[EditionStatus.FINISHED],
-        *reversed(by_status[EditionStatus.UPCOMING]),
-    ]
-    return in_order[0] if in_order else None
 
 
 def current_rider_race(session: Session, edition: Edition, rider_id: int) -> CurrentRiderRace:

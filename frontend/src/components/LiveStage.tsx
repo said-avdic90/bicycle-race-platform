@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { LiveDetails, StageDetails } from "../api/races";
 import { formatGap, GROUP_NAMES } from "../format";
+import { FavouriteStar } from "./FavouriteButton";
 import { RiderLink } from "./ProfileLinks";
 import { RaceProgress } from "./RaceProgress";
 import { ResultTable, RiderName } from "./ResultTable";
@@ -91,7 +92,14 @@ function VirtualGeneral({ rows }: { rows: LiveDetails["virtual_general"] }) {
         {(row) => ({
           key: row.entry.id,
           position: row.position,
-          name: <RiderName entry={row.entry} />,
+          name: (
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <RiderName entry={row.entry} />
+              </div>
+              <FavouriteStar riderId={row.entry.rider_id} name={row.entry.rider_name} />
+            </div>
+          ),
           values: [formatGap(row.gap_seconds)],
         })}
       </ResultTable>

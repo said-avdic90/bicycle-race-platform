@@ -36,6 +36,8 @@ class StageSummary(BaseModel):
 
 class EditionSummary(BaseModel):
     id: int
+    # The same race every year, which is what a fan saves as a favourite.
+    race_id: int
     name: str
     year: int
     type: RaceType
@@ -120,6 +122,7 @@ def summarise_edition(edition: Edition) -> EditionSummary:
     remaining = [stage for stage in edition.stages if stage.state is not StageState.OFFICIAL]
     return EditionSummary(
         id=edition.id,
+        race_id=edition.race_id,
         name=edition.race.name,
         year=edition.year,
         type=edition.race.type,

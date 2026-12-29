@@ -43,6 +43,7 @@ def test_guest_sees_the_active_race_with_its_next_stage(
         "active": [
             {
                 "id": edition.id,
+                "race_id": edition.race_id,
                 "name": "Test Tour",
                 "year": 2026,
                 "type": "multi_stage",

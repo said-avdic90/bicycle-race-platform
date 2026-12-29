@@ -521,6 +521,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Favourites */
+        get: operations["get_favourites_api_v1_me_favourites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/favourites/{kind}/{favourite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Favourite */
+        put: operations["put_favourite_api_v1_me_favourites__kind___favourite_id__put"];
+        post?: never;
+        /** Delete Favourite */
+        delete: operations["delete_favourite_api_v1_me_favourites__kind___favourite_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -537,6 +572,8 @@ export interface components {
         ActiveEditionSummary: {
             /** Id */
             id: number;
+            /** Race Id */
+            race_id: number;
             /** Name */
             name: string;
             /** Year */
@@ -633,6 +670,8 @@ export interface components {
         EditionDetails: {
             /** Id */
             id: number;
+            /** Race Id */
+            race_id: number;
             /** Name */
             name: string;
             /** Year */
@@ -666,6 +705,8 @@ export interface components {
         EditionSummary: {
             /** Id */
             id: number;
+            /** Race Id */
+            race_id: number;
             /** Name */
             name: string;
             /** Year */
@@ -738,6 +779,42 @@ export interface components {
             note: string | null;
             /** Entries */
             entries: components["schemas"]["EntrySummary"][];
+        };
+        /**
+         * FavouriteKind
+         * @enum {string}
+         */
+        FavouriteKind: "rider" | "team" | "race";
+        /** FavouriteRiderRow */
+        FavouriteRiderRow: {
+            rider: components["schemas"]["RiderSummary"];
+            team: components["schemas"]["TeamSummary"] | null;
+            standing: components["schemas"]["FavouriteStanding"] | null;
+        };
+        /** FavouriteStanding */
+        FavouriteStanding: {
+            edition: components["schemas"]["EditionSummary"];
+            /** After Stage */
+            after_stage: number;
+            /** Place */
+            place: number | null;
+            /** Left On Stage */
+            left_on_stage: number | null;
+            left_with_status: components["schemas"]["ResultStatus"] | null;
+        };
+        /** FavouriteTeamRow */
+        FavouriteTeamRow: {
+            team: components["schemas"]["TeamSummary"];
+            standing: components["schemas"]["FavouriteStanding"] | null;
+        };
+        /** Favourites */
+        Favourites: {
+            /** Riders */
+            riders: components["schemas"]["FavouriteRiderRow"][];
+            /** Teams */
+            teams: components["schemas"]["FavouriteTeamRow"][];
+            /** Races */
+            races: components["schemas"]["EditionSummary"][];
         };
         /** GapRow */
         GapRow: {
@@ -2568,6 +2645,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyTeam"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_favourites_api_v1_me_favourites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Favourites"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_favourite_api_v1_me_favourites__kind___favourite_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["FavouriteKind"];
+                favourite_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_favourite_api_v1_me_favourites__kind___favourite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["FavouriteKind"];
+                favourite_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

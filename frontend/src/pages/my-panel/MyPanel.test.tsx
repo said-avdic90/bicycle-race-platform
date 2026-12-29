@@ -10,6 +10,7 @@ import { MyTeamPage } from "./MyTeamPage";
 
 const TOUR: EditionSummary = {
   id: 1,
+  race_id: 11,
   name: "Test Tour",
   year: 2026,
   type: "multi_stage",

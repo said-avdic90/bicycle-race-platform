@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, ScalarSelect, select
@@ -49,6 +49,23 @@ def find_published_editions(session: Session) -> dict[EditionStatus, list[Editio
 
 def edition_status(edition: Edition) -> EditionStatus:
     return find_edition_status([stage.state for stage in edition.stages])
+
+
+def choose_current_edition(editions: Sequence[Edition]) -> Edition | None:
+    """The race shown first: the active one, or else the last finished, or else the next (ACC-6).
+
+    The editions come from the latest to the earliest.
+    """
+    by_status = {
+        status: [edition for edition in editions if edition_status(edition) is status]
+        for status in EditionStatus
+    }
+    in_order = [
+        *by_status[EditionStatus.ACTIVE],
+        *by_status[EditionStatus.FINISHED],
+        *reversed(by_status[EditionStatus.UPCOMING]),
+    ]
+    return in_order[0] if in_order else None
 
 
 def find_edition(session: Session, edition_id: int) -> Edition:

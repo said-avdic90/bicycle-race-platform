@@ -21,7 +21,11 @@ export async function create<T>(path: string, body: object): Promise<T> {
   return response.json();
 }
 
-export async function send(method: "POST" | "PATCH" | "DELETE", path: string, body?: object): Promise<void> {
+export async function send(
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  path: string,
+  body?: object,
+): Promise<void> {
   await call(method, path, body);
 }
 

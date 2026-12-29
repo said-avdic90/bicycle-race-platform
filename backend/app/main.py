@@ -5,6 +5,7 @@ from app.api import (
     decisions,
     demo_users,
     editions,
+    favourites,
     health,
     home,
     live_events,
@@ -44,6 +45,7 @@ def create_app(url: str) -> FastAPI:
         corrections.router,
         profiles.router,
         my_panel.router,
+        favourites.router,
     ):
         app.include_router(router, prefix=API_PREFIX)
     return app

@@ -51,6 +51,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **ACC-5** An organiser can change only the races they created.
 - **ACC-6** A rider account is linked to one rider, and a team staff account to one team. Their panels show only that rider or team. The active race comes first, or else the last finished one, or else the next.
 - **ACC-7** A rider can exist without an account.
+- **ACC-8** A fan can save any rider, any team and any published race as a favourite. A saved race stays saved in later years. The home page shows each favourite with its latest official place, in the race that ACC-6 puts first.
 
 ## 2. Races and Start Lists
 

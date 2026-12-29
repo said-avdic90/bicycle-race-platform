@@ -1,6 +1,7 @@
 import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
 import { type EditionDetails, useEdition, useStandings } from "../../api/races";
+import { FavouriteButton } from "../../components/FavouriteButton";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
 import { Tabs } from "../../components/Tabs";
@@ -23,9 +24,12 @@ export function RacePage() {
           All races
         </Link>
       </p>
-      <h1 className="mt-2 text-3xl font-semibold">
-        {edition.data.name} {edition.data.year}
-      </h1>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold">
+          {edition.data.name} {edition.data.year}
+        </h1>
+        <FavouriteButton kind="race" id={edition.data.race_id} />
+      </div>
       <p className="mt-1 text-slate-600">
         {formatDateRange(edition.data.start_date, edition.data.end_date)}
       </p>

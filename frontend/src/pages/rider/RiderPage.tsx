@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 
 import { type RiderDetails, useRider } from "../../api/profiles";
+import { FavouriteButton } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { TeamLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
@@ -24,7 +25,10 @@ export function RiderPage() {
   const { name, type, team, birth_date: birthDate, races } = rider.data;
   return (
     <>
-      <h1 className="text-3xl font-semibold">{name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold">{name}</h1>
+        <FavouriteButton kind="rider" id={rider.data.id} />
+      </div>
       <p className="mt-1">{team ? <TeamLink {...team} /> : "Without a team"}</p>
       <p className="text-slate-600">
         {RIDER_TYPE_NAMES[type]}, born {formatDate(birthDate)}

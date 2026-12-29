@@ -26,6 +26,12 @@ class ClockSpeed(IntEnum):
     X60 = 60
 
 
+class FavouriteKind(StrEnum):
+    RIDER = "rider"
+    TEAM = "team"
+    RACE = "race"
+
+
 class WaypointKind(StrEnum):
     SPRINT = "sprint"
     CLIMB = "climb"

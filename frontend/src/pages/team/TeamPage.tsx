@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 
 import { useTeam } from "../../api/profiles";
+import { FavouriteButton } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
@@ -21,7 +22,10 @@ export function TeamPage() {
   const { name, riders, races } = team.data;
   return (
     <>
-      <h1 className="text-3xl font-semibold">{name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold">{name}</h1>
+        <FavouriteButton kind="team" id={team.data.id} />
+      </div>
       <Statistics
         items={[
           ["Stage wins", team.data.stage_wins],
