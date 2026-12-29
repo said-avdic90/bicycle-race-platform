@@ -13,7 +13,9 @@
 | **Team staff** | Track the whole team | Sees everything a fan sees, plus a "My team" panel covering every rider in their team | Created by administrator |
 | **Organiser** | Have a race ready before the start | Creates races and adds teams and riders to them | Created by administrator |
 | **Commissaire** | Publish a correct, official result | Records live events and abandons, corrects and confirms results on their assigned races | Created by administrator |
-| **Administrator** | Keep the platform's people and teams in order | Creates accounts and teams, assigns riders and staff to teams, assigns commissaires to races, blocks accounts | Demo account included |
+| **Administrator** | Keep the platform's people and teams in order | Creates teams, assigns riders and staff to teams, assigns commissaires to races. Manages accounts after the MVP | Created by script |
+
+**Accounts in the MVP.** A script creates 10–20 demo users covering every role, and runs automatically on startup. The Account column describes the full product, where registration and account management are added (see 1.3).
 
 **Shared screens.** Eight roles do not mean eight applications:
 
@@ -26,7 +28,6 @@
 - **Only a commissaire can change results.** Organisers and administrators cannot, so the people who run a race do not decide its outcome. For the same reason, the administrator assigns the commissaire to a race, not the organiser.
 - **A rider exists without an account.** The administrator can link an account to a rider later, so a race never waits for riders to get logins.
 - **Adding a team to a race adds all its riders.** The organiser can then remove individuals or add single riders. The line-up is saved for that race, so a later transfer does not change old results.
-- **Blocking an account takes effect immediately and deletes nothing.** Administrators cannot block themselves.
 
 **Priorities.** Commissaire, organiser, fan and guest get the most depth, because together they cover the full path from creating a race to following its official result. Administrator, rider and team staff get simpler screens. The extra media views come last.
 
@@ -47,11 +48,10 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 9 | **Race simulator** | Commissaire | Stands in for a timing system: moves the race and provides groups, gaps, sprint and climb order, and finish times. Start, pause and speed control | Full |
 | 10 | **Race setup** | Organiser | Multi-stage or one-day race, with its stages | Full |
 | 11 | **Start list** | Organiser | Add a whole team or individual riders | Full |
-| 12 | **Accounts** | Administrator | Create and block accounts, assign roles | Simple |
-| 13 | **Teams and assignments** | Administrator | Riders and staff to teams, commissaires to races | Simple |
-| 14 | **My panel** | Rider, team staff | "My races" or "My team": one screen with a different scope | Simple |
-| 15 | **Detailed race view** | Media | Provisional results, commissaire decisions, split times, CSV export | If time allows |
-| 16 | **Sign-in** | Everyone | Fan registration and one-click demo accounts for every role | Simple |
+| 12 | **Teams and assignments** | Administrator | Riders and staff to teams, commissaires to races | Simple |
+| 13 | **My panel** | Rider, team staff | "My races" or "My team": one screen with a different scope | Simple |
+| 14 | **Detailed race view** | Media | Provisional results, commissaire decisions, split times, CSV export | If time allows |
+| 15 | **Sign-in** | Everyone | One-click sign-in with the demo users created by the script | Simple |
 
 ### 1.3 Post-MVP Features
 
@@ -59,6 +59,7 @@ Left out on purpose, so that the features above can be done well.
 
 | Feature | For | Why later |
 |---|---|---|
+| **Registration and account management** | Fan, administrator | Fans register themselves. The administrator creates accounts, assigns roles and blocks accounts, which takes effect immediately and deletes nothing. Demo users from a script are enough to show every role |
 | **Instant updates over WebSockets** | Fan | Fans would see live events the moment they happen. The MVP polls every 10 seconds, which is simpler, reliable and enough to follow a stage |
 | **Route on a map** | Organiser | Drawing a route on Google Maps needs an external account and API key, which the MVP must run without |
 | **Live tracking on a map** | Fan | A GPS tag on every bike would show riders moving along the route on Google Maps, with the simulator able to feed the same view. Depends on the route map and on hardware |

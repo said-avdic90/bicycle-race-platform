@@ -17,20 +17,23 @@ The product follows one path: **live race → provisional result → commissaire
 | **Team staff** | Fan view plus every rider in their team | By administrator |
 | **Organiser** | Creates races and start lists | By administrator |
 | **Commissaire** | Records live events, corrects and confirms results | By administrator |
-| **Administrator** | Manages accounts, teams and assignments | Demo account |
+| **Administrator** | Manages teams and assignments, and accounts after the MVP | By script |
+
+In the MVP, a script creates 10–20 demo users covering every role. The Account column describes the full product.
 
 Only the commissaire can change results, and the administrator assigns them to a race. The people who run a race do not decide its outcome.
 
 ### 1.2 MVP Features
 
 - **Full depth:** home page, race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
-- **Simple:** rider and team profiles, favourites, accounts, teams and assignments, "My races" / "My team" panel, sign-in with demo accounts
+- **Simple:** rider and team profiles, favourites, teams and assignments, "My races" / "My team" panel, sign-in with demo users
 - **If time allows:** detailed race view for media
 
 ### 1.3 Post-MVP Features
 
 | Feature | Why later |
 |---|---|
+| Registration and account management | Demo users from a script are enough to show every role |
 | Instant updates over WebSockets | Polling every 10 seconds is simpler and enough to follow a stage |
 | Route and live GPS tracking on Google Maps | Needs an API key and a GPS tag on every bike |
 | Live video | Needs cameras, broadcast rights and streaming infrastructure |
