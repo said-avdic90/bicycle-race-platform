@@ -2,22 +2,26 @@
 
 The full version, with reasoning and details, is in [DESIGN.md](DESIGN.md).
 
+**The problem.** Fans want to know at once who leads and by how much, but a result only becomes final after an official has checked it.
+
+**The idea.** Every result has a clear status, and one commissaire decision makes it official. All standings follow from it automatically.
+
 ## 1. Product Design
 
 The product follows one path: **live race → provisional result → commissaire confirms → official standings.**
 
 ### 1.1 Users
 
-| User | What they do | Account |
-|---|---|---|
-| **Guest** | Sees active and upcoming races, with the live top 10 | None |
-| **Fan** | Follows races, riders and teams, and saves favourites | Self-registered |
-| **Media** | Fan view plus provisional results, decisions, split times and CSV export | By administrator |
-| **Rider** | Fan view plus their own races and statistics | By administrator |
-| **Team staff** | Fan view plus every rider in their team | By administrator |
-| **Organiser** | Creates races and start lists | By administrator |
-| **Commissaire** | Records live events, corrects and confirms results | By administrator |
-| **Administrator** | Manages accounts, teams and assignments | After the MVP |
+| User | Key need | What they do | Account |
+|---|---|---|---|
+| **Guest** | See quickly what is being raced now | Sees active and upcoming races, with the live top 10 | None |
+| **Fan** | Follow races and favourites closely | Follows races, riders and teams, and saves favourites | Self-registered |
+| **Media** | Report detailed and reliable results | Fan view plus provisional results, decisions, split times and CSV export | By administrator |
+| **Rider** | Know their own results and standing | Fan view plus their own races and statistics | By administrator |
+| **Team staff** | Track the whole team | Fan view plus every rider in their team | By administrator |
+| **Organiser** | Have a race ready before the start | Creates races and start lists | By administrator |
+| **Commissaire** | Publish a correct, official result | Records live events, corrects and confirms results | By administrator |
+| **Administrator** | Keep people and teams in order | Manages accounts, teams and assignments | After the MVP |
 
 In the MVP, a script creates 10–20 demo users covering every role except administrator, together with the teams and riders. The Account column describes the full product.
 
@@ -77,7 +81,7 @@ Riders who finish in the same group get the same time. A time gap is the differe
 
 1. **Organiser:** creates a race with stages → adds teams and riders → publishes it.
 2. **Commissaire:** starts a stage → records live events → reviews the final result, already filled with the simulator's times → confirms it.
-3. **Fan:** sees the home page as a guest → signs in with a demo user → follows the live stage → sees the official result and saves favourites.
+3. **Fan:** sees the home page as a guest → signs in with a demo user → follows the live stage → sees an unofficial top 10 after the finish → sees the official result once confirmed, and saves favourites.
 4. **Rider and team staff:** sign in → open "My races" or "My team".
 
 Wireframes for all four are in [docs/wireframes](docs/wireframes).

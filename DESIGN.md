@@ -1,5 +1,11 @@
 # Bicycle Race Platform: Design
 
+A platform for creating, running and following bicycle races, from multi-stage tours to one-day classics.
+
+**The problem.** During a race, fans want to know at once who leads and by how much, while the result itself only becomes final after an official has checked it. Shown without that distinction, an early result looks final and later corrections look like mistakes.
+
+**The idea.** Every result has a clear status: live, provisional or official. One commissaire decision makes it official, and all standings follow from it automatically.
+
 ## 1. Product Design
 
 ### 1.1 Users
@@ -39,7 +45,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 |---|---|---|---|---|
 | 1 | **Home page** | Guest | Active and upcoming races, live top 10 | Full |
 | 2 | **Race page** | Fan | Stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
-| 3 | **Live stage** | Fan | Kilometres to go, groups on the road, time gaps, key events, virtual general classification. Refreshes every 10 seconds | Full |
+| 3 | **Live stage** | Fan | Kilometres to go, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
 | 6 | **Live event entry** | Commissaire | Records attacks, crashes, abandons and notes during a stage | Full |
@@ -147,7 +153,8 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 1. As a guest, see the active race with its live top 10, and upcoming races.
 2. Sign in with a demo user to open everything else.
 3. Follow the live stage: groups, time gaps, events and virtual general classification.
-4. After confirmation, see the official result and all five classifications, and save favourites.
+4. After the finish, see the top 10 marked "Unofficial" while the commissaire reviews the result. Media see the full provisional result.
+5. After confirmation, see the official result and all five classifications, and save favourites.
 
 ![Fan: home, demo sign-in, live stage and official result](docs/wireframes/3-fan.png)
 
