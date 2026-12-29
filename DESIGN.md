@@ -217,6 +217,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 
 | Area | Endpoints | Access |
 |---|---|---|
+| **Health** | `GET /health`: is the API running and connected to the database | Everyone |
 | **Home** | `GET /home` | Everyone |
 | **Sign-in** | `GET /demo-users`, `GET /session`, `POST /session`, `DELETE /session` | Everyone |
 | **Races** | `GET /editions?status=finished`, `GET /editions/{id}`, `GET /editions/{id}/classifications/{type}?after_stage=2` | Signed in |

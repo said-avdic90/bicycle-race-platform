@@ -1,0 +1,52 @@
+name: bicycle-race
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: race
+      POSTGRES_USER: race
+      # No password is kept in the repository. The database has no published port and
+      # shares a network only with the api container.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      # Over TCP, because the temporary server used during the first setup answers only on a socket.
+      test: pg_isready -h 127.0.0.1 -U race -d race
+      interval: 2s
+      retries: 30
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://race@db:5432/race
+    networks: [database, public]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health')"
+      interval: 5s
+      retries: 12
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    networks: [public]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q --spider http://127.0.0.1/
+      interval: 5s
+      retries: 12
+
+networks:
+  database:
+  public:
+
+volumes:
+  db-data:

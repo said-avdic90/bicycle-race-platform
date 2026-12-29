@@ -14,7 +14,7 @@ How the code is built and how AI assistants work on it. [BUSINESS_RULES.md](BUSI
 | Tests | pytest and Vitest |
 | Code checks | Ruff and ESLint |
 
-- Lock files fix every version, so each machine installs the same thing.
+- Lock files (`uv.lock` and `package-lock.json`) fix every version, so each machine installs the same thing.
 - A new library needs approval first.
 - The whole system starts with `docker compose up`, with no manual steps, accounts or API keys.
 
