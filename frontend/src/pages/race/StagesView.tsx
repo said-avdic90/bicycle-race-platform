@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import type { EditionDetails } from "../../api/races";
+import { RiderName } from "../../components/ResultTable";
 import { StageOverview } from "../../components/StageOverview";
 import { formatDate, formatStage, STAGE_STATE_NAMES } from "../../format";
 import { useCurrentEdition } from "./RacePage";
@@ -38,8 +39,7 @@ function StageItem({ stage }: { stage: EditionDetails["stages"][number] }) {
         {stage.winner ? (
           <>
             <span className="block text-slate-600">Winner</span>
-            {stage.winner.rider_name}
-            <span className="block text-sm text-slate-600">{stage.winner.team_name}</span>
+            <RiderName entry={stage.winner} />
           </>
         ) : (
           <span className={stage.state === "live" ? "font-semibold text-red-700" : "text-slate-600"}>

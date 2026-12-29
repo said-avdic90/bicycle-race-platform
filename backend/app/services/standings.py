@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from sqlalchemy import select
@@ -12,7 +13,7 @@ from app.domain.classifications import (
     calculate_classifications,
 )
 from app.domain.edition_status import count_public_stages
-from app.domain.stage_results import StageResultData
+from app.domain.stage_results import StageResultData, finishers_in_order
 from app.models import Edition, Stage, Waypoint
 from app.services.editions import find_edition
 from app.services.errors import NotFoundError
@@ -24,6 +25,17 @@ class Standings:
     # Zero before the first official result.
     after_stage: int
     classifications: Classifications
+
+
+@dataclass(frozen=True)
+class RacePlaces:
+    """Public places in a whole race, by entry and by team."""
+
+    after_stage: int
+    # In the general classification, or in the result of a one-day race.
+    riders: Mapping[int, int]
+    # In the team classification, which a one-day race does not have (CLS-4).
+    teams: Mapping[int, int]
 
 
 def find_standings(session: Session, edition_id: int, after_stage: int | None) -> Standings:
@@ -39,6 +51,24 @@ def find_standings(session: Session, edition_id: int, after_stage: int | None) -
     if classifications is None:
         raise NotFoundError("A one-day race has no classifications.")
     return Standings(edition, after_stage, classifications)
+
+
+def find_race_places(session: Session, edition: Edition) -> RacePlaces:
+    after_stage = count_public_stages(stage.state for stage in edition.stages)
+    data = load_edition_data(session, edition, after_stage)
+    classifications = calculate_classifications(data)
+    if classifications is None:
+        riders = {
+            result.entry_id: result.position
+            for stage in data.stages
+            for result in finishers_in_order(stage.results)
+        }
+        return RacePlaces(after_stage, riders, teams={})
+    return RacePlaces(
+        after_stage,
+        riders={row.entry_id: row.position for row in classifications.general},
+        teams={row.team_id: row.position for row in classifications.team},
+    )
 
 
 def load_edition_data(session: Session, edition: Edition, stage_count: int) -> EditionData:
@@ -64,10 +94,7 @@ def load_edition_data(session: Session, edition: Edition, stage_count: int) -> E
 
 def stage_data(stage: Stage) -> StageData:
     return StageData(
-        results=tuple(
-            StageResultData(result.entry_id, result.status, result.position, result.time_seconds)
-            for result in stage.results
-        ),
+        results=result_data(stage),
         waypoints=tuple(
             WaypointData(
                 waypoint.kind,
@@ -76,4 +103,11 @@ def stage_data(stage: Stage) -> StageData:
             )
             for waypoint in stage.waypoints
         ),
+    )
+
+
+def result_data(stage: Stage) -> tuple[StageResultData, ...]:
+    return tuple(
+        StageResultData(result.entry_id, result.status, result.position, result.time_seconds)
+        for result in stage.results
     )

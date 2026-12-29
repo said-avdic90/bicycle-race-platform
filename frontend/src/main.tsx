@@ -16,8 +16,10 @@ import { StagesView } from "./pages/race/StagesView";
 import { StandingsView } from "./pages/race/StandingsView";
 import { StartListView } from "./pages/race/StartListView";
 import { RacesPage } from "./pages/races/RacesPage";
+import { RiderPage } from "./pages/rider/RiderPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
 import { StagePage } from "./pages/stage/StagePage";
+import { TeamPage } from "./pages/team/TeamPage";
 
 const router = createBrowserRouter([
   {
@@ -45,6 +47,8 @@ const router = createBrowserRouter([
             ],
           },
           { path: "/stages/:stageId", element: <StagePage /> },
+          { path: "/riders/:riderId", element: <RiderPage /> },
+          { path: "/teams/:teamId", element: <TeamPage /> },
         ],
       },
       { path: "*", element: <NotFoundPage /> },

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
 import { ROLE_NAMES } from "../format";
@@ -18,6 +18,8 @@ export function Layout() {
       <main className="mx-auto max-w-4xl px-4 py-8">
         <Outlet />
       </main>
+      {/* A new page starts at the top, and "back" returns to the same place. */}
+      <ScrollRestoration />
     </>
   );
 }

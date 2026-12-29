@@ -142,6 +142,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/riders/{rider_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rider */
+        get: operations["get_rider_api_v1_riders__rider_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{team_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Team */
+        get: operations["get_team_api_v1_teams__team_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -239,8 +273,12 @@ export interface components {
             id: number;
             /** Bib Number */
             bib_number: number;
+            /** Rider Id */
+            rider_id: number;
             /** Rider Name */
             rider_name: string;
+            /** Team Id */
+            team_id: number;
             /** Team Name */
             team_name: string;
         };
@@ -293,6 +331,64 @@ export interface components {
          * @enum {string}
          */
         ResultStatus: "FINISHED" | "DNS" | "DNF" | "OTL" | "DSQ";
+        /** RiderDetails */
+        RiderDetails: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            type: components["schemas"]["RiderType"];
+            team: components["schemas"]["TeamSummary"] | null;
+            /** Stage Wins */
+            stage_wins: number;
+            /** Best Stage Place */
+            best_stage_place: number | null;
+            /** Races Finished */
+            races_finished: number;
+            /** Races */
+            races: components["schemas"]["RiderRaceRow"][];
+        };
+        /** RiderRaceRow */
+        RiderRaceRow: {
+            edition: components["schemas"]["EditionSummary"];
+            team: components["schemas"]["TeamSummary"];
+            /** After Stage */
+            after_stage: number;
+            /** Place */
+            place: number | null;
+            /** Stages */
+            stages: components["schemas"]["RiderStageRow"][];
+        };
+        /** RiderStageRow */
+        RiderStageRow: {
+            /** Stage Id */
+            stage_id: number;
+            /** Stage Number */
+            stage_number: number;
+            status: components["schemas"]["ResultStatus"];
+            /** Position */
+            position: number | null;
+            /** Gap Seconds */
+            gap_seconds: number | null;
+        };
+        /** RiderSummary */
+        RiderSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            type: components["schemas"]["RiderType"];
+        };
+        /**
+         * RiderType
+         * @enum {string}
+         */
+        RiderType: "sprinter" | "climber" | "all_rounder";
         /**
          * Role
          * @enum {string}
@@ -401,16 +497,51 @@ export interface components {
             left_on_stage: number | null;
             left_with_status: components["schemas"]["ResultStatus"] | null;
         };
+        /** TeamDetails */
+        TeamDetails: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Riders */
+            riders: components["schemas"]["RiderSummary"][];
+            /** Stage Wins */
+            stage_wins: number;
+            /** Best Stage Place */
+            best_stage_place: number | null;
+            /** Races */
+            races: components["schemas"]["TeamRaceRow"][];
+        };
+        /** TeamRaceRow */
+        TeamRaceRow: {
+            edition: components["schemas"]["EditionSummary"];
+            /** After Stage */
+            after_stage: number;
+            /** Place */
+            place: number | null;
+            best_rider: components["schemas"]["EntrySummary"] | null;
+            /** Best Rider Place */
+            best_rider_place: number | null;
+        };
         /** TeamRow */
         TeamRow: {
             /** Position */
             position: number;
+            /** Team Id */
+            team_id: number;
             /** Team Name */
             team_name: string;
             /** Time Seconds */
             time_seconds: number;
             /** Gap Seconds */
             gap_seconds: number;
+        };
+        /** TeamSummary */
+        TeamSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /** TimeRow */
         TimeRow: {
@@ -752,6 +883,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StageDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rider_api_v1_riders__rider_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rider_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_team_api_v1_teams__team_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDetails"];
                 };
             };
             /** @description Validation Error */

@@ -8,6 +8,7 @@ from app.models import Account, Edition, Entry, Race, Rider, Stage, StageResult,
 from app.services.passwords import hash_password
 
 PASSWORD = "a-test-password"
+FOUR_HOURS = 4 * 60 * 60
 # Hashing is slow on purpose, so all test accounts share one hash.
 PASSWORD_HASH = hash_password(PASSWORD)
 numbers = count(1)
@@ -73,11 +74,19 @@ def add_entries(session: Session, edition: Edition, *names: str, team: str = "Te
         )
         session.add(rider)
         session.flush()
-        session.add(
-            Entry(
-                edition_id=edition.id, rider_id=rider.id, team_id=new_team.id, bib_number=rider.id
-            )
+        add_entry(session, edition, rider)
+
+
+def add_entry(session: Session, edition: Edition, rider: Rider) -> None:
+    """Add an existing rider to the start list with their current team."""
+    session.add(
+        Entry(
+            edition_id=edition.id,
+            rider_id=rider.id,
+            team_id=rider.current_team_id,
+            bib_number=rider.id,
         )
+    )
     session.flush()
     session.expire_all()
 

@@ -25,3 +25,8 @@
 @utility tab {
   @apply -mb-px border-b-2 border-transparent pb-2 text-slate-600 hover:text-slate-900 aria-[current]:border-slate-900 aria-[current]:font-semibold aria-[current]:text-slate-900;
 }
+
+/* "relative" keeps the link above a card that is a link itself. */
+@utility profile-link {
+  @apply relative underline decoration-slate-300 underline-offset-4 hover:decoration-current;
+}

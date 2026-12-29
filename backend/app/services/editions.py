@@ -1,13 +1,19 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.domain.edition_status import EditionStatus, find_edition_status
 from app.domain.types import ResultStatus, StageState
 from app.models import Edition, Entry, Stage, StageResult
 from app.services.errors import NotFoundError
+
+WITH_START_LIST = (
+    joinedload(Edition.race),
+    selectinload(Edition.stages),
+    selectinload(Edition.entries).options(joinedload(Entry.rider), joinedload(Entry.team)),
+)
 
 
 @dataclass(frozen=True)
@@ -49,15 +55,21 @@ def find_edition(session: Session, edition_id: int) -> Edition:
     edition = session.scalar(
         select(Edition)
         .where(Edition.id == edition_id, Edition.is_published)
-        .options(
-            joinedload(Edition.race),
-            selectinload(Edition.stages),
-            selectinload(Edition.entries).options(joinedload(Entry.rider), joinedload(Entry.team)),
-        )
+        .options(*WITH_START_LIST)
     )
     if edition is None:
         raise NotFoundError("This race does not exist.")
     return edition
+
+
+def find_editions_with(session: Session, entry_condition: ColumnElement[bool]) -> list[Edition]:
+    """Published editions with such an entry in the start list, the latest first."""
+    editions = session.scalars(
+        select(Edition)
+        .where(Edition.is_published, Edition.entries.any(entry_condition))
+        .options(*WITH_START_LIST)
+    )
+    return sorted(editions, key=lambda edition: edition.stages[0].date, reverse=True)
 
 
 def find_edition_overview(session: Session, edition_id: int) -> EditionOverview:

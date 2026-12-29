@@ -7,6 +7,7 @@ import {
   STAGE_STATE_NAMES,
 } from "../format";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "./Messages";
+import { RiderLink } from "./ProfileLinks";
 import { ResultTable, RiderName } from "./ResultTable";
 
 type Waypoint = StageDetails["waypoints"][number];
@@ -76,7 +77,8 @@ function Waypoints({ stage }: { stage: StageDetails }) {
             {waypoint.places.map((place) => (
               <li key={place.entry.id} className="flex justify-between gap-3">
                 <span>
-                  {place.position}. {place.entry.rider_name}
+                  {place.position}.{" "}
+                  <RiderLink id={place.entry.rider_id} name={place.entry.rider_name} />
                 </span>
                 {givesPoints && (
                   <span className="whitespace-nowrap text-slate-600">

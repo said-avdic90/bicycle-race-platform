@@ -1,40 +1,18 @@
 from datetime import date
 
 import pytest
-from factories import PASSWORD, add_edition, add_entries, add_results, entry_id, make_account
+from factories import FOUR_HOURS, add_edition, add_entries, entry_id
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.domain.edition_status import count_public_stages
-from app.domain.types import Role, StageState, WaypointKind
+from app.domain.types import StageState, WaypointKind
 from app.models import Edition, Waypoint, WaypointResult
 from app.seed.demo_data import create_demo_data
 from app.services.demo_users import DEMO_PASSWORD
 
 SCHEDULED, LIVE = StageState.SCHEDULED, StageState.LIVE
 PROVISIONAL, OFFICIAL = StageState.PROVISIONAL, StageState.OFFICIAL
-FOUR_HOURS = 4 * 60 * 60
-
-
-@pytest.fixture
-def fan(client: TestClient, session: Session) -> TestClient:
-    """A browser in which a fan has signed in."""
-    account = make_account(Role.FAN)
-    session.add(account)
-    session.flush()
-    credentials = {"username": account.username, "password": PASSWORD}
-    assert client.post("/api/v1/session", json=credentials).status_code == 204
-    return client
-
-
-@pytest.fixture
-def tour(session: Session) -> Edition:
-    """The example from section 6 of the rules, then a stage on which rider C abandons."""
-    edition = add_edition(session, "Test Tour", [OFFICIAL, OFFICIAL, SCHEDULED])
-    add_entries(session, edition, "A", "B", "C")
-    add_results(session, edition, 1, ("A", FOUR_HOURS), ("B", FOUR_HOURS), ("C", FOUR_HOURS + 5))
-    add_results(session, edition, 2, ("B", FOUR_HOURS), ("A", FOUR_HOURS + 20), dnf="C")
-    return edition
 
 
 def rows(standings: dict, classification: str, *fields: str) -> list[tuple]:
@@ -103,6 +81,7 @@ def test_CLS_1_standings_after_the_first_stage(fan: TestClient, tour: Edition) -
     assert standings["team"] == [
         {
             "position": 1,
+            "team_id": tour.entries[0].team_id,
             "team_name": "Test Team",
             "time_seconds": 3 * FOUR_HOURS + 5,
             "gap_seconds": 0,

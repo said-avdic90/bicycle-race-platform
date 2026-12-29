@@ -8,7 +8,7 @@ from app.domain.types import StageState
 from app.models import Stage
 from app.services.editions import find_edition
 from app.services.errors import NotFoundError
-from app.services.standings import stage_data
+from app.services.standings import result_data
 
 
 @dataclass(frozen=True)
@@ -28,5 +28,5 @@ def find_stage_overview(session: Session, stage_id: int) -> StageOverview:
     return StageOverview(
         stage=stage,
         is_official=stage.state is StageState.OFFICIAL,
-        gaps=gaps_to_winner(stage_data(stage).results),
+        gaps=gaps_to_winner(result_data(stage)),
     )

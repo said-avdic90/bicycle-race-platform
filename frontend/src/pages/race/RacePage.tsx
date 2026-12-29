@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router
 
 import { type EditionDetails, useEdition, useStandings } from "../../api/races";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { RiderLink } from "../../components/ProfileLinks";
 import { formatDateRange, formatGap } from "../../format";
 
 export function RacePage() {
@@ -49,9 +50,17 @@ function Leader({ edition }: { edition: EditionDetails }) {
   }
   return (
     <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
-      <strong className="font-semibold">{first.entry.rider_name}</strong>{" "}
+      <strong className="font-semibold">
+        <RiderLink id={first.entry.rider_id} name={first.entry.rider_name} />
+      </strong>{" "}
       {edition.status === "finished" ? "won" : "leads"}
-      {second && ` ahead of ${second.entry.rider_name} (${formatGap(second.gap_seconds)})`}
+      {second && (
+        <>
+          {" ahead of "}
+          <RiderLink id={second.entry.rider_id} name={second.entry.rider_name} />
+          {` (${formatGap(second.gap_seconds)})`}
+        </>
+      )}
       {edition.status !== "finished" && ` after stage ${standings.data.after_stage}`}.
     </p>
   );

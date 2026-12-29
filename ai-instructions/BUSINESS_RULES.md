@@ -134,6 +134,13 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **CLS-8** A team with fewer than three finishers on a stage leaves the team classification.
 - **CLS-9** The points and mountains classifications list only riders with at least one point.
 
+### Statistics on profiles
+
+- **STAT-1** Statistics are calculated from official results of published races, never entered by hand.
+- **STAT-2** A rider has three: stage wins, best place on a stage, and races finished. The single stage of a one-day race counts too.
+- **STAT-3** A rider finished a race when all its stages are official and the rider finished every one.
+- **STAT-4** A team has two: stage wins and best place on a stage. They count riders for the team they rode for in that race (RACE-9).
+
 ### Points and time bonuses by place
 
 | Where | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

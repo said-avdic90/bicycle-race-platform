@@ -2,6 +2,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 
 import { type Standings, useStandings } from "../../api/races";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { TeamLink } from "../../components/ProfileLinks";
 import { ResultTable, RiderName } from "../../components/ResultTable";
 import { formatGap, formatTime } from "../../format";
 import { useCurrentEdition } from "./RacePage";
@@ -51,7 +52,7 @@ export function StandingsView() {
         {latest.data && (
           <StageChoice
             stageCount={latest.data.after_stage}
-            current={standings.data?.after_stage ?? Number(chosenStage)}
+            current={chosenStage ? Number(chosenStage) : latest.data.after_stage}
           />
         )}
       </div>
@@ -78,6 +79,7 @@ function ClassificationLinks({ current }: { current: Classification }) {
         <Link
           key={classification}
           to={`?${new URLSearchParams({ ...Object.fromEntries(searchParams), classification })}`}
+          preventScrollReset
           aria-current={classification === current ? "page" : undefined}
           className="button-secondary aria-[current]:border-slate-900 aria-[current]:bg-slate-900 aria-[current]:text-white"
         >
@@ -98,7 +100,10 @@ function StageChoice({ stageCount, current }: { stageCount: number; current: num
         className="text-field"
         value={current}
         onChange={(event) =>
-          setSearchParams({ ...Object.fromEntries(searchParams), after: event.target.value })
+          setSearchParams(
+            { ...Object.fromEntries(searchParams), after: event.target.value },
+            { preventScrollReset: true },
+          )
         }
       >
         {Array.from({ length: stageCount }, (_, index) => (
@@ -151,9 +156,13 @@ function ClassificationTable({ standings, classification }: ClassificationTableP
       return (
         <ResultTable caption={caption} valueTitles={["Time", "Gap"]} rows={standings.team}>
           {(row) => ({
-            key: row.team_name,
+            key: row.team_id,
             position: row.position,
-            name: <span className="font-medium">{row.team_name}</span>,
+            name: (
+              <span className="font-medium">
+                <TeamLink id={row.team_id} name={row.team_name} />
+              </span>
+            ),
             values: [formatTime(row.time_seconds), formatGap(row.gap_seconds)],
           })}
         </ResultTable>

@@ -61,6 +61,7 @@ class PointsRow(BaseModel):
 
 class TeamRow(BaseModel):
     position: int
+    team_id: int
     team_name: str
     time_seconds: int
     gap_seconds: int
@@ -145,6 +146,7 @@ def get_classifications(
         team=[
             TeamRow(
                 position=row.position,
+                team_id=row.team_id,
                 team_name=team_names[row.team_id],
                 time_seconds=row.time_seconds,
                 gap_seconds=row.gap_seconds,

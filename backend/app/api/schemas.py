@@ -34,12 +34,21 @@ class EditionSummary(BaseModel):
     next_stage: StageSummary | None
 
 
+class TeamSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
 class EntrySummary(BaseModel):
     """A rider in one race, with the team they ride for in it (RACE-9)."""
 
     id: int
     bib_number: int
+    rider_id: int
     rider_name: str
+    team_id: int
     team_name: str
 
 
@@ -66,6 +75,8 @@ def summarise_entry(entry: Entry) -> EntrySummary:
     return EntrySummary(
         id=entry.id,
         bib_number=entry.bib_number,
+        rider_id=entry.rider_id,
         rider_name=entry.rider.name,
+        team_id=entry.team_id,
         team_name=entry.team.name,
     )

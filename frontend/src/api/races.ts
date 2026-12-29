@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { get } from "./client";
 import type { components } from "./schema";
@@ -29,6 +29,8 @@ export function useStandings(editionId: number, afterStage: string | null = null
   return useQuery({
     queryKey: ["standings", editionId, afterStage],
     queryFn: () => get<Standings>(`/editions/${editionId}/classifications${query}`),
+    // The old table stays until the new one arrives, so the page does not jump.
+    placeholderData: keepPreviousData,
   });
 }
 

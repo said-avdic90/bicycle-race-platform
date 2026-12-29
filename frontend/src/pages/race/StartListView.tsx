@@ -1,10 +1,11 @@
 import { EmptyMessage } from "../../components/Messages";
+import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { RESULT_STATUS_NAMES } from "../../format";
 import { useCurrentEdition } from "./RacePage";
 
 export function StartListView() {
   const { start_list: startList, type } = useCurrentEdition();
-  const teams = Map.groupBy(startList, (row) => row.entry.team_name);
+  const teams = Map.groupBy(startList, (row) => row.entry.team_id);
 
   if (startList.length === 0) {
     return <EmptyMessage>The start list is not known yet.</EmptyMessage>;
@@ -15,9 +16,11 @@ export function StartListView() {
         {startList.length} riders in {teams.size} teams
       </p>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {[...teams].map(([teamName, rows]) => (
-          <li key={teamName} className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-2 font-semibold">{teamName}</h2>
+        {[...teams].map(([teamId, rows]) => (
+          <li key={teamId} className="rounded-lg border border-slate-200 bg-white p-4">
+            <h2 className="mb-2 font-semibold">
+              <TeamLink id={teamId} name={rows[0]?.entry.team_name ?? ""} />
+            </h2>
             <ul className="grid gap-1">
               {rows.map((row) => (
                 <li key={row.entry.id} className="flex gap-3">
@@ -25,7 +28,7 @@ export function StartListView() {
                     {row.entry.bib_number}
                   </span>
                   <span>
-                    {row.entry.rider_name}
+                    <RiderLink id={row.entry.rider_id} name={row.entry.rider_name} />
                     {row.left_with_status && (
                       <span className="block text-sm font-medium text-slate-600">
                         {RESULT_STATUS_NAMES[row.left_with_status]}

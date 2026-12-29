@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import type { EntrySummary } from "../api/races";
+import { RiderLink, TeamLink } from "./ProfileLinks";
 
 interface ResultTableProps<Row> {
   caption: string;
+  nameTitle?: string;
   /** Titles of the columns after the position and the name. */
   valueTitles: string[];
   rows: Row[];
@@ -11,7 +13,13 @@ interface ResultTableProps<Row> {
 }
 
 /** Every result and classification: a position, a name, and one or two values. */
-export function ResultTable<Row>({ caption, valueTitles, rows, children }: ResultTableProps<Row>) {
+export function ResultTable<Row>({
+  caption,
+  nameTitle = "Name",
+  valueTitles,
+  rows,
+  children,
+}: ResultTableProps<Row>) {
   return (
     <table className="w-full rounded-lg bg-white">
       <caption className="sr-only">{caption}</caption>
@@ -23,7 +31,7 @@ export function ResultTable<Row>({ caption, valueTitles, rows, children }: Resul
             </abbr>
           </th>
           <th scope="col" className="px-3 py-2 font-medium">
-            Name
+            {nameTitle}
           </th>
           {valueTitles.map((title) => (
             <th key={title} scope="col" className="px-3 py-2 text-right font-medium">
@@ -60,8 +68,12 @@ export function ResultTable<Row>({ caption, valueTitles, rows, children }: Resul
 export function RiderName({ entry }: { entry: EntrySummary }) {
   return (
     <>
-      <span className="font-medium">{entry.rider_name}</span>
-      <span className="block text-sm text-slate-600">{entry.team_name}</span>
+      <span className="font-medium">
+        <RiderLink id={entry.rider_id} name={entry.rider_name} />
+      </span>
+      <span className="block text-sm text-slate-600">
+        <TeamLink id={entry.team_id} name={entry.team_name} />
+      </span>
     </>
   );
 }

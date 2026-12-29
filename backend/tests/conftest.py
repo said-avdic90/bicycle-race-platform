@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from factories import FOUR_HOURS, PASSWORD, add_edition, add_entries, add_results, make_account
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, create_engine, make_url, text
@@ -12,7 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_database_session
 from app.database import create_database_engine
+from app.domain.types import Role, StageState
 from app.main import create_app
+from app.models import Edition
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
 
@@ -60,6 +63,29 @@ def app(test_database_url: str, session: Session) -> FastAPI:
 @pytest.fixture
 def client(app: FastAPI) -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def fan(client: TestClient, session: Session) -> TestClient:
+    """A browser in which a fan has signed in."""
+    account = make_account(Role.FAN)
+    session.add(account)
+    session.flush()
+    credentials = {"username": account.username, "password": PASSWORD}
+    assert client.post("/api/v1/session", json=credentials).status_code == 204
+    return client
+
+
+@pytest.fixture
+def tour(session: Session) -> Edition:
+    """The example from section 6 of the rules, then a stage on which rider C abandons."""
+    edition = add_edition(
+        session, "Test Tour", [StageState.OFFICIAL, StageState.OFFICIAL, StageState.SCHEDULED]
+    )
+    add_entries(session, edition, "A", "B", "C")
+    add_results(session, edition, 1, ("A", FOUR_HOURS), ("B", FOUR_HOURS), ("C", FOUR_HOURS + 5))
+    add_results(session, edition, 2, ("B", FOUR_HOURS), ("A", FOUR_HOURS + 20), dnf="C")
+    return edition
 
 
 def recreate_database(url: URL) -> None:

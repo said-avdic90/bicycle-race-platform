@@ -1,3 +1,4 @@
+import type { RiderType } from "./api/profiles";
 import type { ResultStatus, StageSummary } from "./api/races";
 import type { Role } from "./api/session";
 
@@ -8,6 +9,12 @@ export const ROLE_NAMES: Record<Role, string> = {
   team_staff: "Team staff",
   organiser: "Organiser",
   commissaire: "Commissaire",
+};
+
+export const RIDER_TYPE_NAMES: Record<RiderType, string> = {
+  sprinter: "Sprinter",
+  climber: "Climber",
+  all_rounder: "All-rounder",
 };
 
 const STAGE_TYPE_NAMES: Record<StageSummary["type"], string> = {
