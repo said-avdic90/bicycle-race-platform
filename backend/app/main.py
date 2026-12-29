@@ -12,6 +12,7 @@ from app.api import (
     race_setup,
     sign_in,
     stages,
+    start_lists,
 )
 from app.api.errors import register_error_handlers
 from app.database import create_database_engine, database_url
@@ -35,6 +36,7 @@ def create_app(url: str) -> FastAPI:
         sign_in.router,
         editions.router,
         race_setup.router,
+        start_lists.router,
         stages.router,
         live_events.router,
         decisions.router,

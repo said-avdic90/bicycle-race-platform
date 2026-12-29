@@ -10,7 +10,14 @@ from app.domain.edition_status import EditionStatus
 from app.domain.live_race import RiderGap
 from app.domain.scoring import waypoint_points
 from app.domain.stage_results import StageResultData, gaps_to_winner
-from app.domain.types import RaceType, ResultStatus, StageState, StageType, WaypointKind
+from app.domain.types import (
+    RaceType,
+    ResultStatus,
+    RiderType,
+    StageState,
+    StageType,
+    WaypointKind,
+)
 from app.models import Edition, Entry, Stage, Waypoint
 from app.services.editions import edition_status
 from app.services.live_stage import LiveRace
@@ -45,6 +52,14 @@ class TeamSummary(BaseModel):
 
     id: int
     name: str
+
+
+class RiderSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    type: RiderType
 
 
 class EntrySummary(BaseModel):

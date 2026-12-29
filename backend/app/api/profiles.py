@@ -1,12 +1,13 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 from app.api.dependencies import DatabaseSession, require
 from app.api.schemas import (
     EditionSummary,
     EntrySummary,
+    RiderSummary,
     TeamSummary,
     summarise_edition,
     summarise_entry,
@@ -47,14 +48,6 @@ class RiderDetails(BaseModel):
     best_stage_place: int | None
     races_finished: int
     races: list[RiderRaceRow]
-
-
-class RiderSummary(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    type: RiderType
 
 
 class TeamRaceRow(BaseModel):

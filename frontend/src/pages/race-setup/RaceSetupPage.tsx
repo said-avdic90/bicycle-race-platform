@@ -1,11 +1,9 @@
-import { Link, useParams } from "react-router";
+import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
-import { type OwnEditionDetails, useChangeEdition, useOwnEdition } from "../../api/raceSetup";
-import { ControlPanel } from "../../components/ControlPanel";
+import { type OwnEditionDetails, useOwnEdition } from "../../api/raceSetup";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { Tabs } from "../../components/Tabs";
 import { formatDateRange } from "../../format";
-import { RaceForm } from "./RaceForm";
-import { StageSetup } from "./StageSetup";
 
 export function RaceSetupPage() {
   const { editionId = "" } = useParams();
@@ -46,19 +44,31 @@ function RaceSetup({ edition }: { edition: OwnEditionDetails }) {
         </p>
       )}
       <Visibility edition={edition} />
-      {edition.can_edit && <NameAndType edition={edition} />}
-      <StageSetup edition={edition} />
+      <Tabs
+        label="Race setup"
+        tabs={[
+          { to: ".", title: "Race and stages" },
+          { to: "start-list", title: "Start list" },
+          ...(edition.is_published ? [] : [{ to: "publish", title: "Publish" }]),
+        ]}
+      />
+      <Outlet context={edition} />
     </>
   );
+}
+
+/** The race loaded by the page around this one. */
+export function useOwnRace(): OwnEditionDetails {
+  return useOutletContext<OwnEditionDetails>();
 }
 
 /** Who sees the race, and how long it can still change. */
 function Visibility({ edition }: { edition: OwnEditionDetails }) {
   if (!edition.is_published) {
-    return <p className="mt-4 mb-6">Only you can see this race until you publish it.</p>;
+    return <p className="mt-4">Only you can see this race until you publish it.</p>;
   }
   return (
-    <p className="mt-4 mb-6">
+    <p className="mt-4">
       {edition.can_edit
         ? "Everyone can see this race. You can change it until its first stage starts. "
         : "The race has started, so it can no longer be changed. "}
@@ -66,23 +76,5 @@ function Visibility({ edition }: { edition: OwnEditionDetails }) {
         Open the race page
       </Link>
     </p>
-  );
-}
-
-function NameAndType({ edition }: { edition: OwnEditionDetails }) {
-  const change = useChangeEdition(edition.id);
-
-  return (
-    <ControlPanel title="Name and type">
-      <RaceForm
-        race={edition}
-        submitLabel="Save"
-        isSaving={change.isPending}
-        error={change.error}
-        onSubmit={(race) => change.mutate(race)}
-      >
-        {change.isSuccess && <span role="status">Saved.</span>}
-      </RaceForm>
-    </ControlPanel>
   );
 }

@@ -109,6 +109,16 @@ def commissaire(app: FastAPI, session: Session) -> TestClient:
 
 
 @pytest.fixture
+def organiser(app: FastAPI, session: Session, time: CurrentTime) -> TestClient:
+    return sign_in(app, session, Role.ORGANISER)
+
+
+@pytest.fixture
+def other_organiser(app: FastAPI, session: Session) -> TestClient:
+    return sign_in(app, session, Role.ORGANISER)
+
+
+@pytest.fixture
 def tour(session: Session) -> Edition:
     """The example from section 6 of the rules, then a stage on which rider C abandons."""
     edition = add_edition(

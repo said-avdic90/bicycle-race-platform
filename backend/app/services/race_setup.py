@@ -11,7 +11,7 @@ from app.domain.edition_status import EditionStatus
 from app.domain.scoring import CLIMB_POINTS_BY_CATEGORY, MAX_STAGE_KM
 from app.domain.types import RaceType, StageType, WaypointKind
 from app.models import Edition, Race, Stage, Waypoint
-from app.services.editions import edition_status, lock_edition
+from app.services.editions import WITH_START_LIST, edition_status, lock_edition
 from app.services.errors import (
     ConflictError,
     InvalidRequestError,
@@ -60,9 +60,7 @@ def find_own_edition(session: Session, organiser_id: int, edition_id: int) -> Ed
     edition = session.scalar(
         select(Edition)
         .where(Edition.id == edition_id)
-        .options(
-            joinedload(Edition.race), selectinload(Edition.stages).selectinload(Stage.waypoints)
-        )
+        .options(*WITH_START_LIST, selectinload(Edition.stages).selectinload(Stage.waypoints))
     )
     is_own = edition is not None and edition.organiser_id == organiser_id
     if edition is None or not (is_own or edition.is_published):
@@ -107,6 +105,17 @@ def change_edition(session: Session, organiser_id: int, edition_id: int, setup: 
         raise ConflictError("A one-day race has exactly one stage. Remove the others first.")
     edition.race.name = setup.name
     edition.race.type = setup.type
+    session.commit()
+
+
+def publish_edition(session: Session, organiser_id: int, edition_id: int) -> None:
+    """Show the race to everyone. There is no way back to a draft (RACE-1)."""
+    edition = lock_own_edition(session, organiser_id, edition_id)
+    if edition.is_published:
+        raise ConflictError("This race is already published.")
+    if not edition.stages:
+        raise ConflictError("A race needs at least one stage before it can be published.")
+    edition.is_published = True
     session.commit()
 
 

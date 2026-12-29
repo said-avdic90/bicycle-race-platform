@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import AfterValidator, BaseModel, Field
 
 from app.api.dependencies import CurrentTime, DatabaseSession, SignedInAccount, require
-from app.api.schemas import StageSummary, WaypointSummary
+from app.api.schemas import EntrySummary, StageSummary, WaypointSummary, summarise_entry
 from app.domain.permissions import Permission
 from app.domain.types import RaceType, StageType, WaypointKind
 from app.models import Edition, Stage
@@ -21,6 +21,7 @@ from app.services.race_setup import (
     create_edition,
     find_own_edition,
     find_own_editions,
+    publish_edition,
     remove_stage,
 )
 
@@ -56,6 +57,7 @@ class OwnStage(StageSummary):
 
 class OwnEditionDetails(OwnEdition):
     stages: list[OwnStage]
+    start_list: list[EntrySummary]
 
 
 class CreatedEdition(BaseModel):
@@ -102,7 +104,9 @@ def get_own_edition(
 ) -> OwnEditionDetails:
     edition = find_own_edition(session, account.id, edition_id)
     return OwnEditionDetails(
-        **own_edition(edition).model_dump(), stages=[own_stage(stage) for stage in edition.stages]
+        **own_edition(edition).model_dump(),
+        stages=[own_stage(stage) for stage in edition.stages],
+        start_list=[summarise_entry(entry) for entry in edition.entries],
     )
 
 
@@ -119,6 +123,11 @@ def patch_edition(
     edition_id: int, form: RaceForm, session: DatabaseSession, account: SignedInAccount
 ) -> None:
     change_edition(session, account.id, edition_id, form.setup())
+
+
+@router.post("/editions/{edition_id}/publish", status_code=HTTPStatus.NO_CONTENT)
+def post_publish(edition_id: int, session: DatabaseSession, account: SignedInAccount) -> None:
+    publish_edition(session, account.id, edition_id)
 
 
 @router.post("/editions/{edition_id}/stages", status_code=HTTPStatus.NO_CONTENT)

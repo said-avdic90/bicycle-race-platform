@@ -1,8 +1,9 @@
-import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router";
+import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
 import { type EditionDetails, useEdition, useStandings } from "../../api/races";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
+import { Tabs } from "../../components/Tabs";
 import { formatDateRange, formatGap } from "../../format";
 
 export function RacePage() {
@@ -29,7 +30,7 @@ export function RacePage() {
         {formatDateRange(edition.data.start_date, edition.data.end_date)}
       </p>
       {edition.data.type === "multi_stage" && <Leader edition={edition.data} />}
-      <Tabs edition={edition.data} />
+      <Tabs label="Race" tabs={tabsOf(edition.data)} />
       <Outlet context={edition.data} />
     </>
   );
@@ -66,26 +67,15 @@ function Leader({ edition }: { edition: EditionDetails }) {
   );
 }
 
-function Tabs({ edition }: { edition: EditionDetails }) {
-  const tabs =
-    edition.type === "one_day"
-      ? [
-          { to: ".", title: "Result" },
-          { to: "start-list", title: "Start list" },
-        ]
-      : [
-          { to: ".", title: "Stages" },
-          { to: "standings", title: "Standings" },
-          { to: "start-list", title: "Start list" },
-        ];
-
-  return (
-    <nav aria-label="Race" className="mt-6 mb-6 flex gap-6 border-b border-slate-300">
-      {tabs.map((tab) => (
-        <NavLink key={tab.to} to={tab.to} end className="tab">
-          {tab.title}
-        </NavLink>
-      ))}
-    </nav>
-  );
+function tabsOf(edition: EditionDetails) {
+  return edition.type === "one_day"
+    ? [
+        { to: ".", title: "Result" },
+        { to: "start-list", title: "Start list" },
+      ]
+    : [
+        { to: ".", title: "Stages" },
+        { to: "standings", title: "Standings" },
+        { to: "start-list", title: "Start list" },
+      ];
 }

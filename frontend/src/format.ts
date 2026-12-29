@@ -92,6 +92,14 @@ export function formatDateRange(start: string, end: string): string {
   return dateFormat.formatRange(new Date(start), new Date(end));
 }
 
+export function countRiders(count: number): string {
+  return count === 1 ? "1 rider" : `${count} riders`;
+}
+
+export function countTeams(count: number): string {
+  return count === 1 ? "1 team" : `${count} teams`;
+}
+
 export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
 }

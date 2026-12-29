@@ -11,6 +11,8 @@ export type OwnStage = Schemas["OwnStage"];
 export type RaceData = Schemas["RaceForm"];
 export type StageData = Schemas["StageForm"];
 export type WaypointData = Schemas["WaypointForm"];
+export type Team = Schemas["TeamWithRiders"];
+type NewEntries = Schemas["NewTeam"] | Schemas["NewRider"];
 
 export function useOwnEditions() {
   return useQuery({
@@ -44,4 +46,23 @@ export function useChangeStage(stageId: number) {
 
 export function useDeleteStage(stageId: number) {
   return useChange(() => send("DELETE", `/stages/${stageId}`));
+}
+
+/** All teams with their current riders. */
+export function useTeams() {
+  return useQuery({ queryKey: ["teams"], queryFn: () => get<Team[]>("/teams") });
+}
+
+export function useAddEntries(editionId: number) {
+  return useChange((entries: NewEntries) =>
+    send("POST", `/editions/${editionId}/entries`, entries),
+  );
+}
+
+export function useRemoveEntry() {
+  return useChange((entryId: number) => send("DELETE", `/entries/${entryId}`));
+}
+
+export function usePublish(editionId: number) {
+  return useChange(() => send("POST", `/editions/${editionId}/publish`));
 }

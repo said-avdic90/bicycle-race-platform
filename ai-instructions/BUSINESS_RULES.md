@@ -59,9 +59,9 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RACE-3** A stage has a date, a type (flat, hilly or mountain) and a distance of at most 400 km. Stages are numbered by date, and those on the same day in the order they were added. The year of a race is the year of its first stage.
 - **RACE-4** Sprints and climbs lie between the start and the finish. Every climb has category 1 (hardest), 2 or 3 (easiest). Two of them cannot be at the same kilometre.
 - **RACE-5** The organiser can edit a race and its start list until the first stage starts. After that, both are locked.
-- **RACE-6** Adding a team adds all its current riders. The organiser can then remove individuals.
+- **RACE-6** Adding a team adds all its current riders who are not in the start list yet. The organiser can then remove individuals.
 - **RACE-7** A single rider is added with their current team. A rider without a team cannot be added.
-- **RACE-8** A rider appears once in a start list, and each bib number is used once.
+- **RACE-8** A rider appears once in a start list, and each bib number is used once. The system gives the numbers: every team has its own ten, for example 11 to 20, and a new rider gets the lowest free number in it. A team with more than ten riders gets another ten.
 - **RACE-9** The start list keeps the team a rider had when added. A later transfer does not change it.
 - **RACE-10** A published race is upcoming until its first stage starts, finished when every stage is official, and active in between.
 

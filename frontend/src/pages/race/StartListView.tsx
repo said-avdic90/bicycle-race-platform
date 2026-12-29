@@ -1,6 +1,6 @@
 import { EmptyMessage } from "../../components/Messages";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
-import { RESULT_STATUS_NAMES } from "../../format";
+import { countRiders, countTeams, RESULT_STATUS_NAMES } from "../../format";
 import { useCurrentEdition } from "./RacePage";
 
 export function StartListView() {
@@ -13,7 +13,7 @@ export function StartListView() {
   return (
     <>
       <p className="mb-4 text-slate-600">
-        {startList.length} riders in {teams.size} teams
+        {countRiders(startList.length)} in {countTeams(teams.size)}
       </p>
       <ul className="grid gap-4 sm:grid-cols-2">
         {[...teams].map(([teamId, rows]) => (

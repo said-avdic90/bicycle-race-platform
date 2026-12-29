@@ -3,8 +3,12 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, it } from "vitest";
 
-import type { OwnEditionDetails } from "../../api/raceSetup";
+import type { EntrySummary } from "../../api/races";
+import type { OwnEditionDetails, Team } from "../../api/raceSetup";
+import { RaceAndStages } from "./RaceAndStages";
 import { RaceSetupPage } from "./RaceSetupPage";
+import { ReviewAndPublish } from "./ReviewAndPublish";
+import { StartListSetup } from "./StartListSetup";
 
 const DRAFT: OwnEditionDetails = {
   id: 4,
@@ -14,6 +18,7 @@ const DRAFT: OwnEditionDetails = {
   start_date: "2026-06-12",
   end_date: "2026-06-12",
   stage_count: 1,
+  start_list: [],
   is_published: false,
   can_edit: true,
   stages: [
@@ -29,14 +34,38 @@ const DRAFT: OwnEditionDetails = {
   ],
 };
 
-function render(changes: Partial<OwnEditionDetails> = {}): string {
+const ENTRY: EntrySummary = {
+  id: 7,
+  bib_number: 21,
+  rider_id: 3,
+  rider_name: "Test Rider",
+  team_id: 2,
+  team_name: "Test Team",
+};
+const TEAMS: Team[] = [
+  {
+    id: 2,
+    name: "Test Team",
+    riders: [
+      { id: 3, name: "Test Rider", type: "climber" },
+      { id: 4, name: "Other Rider", type: "climber" },
+    ],
+  },
+];
+
+function render(changes: Partial<OwnEditionDetails> = {}, part = ""): string {
   const queryClient = new QueryClient();
   queryClient.setQueryData(["own-edition", "4"], { ...DRAFT, ...changes });
+  queryClient.setQueryData(["teams"], TEAMS);
   const page = renderToString(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={["/setup/4"]}>
+      <MemoryRouter initialEntries={[`/setup/4${part}`]}>
         <Routes>
-          <Route path="/setup/:editionId" element={<RaceSetupPage />} />
+          <Route path="/setup/:editionId" element={<RaceSetupPage />}>
+            <Route index element={<RaceAndStages />} />
+            <Route path="start-list" element={<StartListSetup />} />
+            <Route path="publish" element={<ReviewAndPublish />} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -74,4 +103,32 @@ it("has no year or dates before the first stage", () => {
 
   expect(page).toContain("Test Tour </h1>");
   expect(page).toContain("Add stage");
+});
+
+it("adds the missing riders of a team and removes those on the start list", () => {
+  const page = render({ start_list: [ENTRY] }, "/start-list");
+
+  expect(page).toContain("1 rider in 1 team");
+  expect(page).toContain('aria-label="Remove Test Rider"');
+  expect(page).toContain("Add </span>Test Team");
+});
+
+it("only shows the start list of a race that has started", () => {
+  const started = { is_published: true, can_edit: false, start_list: [ENTRY] };
+  const page = render(started, "/start-list");
+
+  expect(page).toContain("Test Rider");
+  expect(page).not.toContain("<button");
+});
+
+it("shows what will be published", () => {
+  expect(render({ start_list: [ENTRY] }, "/publish")).toContain("Publish race");
+  expect(render({}, "/publish")).toContain("The start list is empty");
+});
+
+it("does not publish a race without stages", () => {
+  const page = render({ stages: [], stage_count: 0, start_date: null }, "/publish");
+
+  expect(page).toContain("Add at least one stage");
+  expect(page).not.toContain("<button");
 });

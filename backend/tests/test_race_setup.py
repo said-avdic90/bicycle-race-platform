@@ -3,12 +3,21 @@
 from typing import Any
 
 import pytest
-from conftest import CurrentTime, sign_in
 from factories import add_edition
+from factories import add_entries as enter_riders
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from httpx2 import Response
 from review_helpers import role_browser
+from setup_helpers import (
+    add_stage,
+    create_race,
+    create_tour,
+    every_change,
+    own_race,
+    publish,
+    race_form,
+    stage_form,
+)
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -22,68 +31,12 @@ UNKNOWN_ID = 999_999
 EVERYONE_ELSE = [None, *(role for role in Role if role is not Role.ORGANISER)]
 
 
-@pytest.fixture
-def organiser(app: FastAPI, session: Session, time: CurrentTime) -> TestClient:
-    return sign_in(app, session, Role.ORGANISER)
-
-
-@pytest.fixture
-def other_organiser(app: FastAPI, session: Session) -> TestClient:
-    return sign_in(app, session, Role.ORGANISER)
-
-
-def race_form(name: str = "New Tour", type_: str = "multi_stage") -> dict[str, Any]:
-    return {"name": name, "type": type_}
-
-
-def stage_form(day: str = "2026-07-01", **changes: object) -> dict[str, Any]:
-    return {"date": day, "type": "flat", "distance_km": 150, "waypoints": [], **changes}
-
-
-def create_race(browser: TestClient, type_: str = "multi_stage") -> int:
-    answer = browser.post("/api/v1/editions", json=race_form(type_=type_))
-    assert answer.status_code == 201
-    return answer.json()["id"]
-
-
-def add_stage(browser: TestClient, edition_id: int, day: str, **changes: object) -> Response:
-    return browser.post(f"/api/v1/editions/{edition_id}/stages", json=stage_form(day, **changes))
-
-
-def create_tour(browser: TestClient, *days: str) -> int:
-    edition_id = create_race(browser)
-    for day in days:
-        assert add_stage(browser, edition_id, day).status_code == 204
-    return edition_id
-
-
-def own_race(browser: TestClient, edition_id: int) -> dict[str, Any]:
-    return browser.get(f"/api/v1/me/editions/{edition_id}").json()
-
-
 def stages(browser: TestClient, edition_id: int) -> list[tuple[int, str]]:
     return [(row["number"], row["date"]) for row in own_race(browser, edition_id)["stages"]]
 
 
 def stage_id(browser: TestClient, edition_id: int, number: int) -> int:
     return own_race(browser, edition_id)["stages"][number - 1]["id"]
-
-
-def publish(session: Session, edition_id: int) -> None:
-    session.get_one(Edition, edition_id).is_published = True
-    session.flush()
-
-
-def every_change(browser: TestClient, edition: Edition) -> list[int]:
-    """The status codes of all requests that change a race."""
-    stage = edition.stages[0]
-    answers = [
-        browser.patch(f"/api/v1/editions/{edition.id}", json=race_form()),
-        browser.post(f"/api/v1/editions/{edition.id}/stages", json=stage_form()),
-        browser.patch(f"/api/v1/stages/{stage.id}", json=stage_form()),
-        browser.delete(f"/api/v1/stages/{stage.id}"),
-    ]
-    return [answer.status_code for answer in answers]
 
 
 # Access
@@ -96,7 +49,11 @@ def test_ACC_1_only_organisers_set_up_races(
     browser = role_browser(app, session, tour, role)
     refused = 403 if role else 401
 
-    assert every_change(browser, tour) == [refused] * 4
+    assert every_change(browser, tour) == {refused}
+    # The role is checked first, so the answer does not say whether a draft exists.
+    tour.is_published = False
+    session.flush()
+    assert every_change(browser, tour) == {refused}
     assert browser.post("/api/v1/editions", json=race_form()).status_code == refused
     assert browser.get("/api/v1/me/editions").status_code == refused
     assert browser.get(f"/api/v1/me/editions/{tour.id}").status_code == refused
@@ -106,8 +63,9 @@ def test_ACC_5_organiser_cannot_change_a_published_race_of_someone_else(
     organiser: TestClient, session: Session
 ) -> None:
     edition = add_edition(session, "Not Mine", [SCHEDULED, SCHEDULED])
+    enter_riders(session, edition, "A")
 
-    assert every_change(organiser, edition) == [403] * 4
+    assert every_change(organiser, edition) == {403}
     assert organiser.get(f"/api/v1/me/editions/{edition.id}").status_code == 403
     assert organiser.get("/api/v1/me/editions").json() == []
 
@@ -116,8 +74,9 @@ def test_RACE_1_draft_of_someone_else_does_not_exist(
     organiser: TestClient, session: Session
 ) -> None:
     edition = add_edition(session, "Secret", [SCHEDULED, SCHEDULED], is_published=False)
+    enter_riders(session, edition, "A")
 
-    assert every_change(organiser, edition) == [404] * 4
+    assert every_change(organiser, edition) == {404}
     assert organiser.get(f"/api/v1/me/editions/{edition.id}").status_code == 404
     assert organiser.get("/api/v1/me/editions").json() == []
 
@@ -174,6 +133,7 @@ def test_unknown_race_or_stage(organiser: TestClient) -> None:
     assert organiser.get(f"/api/v1/me/editions/{UNKNOWN_ID}").status_code == 404
     path = f"/api/v1/editions/{UNKNOWN_ID}"
     assert organiser.patch(path, json=race_form()).status_code == 404
+    assert publish(organiser, UNKNOWN_ID) == 404
     assert add_stage(organiser, UNKNOWN_ID, "2026-07-01").status_code == 404
     path = f"/api/v1/stages/{UNKNOWN_ID}"
     assert organiser.patch(path, json=stage_form()).status_code == 404
@@ -200,7 +160,7 @@ def test_RACE_2_race_with_two_stages_cannot_become_one_day(organiser: TestClient
 
 def test_RACE_2_only_a_draft_can_be_without_stages(organiser: TestClient, session: Session) -> None:
     draft, published = (create_tour(organiser, "2026-07-01", "2026-07-02") for _ in range(2))
-    publish(session, published)
+    assert publish(organiser, published) == 204
 
     def remove_first_stage(edition_id: int) -> int:
         path = f"/api/v1/stages/{stage_id(organiser, edition_id, 1)}"
@@ -210,6 +170,29 @@ def test_RACE_2_only_a_draft_can_be_without_stages(organiser: TestClient, sessio
     assert [remove_first_stage(published), remove_first_stage(published)] == [204, 409]
     assert stages(organiser, draft) == []
     assert stages(organiser, published) == [(1, "2026-07-02")]
+
+
+def test_RACE_1_publishing_shows_the_race_to_everyone(
+    organiser: TestClient, client: TestClient, fan: TestClient
+) -> None:
+    edition_id = create_tour(organiser, "2026-07-01")
+    assert client.get("/api/v1/home").json()["upcoming"] == []
+
+    assert publish(organiser, edition_id) == 204
+
+    assert own_race(organiser, edition_id)["is_published"] is True
+    (upcoming,) = client.get("/api/v1/home").json()["upcoming"]
+    assert (upcoming["id"], upcoming["status"]) == (edition_id, "upcoming")
+    assert fan.get(f"/api/v1/editions/{edition_id}").json()["name"] == "New Tour"
+    # A race is published once and stays that way.
+    assert publish(organiser, edition_id) == 409
+
+
+def test_RACE_2_race_without_stages_cannot_be_published(organiser: TestClient) -> None:
+    edition_id = create_race(organiser)
+
+    assert publish(organiser, edition_id) == 409
+    assert own_race(organiser, edition_id)["is_published"] is False
 
 
 # Stages
@@ -323,10 +306,10 @@ def test_RACE_4_impossible_sprints_and_climbs_change_nothing(
 
 
 def test_RACE_5_published_race_can_change_until_it_starts(
-    organiser: TestClient, commissaire: TestClient, session: Session
+    organiser: TestClient, commissaire: TestClient
 ) -> None:
     edition_id = create_tour(organiser, "2026-07-01")
-    publish(session, edition_id)
+    assert publish(organiser, edition_id) == 204
     path = f"/api/v1/stages/{stage_id(organiser, edition_id, 1)}"
 
     assert organiser.patch(path, json=stage_form("2026-07-08")).status_code == 204
@@ -342,17 +325,16 @@ def test_RACE_5_race_is_locked_once_its_first_stage_starts(
     state: StageState,
 ) -> None:
     edition_id = create_tour(organiser, "2026-07-01", "2026-07-02")
-    before = own_race(organiser, edition_id)
     edition = session.get_one(Edition, edition_id)
+    enter_riders(session, edition, "A")
     edition.is_published = True
     edition.stages[0].state = state
     session.flush()
+    before = own_race(organiser, edition_id)
 
-    assert every_change(organiser, edition) == [409] * 4
+    assert every_change(organiser, edition) == {409}
     # Later stages are locked too.
     later = f"/api/v1/stages/{edition.stages[1].id}"
     assert organiser.patch(later, json=stage_form()).status_code == 409
-    after = own_race(organiser, edition_id)
-    assert after["can_edit"] is False
-    assert stages(organiser, edition_id) == [(1, "2026-07-01"), (2, "2026-07-02")]
-    assert (after["name"], after["year"]) == (before["name"], before["year"])
+    assert before["can_edit"] is False
+    assert own_race(organiser, edition_id) == before

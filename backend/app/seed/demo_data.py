@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.domain.bib_numbers import numbers_in
 from app.domain.types import Role, StageState, WaypointKind
 from app.models import (
     Account,
@@ -28,7 +29,6 @@ from app.services.demo_users import DEMO_PASSWORD
 from app.services.passwords import hash_password
 from app.services.simulation import finish_stage
 
-BIB_NUMBERS_PER_TEAM = 10
 # After every stage of the demo has finished.
 CONFIRMATION_TIME = time(18, 0)
 
@@ -164,13 +164,13 @@ def create_start_list(
 ) -> None:
     squads = list(zip(everyone.teams, everyone.squads, strict=True))[:team_count]
     for team_index, (team, squad) in enumerate(squads):
-        for number, rider in enumerate(squad, start=1):
+        for number, rider in enumerate(squad):
             session.add(
                 Entry(
                     edition_id=edition.id,
                     rider_id=rider.id,
                     team_id=team.id,
-                    bib_number=team_index * BIB_NUMBERS_PER_TEAM + number,
+                    bib_number=numbers_in(team_index)[number],
                 )
             )
     session.flush()
