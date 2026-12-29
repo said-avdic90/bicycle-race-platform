@@ -10,3 +10,5 @@ The order in which I worked on this project, and the main decision at each step.
 4. **Defined the users.** The AI first suggested three roles to build and two only to describe. I chose a wider set, with accounts managed by an administrator. After a review we settled on eight roles, and only the commissaire can change results.
 5. **Defined the MVP features.** Agreed on 15 features and how deep each one goes, built around one path: live race, provisional result, confirmation, official standings.
 6. **Defined the post-MVP features.** Listed what comes later and why, including maps, live tracking, notifications, fan chat and team appeals.
+7. **Defined the domain model.** Agreed on it through diagrams before writing anything down. I changed three things in the AI's proposal: penalties moved to post-MVP, the commissaire enters live events instead of the simulator, and the live page polls every 10 seconds, with WebSockets planned for later. Live event entry became the 16th MVP feature.
+8. **Added a short design document.** `DESIGN_SHORT.md` summarises `DESIGN.md`, and both are kept in step.
