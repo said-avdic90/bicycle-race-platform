@@ -174,14 +174,40 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 
 ## 9. Demo Data
 
-- **DEMO-1** A script runs automatically on startup and creates 10–20 demo users, covering every MVP role, together with teams, riders and races.
+- **DEMO-1** A script runs automatically on startup and creates the users, teams, riders and races below.
 - **DEMO-2** Running the script again does not create duplicates.
 - **DEMO-3** Users sign in by choosing a demo user. There is no registration.
+- **DEMO-4** All names, teams and races are fictional.
+
+### Users
+
+| Role | Users | Linked to |
+|---|--:|---|
+| Organiser | 2 | Each has their own races |
+| Commissaire | 2 | All published races |
+| Rider | 10 | 2 riders from the first team, all 8 from the second |
+| Team staff | 2 | One for each of these two teams |
+| Media | 1 | |
+| Fan | 1 | A few favourites already saved |
+| **Total** | **18** | |
+
+The ten riders are chosen to differ: for example the race leader, a young rider, a sprinter, a climber and one who has abandoned.
+
+### Teams and riders
+
+There are 8 teams with 8 riders each, 64 riders in total. Riders without an account take part in races like everyone else (ACC-7).
+
+### Races
+
+| Race | State | What it shows |
+|---|---|---|
+| Multi-stage tour, six stages | In progress | Stages 1–4 are official, stage 5 is ready to start, stage 6 is scheduled |
+| One-day race | Finished | An official result without classifications |
+| One-day race | Upcoming | Published, visible on the home page |
+| Multi-stage race | Draft | Visible only to its organiser, ready to publish |
+
+The tour includes riders who have abandoned and a close general classification, so stage 5 can change the leader.
 
 ## 10. Not in the MVP
 
 Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone and photos. The full list with reasons is in DESIGN.md, section 1.3.
-
-## 11. Still Open
-
-- How many demo users each role gets

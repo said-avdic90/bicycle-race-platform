@@ -21,7 +21,7 @@ A platform for creating, running and following bicycle races, from multi-stage t
 | **Commissaire** | Publish a correct, official result | Records live events and abandons, corrects and confirms results | Created by administrator |
 | **Administrator** | Keep the platform's people and teams in order | Creates teams, assigns riders and staff to teams, assigns commissaires to races, manages accounts | After the MVP |
 
-**Accounts in the MVP.** A script runs automatically on startup. It creates 10–20 demo users covering every role except administrator, together with the teams and riders. The Account column describes the full product, where registration and account management are added (see 1.3).
+**Accounts in the MVP.** A script runs automatically on startup. It creates 18 demo users covering every role except administrator, together with teams, riders and races. The Account column describes the full product, where registration and account management are added (see 1.3).
 
 **Shared screens.** Eight roles do not mean eight applications:
 

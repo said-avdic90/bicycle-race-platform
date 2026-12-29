@@ -23,7 +23,7 @@ The product follows one path: **live race → provisional result → commissaire
 | **Commissaire** | Publish a correct, official result | Records live events, corrects and confirms results | By administrator |
 | **Administrator** | Keep people and teams in order | Manages accounts, teams and assignments | After the MVP |
 
-In the MVP, a script creates 10–20 demo users covering every role except administrator, together with the teams and riders. The Account column describes the full product.
+In the MVP, a script creates 18 demo users covering every role except administrator, together with teams, riders and races. The Account column describes the full product.
 
 Only the commissaire can change results, so the people who run a race do not decide its outcome. In the MVP, any commissaire can run any published race.
 
