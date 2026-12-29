@@ -1,4 +1,4 @@
-const MAX_LENGTH = 500;
+import { MAX_REASON_LENGTH } from "../limits";
 
 interface ReasonFieldProps {
   reason: string;
@@ -13,7 +13,7 @@ export function ReasonField({ reason, onChange }: ReasonFieldProps) {
       <input
         type="text"
         required
-        maxLength={MAX_LENGTH}
+        maxLength={MAX_REASON_LENGTH}
         className="text-field mt-1 w-full"
         value={reason}
         onChange={(event) => onChange(event.target.value)}

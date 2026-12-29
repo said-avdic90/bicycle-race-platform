@@ -19,7 +19,7 @@ function Decisions({ stage }: { stage: StageDetails }) {
   if (decisions.isPending) {
     return <LoadingMessage>Loading the decisions…</LoadingMessage>;
   }
-  if (decisions.isError) {
+  if (decisions.isLoadingError) {
     return <ErrorMessage error={decisions.error} />;
   }
   if (decisions.data.length === 0) {

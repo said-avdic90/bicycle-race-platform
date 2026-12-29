@@ -17,12 +17,12 @@ export function OwnRacesPage() {
         </Link>
       </div>
       {editions.isPending && <LoadingMessage>Loading your races…</LoadingMessage>}
-      {editions.isError && (
+      {editions.isLoadingError && (
         <div className="mt-6">
           <ErrorMessage error={editions.error} />
         </div>
       )}
-      {editions.isSuccess && (
+      {editions.data && (
         <>
           <OwnRaces
             title="Drafts"

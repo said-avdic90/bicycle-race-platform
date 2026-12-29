@@ -1,4 +1,4 @@
-"""Points, time bonuses and limits. They are the same for every race (CLS-5)."""
+"""Points and time bonuses. They are the same for every race (CLS-5)."""
 
 from collections.abc import Sequence
 
@@ -15,8 +15,6 @@ HARDEST_CLIMB_CATEGORY = 1
 
 FINISH_BONUS_SECONDS = (10, 6, 4)
 SPRINT_BONUS_SECONDS = (3, 2, 1)
-
-MAX_STAGE_KM = 400
 
 YOUNG_RIDER_MAX_AGE = 25
 TEAM_RIDERS_COUNTED = 3

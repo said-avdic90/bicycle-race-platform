@@ -20,14 +20,18 @@ export type Standings = Schemas["Standings"];
 export type ResultStatus = Schemas["ResultStatus"];
 
 export function useEditions() {
-  return useQuery({ queryKey: ["editions"], queryFn: () => get<Schemas["Editions"]>("/editions") });
+  return useQuery({
+    queryKey: ["editions"],
+    queryFn: () => get<Schemas["Editions"]>("/editions"),
+    refetchInterval: REFRESH_MS,
+  });
 }
 
 export function useEdition(editionId: string) {
   return useQuery({
     queryKey: ["edition", editionId],
     queryFn: () => get<EditionDetails>(`/editions/${encodeURIComponent(editionId)}`),
-    refetchInterval: (query) => (query.state.data?.status === "finished" ? false : REFRESH_MS),
+    refetchInterval: REFRESH_MS,
   });
 }
 
@@ -37,6 +41,7 @@ export function useStandings(editionId: number, afterStage: string | null = null
   return useQuery({
     queryKey: ["standings", editionId, afterStage],
     queryFn: () => get<Standings>(`/editions/${editionId}/classifications${query}`),
+    refetchInterval: REFRESH_MS,
     // The old table stays until the new one arrives, so the page does not jump.
     placeholderData: keepPreviousData,
   });
@@ -46,6 +51,6 @@ export function useStage(stageId: string) {
   return useQuery({
     queryKey: ["stage", stageId],
     queryFn: () => get<StageDetails>(`/stages/${encodeURIComponent(stageId)}`),
-    refetchInterval: (query) => (query.state.data?.state === "official" ? false : REFRESH_MS),
+    refetchInterval: REFRESH_MS,
   });
 }

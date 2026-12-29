@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.domain.types import ResultStatus, Role, StageState, WaypointKind
 from app.models import Stage, StageResult, Waypoint, WaypointResult
+from app.services.live_stage import find_live_race
 
 CLIMB_KM = 75.0
 
@@ -56,7 +57,8 @@ def change(browser: TestClient, saved: dict, changed: dict[str, Any]) -> int:
 
 
 def delete(browser: TestClient, saved: dict) -> int:
-    return browser.delete(f"/api/v1/events/{saved['id']}").status_code
+    path = f"/api/v1/events/{saved['id']}?version={saved['version']}"
+    return browser.delete(path).status_code
 
 
 def finish(browser: TestClient, time: CurrentTime, stage: Stage) -> None:
@@ -89,6 +91,7 @@ def test_ACC_1_only_a_commissaire_records_events(
 
     assert add(browser, stage, event("crash")) == expected
     assert change(browser, saved, event("crash", note="Wet road")) == expected
+    [saved] = [now for now in page_of(live, stage)["events"] if now["id"] == saved["id"]]
     assert delete(browser, saved) == expected
 
 
@@ -262,6 +265,11 @@ def test_LIVE_6_rider_abandons_only_once_and_not_after_the_finish(
         time.pass_seconds(2)
     winner = riders_on_the_road(live, stage)[0]
     assert add(live, stage, event("abandon", winner)) == 409
+    # Also not at a kilometre before the finish.
+    assert add(live, stage, event("abandon", winner, kilometre=100)) == 409
+    # The rider who left would have finished by now, but the event can still be changed.
+    [saved] = page_of(live, stage)["events"]
+    assert change(live, saved, event("abandon", rider, kilometre=90, note="Knee")) == 204
 
 
 def test_LIVE_6_after_the_finish_events_do_not_change_the_result(
@@ -292,6 +300,37 @@ def test_stage_ends_when_everyone_still_riding_abandons(
     assert len(session.scalars(select(WaypointResult)).all()) == len(RIDERS)
 
 
+def test_LIVE_5_abandon_of_the_last_rider_can_be_changed_after_the_finish(
+    live: TestClient, time: CurrentTime, stage: Stage
+) -> None:
+    set_clock(live, stage, is_running=True, speed=60)
+    while groups_of(live, stage)[0]["kilometre"] < stage.distance_km - 5:
+        time.pass_seconds(2)
+    set_clock(live, stage, is_running=True, speed=1)
+    while groups_of(live, stage)[-2]["kilometre"] < stage.distance_km:
+        time.pass_seconds(5)
+    # The others have finished, so the stage ends a little later, when the last group gives up.
+    time.pass_seconds(5)
+    last = [entry["id"] for entry in groups_of(live, stage)[-1]["entries"]]
+    assert add(live, stage, event("abandon", *last)) == 204
+    page = page_of(live, stage)
+    assert page["state"] == "provisional"
+    [saved] = page["events"]
+
+    same_place = event("abandon", *last, kilometre=saved["kilometre"], note="Knee")
+    assert change(live, saved, same_place) == 204
+
+
+def test_nobody_is_shown_when_the_last_riders_have_just_abandoned(
+    live: TestClient, time: CurrentTime, session: Session, stage: Stage
+) -> None:
+    """Another request can see this for a moment, before the stage becomes provisional."""
+    add(live, stage, event("abandon", *riders_on_the_road(live, stage)))
+
+    assert stage.state is StageState.LIVE
+    assert find_live_race(session, stage, time()) is None
+
+
 def test_LIVE_7_other_events_do_not_change_the_race(live: TestClient, stage: Stage) -> None:
     before = page_of(live, stage)["live"]
     rider = riders_on_the_road(live, stage)[0]
@@ -312,6 +351,17 @@ def test_second_commissaire_does_not_overwrite_an_event(live: TestClient, stage:
 
     [saved] = page_of(live, stage)["events"]
     assert saved["note"] == "First"
+
+
+def test_second_commissaire_does_not_delete_a_changed_event(live: TestClient, stage: Stage) -> None:
+    rider = riders_on_the_road(live, stage)[0]
+    add(live, stage, event("crash", rider))
+    [seen_by_both] = page_of(live, stage)["events"]
+
+    assert change(live, seen_by_both, event("abandon", rider)) == 204
+    assert delete(live, seen_by_both) == 409
+
+    assert rider not in riders_on_the_road(live, stage)
 
 
 def test_event_that_does_not_exist(live: TestClient, stage: Stage) -> None:

@@ -2,7 +2,7 @@ import { useChange } from "./change";
 import { send } from "./client";
 import type { components } from "./schema";
 
-export type ClockChange = components["schemas"]["ClockChange"];
+type ClockChange = components["schemas"]["ClockChange"];
 export type Speed = ClockChange["speed"];
 
 export function useStartStage(stageId: number) {

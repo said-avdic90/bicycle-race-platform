@@ -8,13 +8,15 @@ const MAX_SUGGESTIONS = 5;
 interface RiderPickerProps {
   label: string;
   riders: EntrySummary[];
+  isLoading?: boolean;
   /** Entry ids of the chosen riders. */
   chosen: number[];
   onChange: (chosen: number[]) => void;
 }
 
 /** Choose riders by typing a bib number or a part of a name. Enter takes the first suggestion. */
-export function RiderPicker({ label, riders, chosen, onChange }: RiderPickerProps) {
+export function RiderPicker(props: RiderPickerProps) {
+  const { label, riders, isLoading = false, chosen, onChange } = props;
   const [text, setText] = useState("");
   const id = useId();
   const available = riders.filter((rider) => !chosen.includes(rider.id));
@@ -64,7 +66,7 @@ export function RiderPicker({ label, riders, chosen, onChange }: RiderPickerProp
           ))}
           {suggestions.length === 0 && (
             <li role="status" className="px-3 py-2 text-slate-600">
-              No rider found
+              {isLoading ? "Loading riders…" : "No rider found"}
             </li>
           )}
         </ul>

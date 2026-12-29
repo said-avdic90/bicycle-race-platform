@@ -1,6 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { notifyManager, useQueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 
-import { retryFailedQueries } from "../api/queryClient";
+import { findRefreshError, retryFailedQueries } from "../api/queryClient";
 
 export function LoadingMessage({ children }: { children: string }) {
   return (
@@ -24,6 +25,25 @@ export function ErrorMessage({ error }: { error: Error }) {
         Try again
       </button>
     </div>
+  );
+}
+
+/** A page keeps what it has loaded, also when a refresh fails. Then it says that it can be old. */
+export function RefreshProblem() {
+  const queryClient = useQueryClient();
+  const error = useSyncExternalStore(
+    (onChange) => queryClient.getQueryCache().subscribe(notifyManager.batchCalls(onChange)),
+    () => findRefreshError(queryClient),
+    () => findRefreshError(queryClient),
+  );
+
+  return (
+    error && (
+      <section aria-label="Connection problem" className="mb-6">
+        <p className="mb-2 font-medium">This page may be out of date.</p>
+        <ErrorMessage error={error} />
+      </section>
+    )
   );
 }
 

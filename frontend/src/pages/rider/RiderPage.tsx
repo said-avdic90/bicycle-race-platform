@@ -19,7 +19,7 @@ export function RiderPage() {
   if (rider.isPending) {
     return <LoadingMessage>Loading the rider…</LoadingMessage>;
   }
-  if (rider.isError) {
+  if (rider.isLoadingError) {
     return <ErrorMessage error={rider.error} />;
   }
   const { name, type, team, birth_date: birthDate, races } = rider.data;

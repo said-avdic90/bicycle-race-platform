@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.api.dependencies import DatabaseSession, require
+from app.api.dependencies import DatabaseSession, finish_stages, require
 from app.api.schemas import (
     EditionSummary,
     EntrySummary,
@@ -16,7 +16,7 @@ from app.domain.permissions import Permission
 from app.domain.types import ResultStatus, RiderType
 from app.services.profiles import RiderRace, TeamRace, find_rider_profile, find_team_profile
 
-router = APIRouter(dependencies=[Depends(require(Permission.SEE_PROFILES))])
+router = APIRouter(dependencies=[Depends(require(Permission.SEE_PROFILES)), Depends(finish_stages)])
 
 
 class RiderStageRow(BaseModel):

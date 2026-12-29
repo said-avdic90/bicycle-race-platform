@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.domain.classifications import StageData, WaypointData
 from app.domain.race_results import RiddenStage, results_that_count
 from app.domain.stage_results import StageResultData
-from app.domain.types import StageState
+from app.domain.types import ResultStatus, StageState
 from app.models import Edition, Stage, Waypoint
 
 
@@ -32,11 +32,21 @@ def load_results(
     counted = results_that_count(
         RiddenStage(
             saved_results(stage),
-            is_official=stage.state is StageState.OFFICIAL or stage is confirmed,
+            left_the_race=find_riders_who_left(
+                stage, is_official=stage.state is StageState.OFFICIAL or stage is confirmed
+            ),
         )
         for stage in stages
     )
     return {stage.id: data for stage, data in zip(stages, counted, strict=True)}
+
+
+def find_riders_who_left(stage: Stage, *, is_official: bool) -> set[int]:
+    return {
+        result.entry_id
+        for result in stage.results
+        if (result.status is not ResultStatus.FINISHED if is_official else result.was_out)
+    }
 
 
 def load_official_results(session: Session, edition: Edition) -> list[tuple[Stage, StageData]]:

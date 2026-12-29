@@ -66,7 +66,7 @@ npm test
 | Backend | Python 3.13, FastAPI, SQLAlchemy, Alembic |
 | Database | PostgreSQL 17 |
 | Frontend | TypeScript, React 19, React Router, TanStack Query, Tailwind CSS, Vite |
-| Tests and code checks | pytest and Ruff, Vitest and ESLint |
+| Tests and code checks | pytest and Ruff, Vitest, ESLint and the TypeScript compiler |
 | Running | Docker Compose, with nginx in front of the app |
 
 ## CI/CD

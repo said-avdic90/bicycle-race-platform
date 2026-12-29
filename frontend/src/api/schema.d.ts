@@ -2270,7 +2270,9 @@ export interface operations {
     };
     remove_event_api_v1_events__event_id__delete: {
         parameters: {
-            query?: never;
+            query: {
+                version: number;
+            };
             header?: never;
             path: {
                 event_id: number;

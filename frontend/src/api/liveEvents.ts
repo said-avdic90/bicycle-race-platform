@@ -17,6 +17,6 @@ export function useChangeEvent(event: LiveEvent) {
   );
 }
 
-export function useDeleteEvent(eventId: number) {
-  return useChange(() => send("DELETE", `/events/${eventId}`));
+export function useDeleteEvent(event: LiveEvent) {
+  return useChange(() => send("DELETE", `/events/${event.id}?version=${event.version}`));
 }

@@ -83,7 +83,6 @@ def test_everyone_starts_together_in_the_order_of_the_start_list() -> None:
     assert (snapshot.groups[0].kilometre, snapshot.groups[0].gap_seconds) == (0.0, 0)
     assert riders_on_the_road(snapshot) == [starter.entry_id for starter in starters()]
     assert snapshot.results == ()
-    assert not snapshot.is_over
 
 
 @every_stage
@@ -141,8 +140,8 @@ def test_stage_is_over_when_the_last_rider_finishes(plan: StagePlan) -> None:
     script = write_script(plan, starters())
     last = finish_seconds(script)
 
-    assert not take_snapshot(script, last - 1, abandons={}).is_over
-    assert take_snapshot(script, last, abandons={}).is_over
+    assert len(take_snapshot(script, last - 1, abandons={}).results) < len(starters())
+    assert len(take_snapshot(script, last, abandons={}).results) == len(starters())
 
 
 @pytest.mark.parametrize("stage_type", list(StageType))
@@ -203,8 +202,8 @@ def test_LIVE_6_stage_ends_when_the_only_rider_still_on_the_road_abandons() -> N
     last = script.orders[-1][-1]
     race_seconds = finish_seconds(script) - 1
 
-    assert not take_snapshot(script, race_seconds, abandons={}).is_over
-    assert take_snapshot(script, race_seconds, abandons={last: 139.0}).is_over
+    assert last_finish_seconds(script, abandons={}) > race_seconds
+    assert last_finish_seconds(script, abandons={last: 139.0}) <= race_seconds
 
 
 def test_LIVE_6_last_riders_keep_a_climb_passed_after_the_others_finished() -> None:
@@ -284,7 +283,8 @@ def test_stage_without_riders_left_is_over() -> None:
 
     snapshot = take_snapshot(script, 60, abandons={100: 0.5})
 
-    assert (snapshot.groups, snapshot.results, snapshot.is_over) == ((), (), True)
+    assert (snapshot.groups, snapshot.results) == ((), ())
+    assert last_finish_seconds(script, abandons={100: 0.5}) == 0
 
 
 @pytest.mark.parametrize("stage_type", list(StageType))

@@ -1,12 +1,13 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import type { EventData, LiveEvent, LiveEventKind } from "../api/liveEvents";
-import { type StageDetails, useEdition } from "../api/races";
+import { type EditionDetails, type StageDetails, useEdition } from "../api/races";
 import { EVENT_NAMES } from "../format";
+import { MAX_NOTE_LENGTH } from "../limits";
+import { ErrorMessage } from "./Messages";
 import { RiderPicker } from "./RiderPicker";
 
 const KINDS: LiveEventKind[] = ["attack", "crash", "abandon", "note"];
-const MAX_NOTE_LENGTH = 300;
 
 interface EventFormProps {
   stage: StageDetails;
@@ -22,7 +23,7 @@ interface EventFormProps {
 
 export function EventForm(props: EventFormProps) {
   const { stage, event, submitLabel, isSaving, error, onSubmit, children } = props;
-  const riders = useRidersOf(stage);
+  const edition = useEdition(String(stage.edition_id));
   const [kind, setKind] = useState<LiveEventKind>(event?.kind ?? "attack");
   const [chosen, setChosen] = useState(event?.entries.map((entry) => entry.id) ?? []);
   const [kilometre, setKilometre] = useState(event ? String(event.kilometre) : "");
@@ -54,12 +55,17 @@ export function EventForm(props: EventFormProps) {
             : "The stage is over, so this does not change the result."}
         </p>
       )}
-      <RiderPicker
-        label={needsRiders ? "Riders" : "Riders (optional)"}
-        riders={riders}
-        chosen={chosen}
-        onChange={setChosen}
-      />
+      {edition.isLoadingError ? (
+        <ErrorMessage error={edition.error} />
+      ) : (
+        <RiderPicker
+          label={needsRiders ? "Riders" : "Riders (optional)"}
+          riders={edition.data ? findRidersOf(stage, edition.data) : []}
+          isLoading={edition.isPending}
+          chosen={chosen}
+          onChange={setChosen}
+        />
+      )}
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
         <label className="block font-medium">
           Kilometre
@@ -124,10 +130,8 @@ function KindChoice(props: { kind: LiveEventKind; onChange: (kind: LiveEventKind
 }
 
 /** Everyone on the start list who had not left the race before this stage. */
-function useRidersOf(stage: StageDetails) {
-  const edition = useEdition(String(stage.edition_id));
-  const startList = edition.data?.start_list ?? [];
-  return startList
+function findRidersOf(stage: StageDetails, edition: EditionDetails) {
+  return edition.start_list
     .filter((row) => row.left_on_stage === null || row.left_on_stage >= stage.number)
     .map((row) => row.entry);
 }

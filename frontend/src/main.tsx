@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { queryClient } from "./api/queryClient";
 import { GuestOnly } from "./components/GuestOnly";
 import { Layout } from "./components/Layout";
+import { RoleOnly } from "./components/RoleOnly";
 import { SignedInOnly } from "./components/SignedInOnly";
 import "./index.css";
 import { DemoUsersPage } from "./pages/demo-users/DemoUsersPage";
@@ -55,15 +56,20 @@ const router = createBrowserRouter([
             ],
           },
           { path: "/stages/:stageId", element: <StagePage /> },
-          { path: "/setup", element: <OwnRacesPage /> },
-          { path: "/setup/new", element: <NewRacePage /> },
           {
-            path: "/setup/:editionId",
-            element: <RaceSetupPage />,
+            element: <RoleOnly role="organiser" />,
             children: [
-              { index: true, element: <RaceAndStages /> },
-              { path: "start-list", element: <StartListSetup /> },
-              { path: "publish", element: <ReviewAndPublish /> },
+              { path: "/setup", element: <OwnRacesPage /> },
+              { path: "/setup/new", element: <NewRacePage /> },
+              {
+                path: "/setup/:editionId",
+                element: <RaceSetupPage />,
+                children: [
+                  { index: true, element: <RaceAndStages /> },
+                  { path: "start-list", element: <StartListSetup /> },
+                  { path: "publish", element: <ReviewAndPublish /> },
+                ],
+              },
             ],
           },
           { path: "/my-races", element: <MyRacesPage /> },

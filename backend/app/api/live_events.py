@@ -4,11 +4,10 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CurrentTime, DatabaseSession, finish_stages, require
+from app.domain.limits import MAX_NOTE_LENGTH
 from app.domain.permissions import Permission
 from app.domain.types import LiveEventKind
 from app.services.live_events import EventData, add_event, change_event, delete_event
-
-MAX_NOTE_LENGTH = 300
 
 router = APIRouter(
     dependencies=[Depends(require(Permission.RECORD_LIVE_EVENTS)), Depends(finish_stages)]
@@ -45,5 +44,5 @@ def patch_event(
 
 
 @router.delete("/events/{event_id}", status_code=HTTPStatus.NO_CONTENT)
-def remove_event(event_id: int, session: DatabaseSession) -> None:
-    delete_event(session, event_id)
+def remove_event(event_id: int, version: int, session: DatabaseSession) -> None:
+    delete_event(session, event_id, version=version)

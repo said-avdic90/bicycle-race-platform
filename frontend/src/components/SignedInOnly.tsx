@@ -10,7 +10,7 @@ export function SignedInOnly() {
   if (session.isPending) {
     return <LoadingMessage>Loading…</LoadingMessage>;
   }
-  if (session.isError) {
+  if (session.isLoadingError) {
     return <ErrorMessage error={session.error} />;
   }
   if (!session.data.account) {

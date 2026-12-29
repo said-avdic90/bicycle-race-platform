@@ -27,8 +27,9 @@ const EXPLANATIONS: Record<Classification, string> = {
 export function StandingsView() {
   const edition = useCurrentEdition();
   const [searchParams] = useSearchParams();
-  const chosenStage = searchParams.get("after");
   const latest = useStandings(edition.id);
+  // A reopened stage no longer has standings, but its number can still be in the address.
+  const chosenStage = availableStage(searchParams.get("after"), latest.data?.after_stage);
   const standings = useStandings(edition.id, chosenStage);
   const chosen = searchParams.get("classification");
   const classification = isClassification(chosen) ? chosen : "general";
@@ -36,7 +37,7 @@ export function StandingsView() {
   if (edition.type === "one_day") {
     return <Navigate to=".." relative="path" replace />;
   }
-  if (standings.isError) {
+  if (standings.isLoadingError) {
     return <ErrorMessage error={standings.error} />;
   }
   if (latest.isPending) {
@@ -64,6 +65,10 @@ export function StandingsView() {
       )}
     </>
   );
+}
+
+function availableStage(chosen: string | null, lastStage = 0): string | null {
+  return Number(chosen) <= lastStage ? chosen : null;
 }
 
 function isClassification(value: string | null): value is Classification {

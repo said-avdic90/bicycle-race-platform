@@ -6,6 +6,7 @@ import { formatGap } from "../format";
 import { ErrorMessage, LoadingMessage } from "./Messages";
 import { RiderLink } from "./ProfileLinks";
 import { ResultTable } from "./ResultTable";
+import { ShowAllButton } from "./ShowAllButton";
 
 const ROWS_AT_FIRST = 5;
 
@@ -17,7 +18,7 @@ export function StandingsPreview({ stage }: { stage: StageDetails }) {
     <section aria-label="Effect on the general classification" className="mb-4">
       <h3 className="font-medium">Effect on the general classification</h3>
       {preview.isPending && <LoadingMessage>Loading the effect…</LoadingMessage>}
-      {preview.isError && <ErrorMessage error={preview.error} />}
+      {preview.isLoadingError && <ErrorMessage error={preview.error} />}
       {preview.data && <Effect stage={stage} preview={preview.data} />}
     </section>
   );
@@ -56,16 +57,12 @@ function Effect({ stage, preview }: { stage: StageDetails; preview: Preview }) {
           ],
         })}
       </ResultTable>
-      {general.length > ROWS_AT_FIRST && (
-        <button
-          type="button"
-          className="button-secondary mt-2"
-          aria-expanded={showsAll}
-          onClick={() => setShowsAll(!showsAll)}
-        >
-          {showsAll ? `Show the first ${ROWS_AT_FIRST}` : `Show all ${general.length} riders`}
-        </button>
-      )}
+      <ShowAllButton
+        showsAll={showsAll}
+        rowsAtFirst={ROWS_AT_FIRST}
+        riderCount={general.length}
+        onChange={setShowsAll}
+      />
       {leaving.length > 0 && (
         <p className="mt-2">
           No longer in the classification:{" "}

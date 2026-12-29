@@ -12,7 +12,7 @@ export function useMyRaces() {
   return useQuery({
     queryKey: ["my-races"],
     queryFn: () => get<MyRaces>("/me/races"),
-    refetchInterval: (query) => refreshInterval(query.state.data),
+    refetchInterval: REFRESH_MS,
   });
 }
 
@@ -20,10 +20,6 @@ export function useMyTeam() {
   return useQuery({
     queryKey: ["my-team"],
     queryFn: () => get<MyTeam>("/me/team"),
-    refetchInterval: (query) => refreshInterval(query.state.data),
+    refetchInterval: REFRESH_MS,
   });
-}
-
-function refreshInterval(panel: MyRaces | MyTeam | undefined): number | false {
-  return panel?.current?.edition.status === "active" && REFRESH_MS;
 }

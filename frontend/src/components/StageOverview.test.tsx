@@ -148,6 +148,7 @@ it("shows a commissaire no effect in a one-day race", () => {
 
   expect(page).toContain("Confirm official result");
   expect(page).not.toContain("Effect on the general classification");
+  expect(page).not.toContain("counts in the standings");
 });
 
 it("lets a commissaire only reopen an official result", () => {

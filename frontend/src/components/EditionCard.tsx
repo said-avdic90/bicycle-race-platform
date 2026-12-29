@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import type { EditionSummary, StageSummary } from "../api/races";
-import { formatDate, formatDateRange, formatStage } from "../format";
+import { countStages, formatDate, formatDateRange, formatStage } from "../format";
 import { StageState } from "./StageState";
 
 export function EditionCard({ edition }: { edition: EditionSummary }) {
@@ -19,7 +19,7 @@ export function EditionCard({ edition }: { edition: EditionSummary }) {
           <NextStage edition={edition} stage={edition.next_stage} />
         ) : (
           <p className="text-slate-600">
-            Finished, {edition.stage_count === 1 ? "one-day race" : `${edition.stage_count} stages`}
+            Finished, {edition.type === "one_day" ? "one-day race" : countStages(edition.stage_count)}
           </p>
         )}
       </div>

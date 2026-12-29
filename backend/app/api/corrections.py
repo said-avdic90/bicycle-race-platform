@@ -12,13 +12,12 @@ from app.api.dependencies import (
     require,
 )
 from app.api.schemas import EntrySummary, summarise_entries
+from app.domain.limits import MAX_STAGE_SECONDS
 from app.domain.permissions import Permission
 from app.domain.stage_results import StageResultData
 from app.domain.types import ResultStatus
 from app.services.corrections import correct_stage_result, correct_waypoint
 from app.services.preview import find_preview
-
-ONE_DAY_SECONDS = 24 * 60 * 60
 
 router = APIRouter(dependencies=[Depends(finish_stages)])
 can_correct = Depends(require(Permission.CORRECT_RESULTS))
@@ -27,7 +26,7 @@ can_correct = Depends(require(Permission.CORRECT_RESULTS))
 class ResultCorrection(ReasonedDecision):
     status: ResultStatus
     # Only for a rider who finished. Without a position, the rider is placed by time.
-    time_seconds: int | None = Field(gt=0, lt=ONE_DAY_SECONDS)
+    time_seconds: int | None = Field(gt=0, lt=MAX_STAGE_SECONDS)
     position: int | None = Field(ge=1)
 
 

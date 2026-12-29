@@ -15,12 +15,12 @@ export function HomePage() {
       <h1 className="text-3xl font-semibold">Races</h1>
       <GuestInvitation />
       {home.isPending && <LoadingMessage>Loading races…</LoadingMessage>}
-      {home.isError && (
+      {home.isLoadingError && (
         <div className="mt-6">
           <ErrorMessage error={home.error} />
         </div>
       )}
-      {home.isSuccess && (
+      {home.data && (
         <>
           {home.data.active.map(
             (edition) =>

@@ -30,6 +30,8 @@ services:
     healthcheck:
       test: python -c "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health')"
       interval: 5s
+      # The first start also creates the tables and the demo data, slowly on some machines.
+      start_period: 60s
       retries: 12
 
   # Runs only on request: docker compose run --rm --build test

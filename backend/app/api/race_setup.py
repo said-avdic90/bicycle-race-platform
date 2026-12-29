@@ -5,8 +5,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.api.dependencies import CurrentTime, DatabaseSession, SignedInAccount, require
+from app.api.dependencies import (
+    CurrentTime,
+    DatabaseSession,
+    SignedInAccount,
+    finish_stages,
+    require,
+)
 from app.api.schemas import EntrySummary, StageSummary, WaypointSummary, summarise_entry
+from app.domain.limits import MAX_NAME_LENGTH
 from app.domain.permissions import Permission
 from app.domain.types import RaceType, StageType, WaypointKind
 from app.models import Edition, Stage
@@ -25,14 +32,14 @@ from app.services.race_setup import (
     remove_stage,
 )
 
-MAX_NAME_LENGTH = 100
-
 # The database keeps one decimal, so what is checked must have one too.
 Kilometres = Annotated[
     float, Field(allow_inf_nan=False), AfterValidator(lambda kilometres: round(kilometres, 1))
 ]
 
-router = APIRouter(dependencies=[Depends(require(Permission.MANAGE_OWN_RACES))])
+router = APIRouter(
+    dependencies=[Depends(require(Permission.MANAGE_OWN_RACES)), Depends(finish_stages)]
+)
 
 
 class OwnEdition(BaseModel):

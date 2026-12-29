@@ -30,7 +30,7 @@ def correct(
     rider: str,
     status: str = "FINISHED",
     *,
-    time: int | None = None,
+    time: float | None = None,
     position: int | None = None,
     reason: str = "Photo finish",
     version: int | None = None,

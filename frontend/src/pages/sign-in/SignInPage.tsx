@@ -13,12 +13,12 @@ export function SignInPage() {
     <div className="mx-auto max-w-sm">
       <h1 className="text-3xl font-semibold">Sign in</h1>
       {demoUsers.isPending && <LoadingMessage>Loading…</LoadingMessage>}
-      {demoUsers.isError && (
+      {demoUsers.isLoadingError && (
         <div className="mt-6">
           <ErrorMessage error={demoUsers.error} />
         </div>
       )}
-      {demoUsers.isSuccess && (
+      {demoUsers.data && (
         <SignInForm demoUser={demoUsers.data.find((user) => user.username === username)} />
       )}
       <p className="mt-6">

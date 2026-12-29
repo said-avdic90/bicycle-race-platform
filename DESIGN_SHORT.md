@@ -16,7 +16,7 @@ The product follows one path: **live race → provisional result → commissaire
 |---|---|---|---|
 | **Guest** | See quickly what is being raced now | Sees active and upcoming races, with the live top 10 | None |
 | **Fan** | Follow races and favourites closely | Follows races, riders and teams, and saves favourites | Self-registered |
-| **Media** | Report detailed and reliable results | Fan view plus provisional results, decisions, split times and CSV export | By administrator |
+| **Media** | Report detailed and reliable results | Fan view plus provisional results and decisions with reasons | By administrator |
 | **Rider** | Know their own results and standing | Fan view plus their own races and statistics | By administrator |
 | **Team staff** | Track the whole team | Fan view plus every rider in their team | By administrator |
 | **Organiser** | Have a race ready before the start | Creates races and start lists | By administrator |
@@ -30,8 +30,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 ### 1.2 MVP Features
 
 - **Full depth:** home page, race list and race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
-- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, sign-in, with a list of demo users that fills in the form
-- **If time allows:** detailed race view for media
+- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, provisional results and decisions for media, sign-in, with a list of demo users that fills in the form
 
 ### 1.3 Post-MVP Features
 
@@ -48,6 +47,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 | Online appeals by teams | Needs its own process with deadlines |
 | Fantasy Zone: predictions, points and leagues | Needs registration and reliable official results |
 | Race photos | Do not improve results or tracking |
+| Split times and CSV export for media | Every result can already be read on the pages |
 | Individual and team time trials | Riders start separately, which needs different live and timing logic |
 
 ### 1.4 Domain Model
@@ -66,7 +66,7 @@ Race → Edition (one year)
 - **Results belong to the entry,** so a later transfer does not change old results.
 - **Standings are calculated, never entered.** They count official stages only.
 - **The simulator measures, the commissaire records and decides.** Every decision is logged, and corrections and reopenings need a reason.
-- **Abandons are result statuses:** DNS, DNF, OTL and DSQ.
+- **A rider without a place has a status:** DNS, DNF, OTL or DSQ.
 
 | Classification | How it is calculated |
 |---|---|

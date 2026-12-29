@@ -17,12 +17,12 @@ export function RaceSetupPage() {
         </Link>
       </p>
       {edition.isPending && <LoadingMessage>Loading the race…</LoadingMessage>}
-      {edition.isError && (
+      {edition.isLoadingError && (
         <div className="mt-6">
           <ErrorMessage error={edition.error} />
         </div>
       )}
-      {edition.isSuccess && <RaceSetup edition={edition.data} />}
+      {edition.data && <RaceSetup edition={edition.data} />}
     </>
   );
 }

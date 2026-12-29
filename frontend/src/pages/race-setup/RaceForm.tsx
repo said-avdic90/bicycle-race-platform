@@ -3,9 +3,9 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import type { RaceData } from "../../api/raceSetup";
 import { ControlProblem } from "../../components/ControlPanel";
 import { RACE_TYPE_NAMES } from "../../format";
+import { MAX_NAME_LENGTH } from "../../limits";
 
 const TYPES = Object.keys(RACE_TYPE_NAMES) as RaceData["type"][];
-const MAX_NAME_LENGTH = 100;
 
 interface RaceFormProps {
   /** The race to change. Without it, the form is for a new one. */
@@ -14,11 +14,12 @@ interface RaceFormProps {
   isSaving: boolean;
   error: Error | null;
   onSubmit: (race: RaceData) => void;
+  onEdit?: () => void;
   children?: ReactNode;
 }
 
 export function RaceForm(props: RaceFormProps) {
-  const { race, submitLabel, isSaving, error, onSubmit, children } = props;
+  const { race, submitLabel, isSaving, error, onSubmit, onEdit, children } = props;
   const [name, setName] = useState(race?.name ?? "");
   const [type, setType] = useState<RaceData["type"]>(race?.type ?? "multi_stage");
 
@@ -28,7 +29,7 @@ export function RaceForm(props: RaceFormProps) {
   };
 
   return (
-    <form onSubmit={submit} className="grid gap-4">
+    <form onSubmit={submit} onChange={onEdit} className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <label className="block font-medium">
           Race name

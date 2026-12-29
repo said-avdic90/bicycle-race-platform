@@ -17,15 +17,15 @@ export function ResultDecision({ stage }: { stage: StageDetails }) {
 
 function Confirm({ stage }: { stage: StageDetails }) {
   const confirm = useConfirmStage(stage);
+  const hasStandings = stage.edition_type === "multi_stage";
 
   return (
     <>
       <p className="mb-3">
         Check the result below and correct it if needed. Once you confirm it, everyone sees it
-        and it counts in the standings.
+        {hasStandings && " and it counts in the standings"}.
       </p>
-      {/* A one-day race has no classifications. */}
-      {stage.edition_type === "multi_stage" && <StandingsPreview stage={stage} />}
+      {hasStandings && <StandingsPreview stage={stage} />}
       <button
         type="button"
         className="button-primary"
@@ -61,8 +61,8 @@ function Reopen({ stage }: { stage: StageDetails }) {
   return (
     <form onSubmit={submit} className="grid gap-3">
       <p>
-        Until you confirm it again, the public does not see this result, and the standings stop
-        before this stage.
+        Until you confirm it again, the public does not see this result
+        {stage.edition_type === "multi_stage" && ", and the standings stop before this stage"}.
       </p>
       <ReasonField reason={reason} onChange={setReason} />
       <div className="flex flex-wrap gap-3">

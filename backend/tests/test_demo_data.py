@@ -86,7 +86,7 @@ def simulated_stage(session: Session, stage: Stage) -> StageData:
     """How a stage ends if nobody abandons."""
     script = write_stage_script(session, stage)
     snapshot = take_snapshot(script, 24 * 60 * 60, abandons={})
-    assert snapshot.is_over
+    assert len(snapshot.results) == len(script.passing_seconds)
     return StageData(
         results=snapshot.results,
         waypoints=tuple(

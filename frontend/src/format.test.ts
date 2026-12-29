@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatExit,
   formatGap,
   formatProgress,
   formatStage,
@@ -81,6 +82,13 @@ describe("formatStage", () => {
   });
 });
 
+describe("formatExit", () => {
+  it("names the stage, except in a one-day race", () => {
+    expect(formatExit("multi_stage", "DNF", 3)).toBe("Did not finish, stage 3");
+    expect(formatExit("one_day", "DNF", 1)).toBe("Did not finish");
+  });
+});
+
 describe("formatTime", () => {
   it.each([
     [14405, "4:00:05"],
@@ -136,11 +144,13 @@ describe("parseTime", () => {
 describe("TIME_PATTERN", () => {
   const isAccepted = (time: string) => new RegExp(`^(?:${TIME_PATTERN})$`, "v").test(time);
 
-  it.each(["4:03:11", "12:00:00"])("accepts %s", (time) => {
+  it.each(["4:03:11", "04:03:11", "12:00:00", "0:00:01", "23:59:59"])("accepts %s", (time) => {
     expect(isAccepted(time)).toBe(true);
   });
 
-  it.each(["4:03", "4:60:00", "4:3:11", "+0:45", ""])("refuses '%s'", (time) => {
+  const refused = ["4:03", "4:60:00", "4:3:11", "+0:45", "", "0:00:00", "24:00:00", "25:00:00"];
+
+  it.each(refused)("refuses '%s'", (time) => {
     expect(isAccepted(time)).toBe(false);
   });
 });

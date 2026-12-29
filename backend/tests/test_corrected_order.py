@@ -104,7 +104,7 @@ def test_RES_8_rider_who_left_does_not_count_on_later_stages() -> None:
     later = StageData((finished(B, 1, 90), finished(A, 2, 95), finished(C, 3, 95)), (SPRINT,))
 
     first, second, third = results_that_count(
-        [RiddenStage(stage, is_official=True) for stage in (disqualified, later, later)]
+        [RiddenStage(disqualified, {B}), RiddenStage(later, set()), RiddenStage(later, set())]
     )
 
     assert first == disqualified
@@ -118,7 +118,7 @@ def test_RES_8_provisional_result_does_not_change_later_stages() -> None:
     later = StageData((finished(B, 1, 90), finished(A, 2, 95)))
 
     _, second = results_that_count(
-        [RiddenStage(disqualified, is_official=False), RiddenStage(later, is_official=True)]
+        [RiddenStage(disqualified, left_the_race=set()), RiddenStage(later, left_the_race=set())]
     )
 
     assert second == later

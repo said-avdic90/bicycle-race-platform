@@ -17,7 +17,7 @@ interface TopTenCardProps {
 /** The race of the moment, open to everyone: the live or unofficial top 10. */
 export function TopTenCard({ edition, stage, updatedAt }: TopTenCardProps) {
   const session = useSession();
-  const isGuest = session.isSuccess && !session.data.account;
+  const isGuest = session.data && !session.data.account;
   const title = `${edition.name} ${edition.year}`;
 
   return (

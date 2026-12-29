@@ -20,6 +20,7 @@ from app.api.schemas import (
     summarise_entries,
     waypoint_details,
 )
+from app.domain.limits import MAX_REASON_LENGTH
 from app.domain.permissions import Permission
 from app.domain.types import ResultStatus, StageState
 from app.services.decisions import (
@@ -29,8 +30,6 @@ from app.services.decisions import (
     find_provisional_result,
     reopen_stage,
 )
-
-MAX_REASON_LENGTH = 500
 
 router = APIRouter(dependencies=[Depends(finish_stages)])
 can_decide = Depends(require(Permission.CONFIRM_AND_REOPEN_STAGES))

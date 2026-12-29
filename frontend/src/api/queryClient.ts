@@ -18,3 +18,12 @@ export const queryClient = new QueryClient({
 export function retryFailedQueries(client: QueryClient): Promise<void> {
   return client.refetchQueries({ predicate: (query) => query.state.status === "error" });
 }
+
+/** Why something on the page could not be refreshed, if it was loaded before. */
+export function findRefreshError(client: QueryClient): Error | null {
+  const failed = client
+    .getQueryCache()
+    .findAll({ type: "active" })
+    .find(({ state }) => state.status === "error" && state.data !== undefined);
+  return failed?.state.error ?? null;
+}

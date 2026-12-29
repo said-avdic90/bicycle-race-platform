@@ -52,7 +52,7 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
   if (provisional.isPending) {
     return <LoadingMessage>Loading the result…</LoadingMessage>;
   }
-  if (provisional.isError) {
+  if (provisional.isLoadingError) {
     return <ErrorMessage error={provisional.error} />;
   }
   const { results, waypoints } = provisional.data;

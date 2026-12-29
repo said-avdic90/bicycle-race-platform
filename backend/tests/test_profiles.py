@@ -1,8 +1,10 @@
 from datetime import date
 
 import pytest
+from conftest import CurrentTime
 from factories import FOUR_HOURS, add_edition, add_entry, add_results
 from fastapi.testclient import TestClient
+from live_helpers import ONE_DAY, start
 from sqlalchemy.orm import Session
 
 from app.domain.types import StageState
@@ -134,15 +136,36 @@ def test_RACE_9_results_stay_with_the_old_team_after_a_transfer(
     profile = fan.get(f"/api/v1/riders/{rider.id}").json()
     assert profile["team"]["name"] == "New Team"
     assert profile["races"][0]["team"]["name"] == "Test Team"
-
     old = fan.get(f"/api/v1/teams/{old_team_id}").json()
     assert [rider["name"] for rider in old["riders"]] == ["B", "C"]
-    # A won stage 1 and B stage 2, both for the old team (STAT-4).
+
+
+def test_STAT_4_team_keeps_what_its_riders_won_before_a_transfer(
+    fan: TestClient, session: Session, tour: Edition, new_team: Team
+) -> None:
+    rider = rider_named(tour, "A")
+    old_team_id = rider.current_team_id
+    rider.current_team_id = new_team.id
+    session.flush()
+
+    old = fan.get(f"/api/v1/teams/{old_team_id}").json()
+    # A won stage 1 and B stage 2, both for the old team.
     assert (old["stage_wins"], old["best_stage_place"]) == (2, 1)
 
     new = fan.get(f"/api/v1/teams/{new_team.id}").json()
     assert [rider["name"] for rider in new["riders"]] == ["A"]
     assert (new["stage_wins"], new["best_stage_place"], new["races"]) == (0, None, [])
+
+
+def test_profile_knows_that_a_stage_has_ended(
+    fan: TestClient, commissaire: TestClient, time: CurrentTime, tour: Edition
+) -> None:
+    assert start(commissaire, tour.stages[2]) == 204
+    time.pass_seconds(ONE_DAY)
+
+    profile = fan.get(f"/api/v1/riders/{rider_named(tour, 'A').id}").json()
+
+    assert profile["races"][0]["edition"]["next_stage"]["state"] == "provisional"
 
 
 def test_team_races_have_the_team_place_and_the_best_rider(

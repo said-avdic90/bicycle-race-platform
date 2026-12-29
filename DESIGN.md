@@ -14,7 +14,7 @@ A platform for creating, running and following bicycle races, from multi-stage t
 |---|---|---|---|
 | **Guest** | See quickly what is being raced now | Views the home page: active and upcoming races, with the live top 10 | None |
 | **Fan** | Follow races and favourites closely | Views full race, rider and team pages. Saves favourite riders, teams and races | Registers themselves |
-| **Media** | Report detailed and reliable results | Sees everything a fan sees, plus provisional results, commissaire decisions with reasons, split times and CSV export | Created by administrator |
+| **Media** | Report detailed and reliable results | Sees everything a fan sees, plus provisional results and commissaire decisions with reasons | Created by administrator |
 | **Rider** | Know their own results and standing | Sees everything a fan sees, plus a "My races" panel with their own races and statistics | Created by administrator |
 | **Team staff** | Track the whole team | Sees everything a fan sees, plus a "My team" panel covering every rider in their team | Created by administrator |
 | **Organiser** | Have a race ready before the start | Creates races and adds teams and riders to them | Created by administrator |
@@ -25,9 +25,9 @@ A platform for creating, running and following bicycle races, from multi-stage t
 
 **Shared screens.** Eight roles do not mean eight applications:
 
-- Guest, fan and media use the same race pages, with different levels of detail.
+- Guests see only the home page. Fan and media use the same race pages, with different levels of detail.
 - Rider and team staff use the same panel, limited to one rider or to the whole team.
-- Organiser and commissaire each have their own workspace. The administrator's workspace comes after the MVP.
+- The organiser has their own workspace for setting up races. The commissaire works on the same stage page that everyone follows, with extra controls. The administrator's workspace comes after the MVP.
 
 **Key rules**
 
@@ -35,7 +35,7 @@ A platform for creating, running and following bicycle races, from multi-stage t
 - **A rider exists without an account.** An account can be linked to a rider later, so a race never waits for riders to get logins.
 - **Adding a team to a race adds all its riders.** The organiser can then remove individuals or add single riders. The line-up is saved for that race, so a later transfer does not change old results.
 
-**Priorities.** Commissaire, organiser, fan and guest get the most depth, because together they cover the full path from creating a race to following its official result. Rider and team staff get simpler screens. The extra media views come last.
+**Priorities.** Commissaire, organiser, fan and guest get the most depth, because together they cover the full path from creating a race to following its official result. Rider, team staff and media get simpler screens.
 
 ### 1.2 MVP Features
 
@@ -55,7 +55,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 10 | **Race setup** | Organiser | Multi-stage or one-day race, with its stages. Stays a draft until the organiser publishes it | Full |
 | 11 | **Start list** | Organiser | Add a whole team or individual riders | Full |
 | 12 | **My panel** | Rider, team staff | "My races" or "My team": one screen with a different scope | Simple |
-| 13 | **Detailed race view** | Media | Provisional results, commissaire decisions, split times, CSV export | If time allows |
+| 13 | **Detailed race view** | Media | Provisional results and commissaire decisions | Simple |
 | 14 | **Sign-in** | Everyone | Sign-in with a username and password. To make the demo easier, choosing a demo user fills in the form | Simple |
 
 ### 1.3 Post-MVP Features
@@ -76,6 +76,7 @@ Left out on purpose, so that the features above can be done well.
 | **Online appeals** | Team staff | A team contests a decision on a specific race. It needs its own process with deadlines, after the commissaire workflow is proven |
 | **Fantasy Zone** | Fan | Fans predict rider positions, earn points, create their own leagues and join global ones, similar to EPL Fantasy. Makes races more fun to follow, but needs registration and reliable official results to score against |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
+| **Split times and CSV export** | Media | Useful for detailed reports, but every result and standing can already be read on the pages |
 | **Individual and team time trials** | Organiser, commissaire | Riders start separately, so the live view, the simulator and the timing rules all need different logic |
 
 ### 1.4 Domain Model
@@ -199,7 +200,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `waypoint` | Stage, kind (sprint or climb), category, kilometre |
 | `team`, `rider` | Name. A rider also has a birth date, a type (sprinter, climber or all-rounder) and a current team |
 | `entry` | Edition, rider, team at that time, bib number |
-| `stage_result` | Stage, entry, status, position, time |
+| `stage_result` | Stage, entry, status, position, time, whether the rider was out of the race before the stage was reopened |
 | `waypoint_result` | Waypoint, entry, position |
 | `live_event`, `live_event_entry` | Stage, kind, kilometre, note, version. The second table lists the riders involved |
 | `decision_log` | Stage, corrected rider, the waypoint if it was about a sprint or climb, commissaire, time, old value, new value, reason. Only a confirmation can be without a reason |
@@ -209,7 +210,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 - **Standings are not stored.** They are calculated from official results when someone asks for them.
 - **Times are whole seconds,** stored as integers. Kilometres have one decimal.
 - **The database protects the key rules:** one result per rider and stage, one entry per rider and edition, unique bib numbers and positions, and a decision log whose entries cannot be changed or deleted.
-- **Every stage and live event has a version number.** If two commissaires change the same one, the second gets a warning and does not overwrite the first.
+- **Every stage and live event has a version number.** If two commissaires change or delete the same one, the second gets a warning and does not overwrite the first.
 
 ### 2.3 API
 
@@ -234,7 +235,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Personal** | `GET /me/races` (rider), `GET /me/team` (team staff), `GET /me/favourites`, `PUT` and `DELETE /me/favourites/{type}/{id}` (fan) | As shown |
 | **Demo** | `POST /demo-data/reset` | Signed in |
 
-**Errors** use standard codes: `401` not signed in, `403` not allowed, `404` not found (also for someone else's draft), `409` the stage has changed or is in the wrong state, `422` invalid data. Each comes with a short message the page can show.
+**Errors** use standard codes: `401` not signed in, `403` not allowed, `404` not found (also for someone else's draft), `409` the stage has changed or is in the wrong state, `422` invalid data, `503` the database is not available. Each comes with a short message the page can show.
 
 ### 2.4 How Data Moves
 

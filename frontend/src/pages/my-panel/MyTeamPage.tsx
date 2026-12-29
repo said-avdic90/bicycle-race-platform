@@ -5,7 +5,7 @@ import { ProfileRace } from "../../components/ProfileRace";
 import { ResultTable } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { TeamResult } from "../../components/TeamResult";
-import { formatGap, RESULT_STATUS_NAMES } from "../../format";
+import { formatExit, formatGap } from "../../format";
 import { CurrentRace, OtherRaces } from "./MyPanel";
 
 type TeamCurrentRace = NonNullable<MyTeam["current"]>;
@@ -17,7 +17,7 @@ export function MyTeamPage() {
   if (panel.isPending) {
     return <LoadingMessage>Loading your team…</LoadingMessage>;
   }
-  if (panel.isError) {
+  if (panel.isLoadingError) {
     return <ErrorMessage error={panel.error} />;
   }
   const { team, current, other_races: otherRaces } = panel.data;
@@ -81,7 +81,7 @@ function TeamRiders({ race }: { race: TeamCurrentRace }) {
         {(rider) => ({
           key: rider.entry.id,
           position: rider.place ?? "–",
-          name: <TeamRiderName rider={rider} isOneDay={isOneDay} />,
+          name: <TeamRiderName rider={rider} raceType={race.edition.type} />,
           values: [
             ...(hasStageColumn ? [rider.stage_place ?? "–"] : []),
             rider.gap_seconds === null ? "–" : formatGap(rider.gap_seconds),
@@ -101,14 +101,18 @@ function describeTable({ edition, after_stage: afterStage }: TeamCurrentRace): s
     : `Places and gaps in the general classification after stage ${afterStage}. Select a rider to see their races.`;
 }
 
-function TeamRiderName({ rider, isOneDay }: { rider: TeamRider; isOneDay: boolean }) {
+interface TeamRiderNameProps {
+  rider: TeamRider;
+  raceType: TeamCurrentRace["edition"]["type"];
+}
+
+function TeamRiderName({ rider, raceType }: TeamRiderNameProps) {
   return (
     <>
       <RiderLink id={rider.entry.rider_id} name={rider.entry.rider_name} />
       {rider.left_with_status && (
         <span className="block text-sm font-medium text-slate-600">
-          {RESULT_STATUS_NAMES[rider.left_with_status]}
-          {!isOneDay && `, stage ${rider.left_on_stage}`}
+          {formatExit(raceType, rider.left_with_status, rider.left_on_stage)}
         </span>
       )}
     </>

@@ -94,7 +94,7 @@ function ChangeEvent(props: { stage: StageDetails; event: LiveEvent; onClose: ()
 }
 
 function DeleteEvent({ event, onClose }: { event: LiveEvent; onClose: () => void }) {
-  const remove = useDeleteEvent(event.id);
+  const remove = useDeleteEvent(event);
 
   return (
     <DeleteQuestion

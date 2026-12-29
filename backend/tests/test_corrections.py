@@ -105,6 +105,14 @@ def test_RES_4_impossible_correction_changes_nothing(
     assert decisions(commissaire, reviewed) == []
 
 
+def test_RES_1_times_are_whole_seconds(commissaire: TestClient, reviewed: Stage) -> None:
+    before = provisional_order(commissaire, reviewed)
+
+    assert correct(commissaire, reviewed, "A", time=FOUR_HOURS + 0.5) == 422
+
+    assert provisional_order(commissaire, reviewed) == before
+
+
 @pytest.mark.parametrize("state", [SCHEDULED, LIVE, OFFICIAL])
 def test_COR_2_only_a_provisional_result_can_be_corrected(
     commissaire: TestClient, session: Session, tour: Edition, state: StageState
@@ -364,6 +372,22 @@ def test_RES_8_disqualification_is_not_visible_before_the_confirmation(
     correct(commissaire, tour.stages[0], "B", "DSQ")
 
     assert public_order(fan, second) == before
+
+
+def test_RES_8_reopening_does_not_bring_a_disqualified_rider_back(
+    commissaire: TestClient, fan: TestClient, tour: Edition
+) -> None:
+    first, second, _ = tour.stages
+    disqualify_on_first_stage(commissaire, tour, "B")
+    without_b = [("A", 1), ("C", "DNF")]
+
+    reopen(commissaire, first)
+    assert public_order(fan, second) == without_b
+    correct(commissaire, first, "B", time=FOUR_HOURS)
+    assert public_order(fan, second) == without_b
+
+    confirm(commissaire, first)
+    assert public_order(fan, second) == [("B", 1), ("A", 2), ("C", "DNF")]
 
 
 def test_RES_8_later_stage_can_be_corrected_without_the_disqualified_rider(

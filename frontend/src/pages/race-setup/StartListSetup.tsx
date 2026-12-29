@@ -37,8 +37,8 @@ function AddRiders({ edition }: { edition: OwnEditionDetails }) {
   return (
     <ControlPanel title="Add teams and riders">
       {teams.isPending && <LoadingMessage>Loading teams…</LoadingMessage>}
-      {teams.isError && <ErrorMessage error={teams.error} />}
-      {teams.isSuccess && <RiderSearch edition={edition} teams={teams.data} />}
+      {teams.isLoadingError && <ErrorMessage error={teams.error} />}
+      {teams.data && <RiderSearch edition={edition} teams={teams.data} />}
     </ControlPanel>
   );
 }

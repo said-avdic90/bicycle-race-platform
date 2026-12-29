@@ -3,7 +3,7 @@ import type { Team } from "../../api/raceSetup";
 
 const MAX_RIDERS = 8;
 
-export interface NewRiders {
+interface NewRiders {
   /** Teams with at least one rider to add. */
   teams: { id: number; name: string; ridersToAdd: number }[];
   riders: { id: number; name: string; teamName: string }[];

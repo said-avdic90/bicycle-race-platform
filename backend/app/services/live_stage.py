@@ -37,7 +37,7 @@ class LiveRace:
 
 
 def find_live_race(session: Session, stage: Stage, now: datetime) -> LiveRace | None:
-    """Where everyone is now, or nothing if the stage is not live."""
+    """Where everyone is now, or nothing if nobody is riding."""
     if stage.state is not StageState.LIVE:
         return None
     script = write_stage_script(session, stage)
@@ -47,6 +47,9 @@ def find_live_race(session: Session, stage: Stage, now: datetime) -> LiveRace | 
     sample_seconds = SPEED_SAMPLE_SECONDS * clock.speed if clock.started_at else 0
 
     groups = take_snapshot(script, race_seconds, abandons).groups
+    if not groups:
+        # The last riders have just abandoned, and the next request ends the stage.
+        return None
     later_groups = take_snapshot(script, race_seconds + sample_seconds, abandons).groups
     kilometre = groups[0].kilometre
     return LiveRace(

@@ -12,7 +12,7 @@ How the code is built and how AI assistants work on it. [BUSINESS_RULES.md](BUSI
 | Data in the frontend | TanStack Query, which has polling built in |
 | Styling | Tailwind CSS |
 | Tests | pytest and Vitest |
-| Code checks | Ruff and ESLint |
+| Code checks | Ruff, ESLint and the TypeScript compiler |
 
 - Lock files (`uv.lock` and `package-lock.json`) fix every version, so each machine installs the same thing.
 - A new library needs approval first.

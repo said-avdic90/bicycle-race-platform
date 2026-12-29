@@ -64,6 +64,16 @@ export const RESULT_STATUS_NAMES: Record<ResultStatus, string> = {
   DSQ: "Disqualified",
 };
 
+/** How a rider left a race, for example "Did not finish, stage 3". */
+export function formatExit(
+  raceType: EditionSummary["type"],
+  status: ResultStatus,
+  stageNumber: number | null,
+): string {
+  const reason = RESULT_STATUS_NAMES[status];
+  return raceType === "one_day" ? reason : `${reason}, stage ${stageNumber}`;
+}
+
 // The API sends plain dates. Reading them as UTC keeps the day the same in every time zone.
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -100,6 +110,10 @@ export function countTeams(count: number): string {
   return count === 1 ? "1 team" : `${count} teams`;
 }
 
+export function countStages(count: number): string {
+  return count === 1 ? "1 stage" : `${count} stages`;
+}
+
 export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
 }
@@ -121,8 +135,8 @@ export function formatTime(seconds: number): string {
   return `${hours}:${twoDigits(minutes)}:${twoDigits(seconds % 60)}`;
 }
 
-/** What a form accepts as a time, for example 4:00:05. */
-export const TIME_PATTERN = "\\d{1,2}:[0-5]\\d:[0-5]\\d";
+/** What a form accepts as a time, for example 4:00:05. It is above zero and below a day. */
+export const TIME_PATTERN = "(?!0?0:00:00)([01]?\\d|2[0-3]):[0-5]\\d:[0-5]\\d";
 
 /** The seconds of a time that matches the pattern: the opposite of formatTime. */
 export function parseTime(time: string): number {

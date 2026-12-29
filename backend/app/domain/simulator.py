@@ -29,7 +29,6 @@ class StageSnapshot:
     waypoint_orders: dict[int, tuple[int, ...]]
     # Riders who finished so far.
     results: tuple[StageResultData, ...]
-    is_over: bool
 
 
 def take_snapshot(
@@ -41,12 +40,10 @@ def take_snapshot(
         for entry_id, track in script.passing_seconds.items()
         if entry_id not in abandons
     }
-    results = results_so_far(script, riding, race_seconds)
     return StageSnapshot(
         groups=tuple(find_groups(script, riding, race_seconds)),
         waypoint_orders=waypoint_orders_so_far(script, race_seconds, abandons),
-        results=results,
-        is_over=len(results) == len(riding),
+        results=results_so_far(script, riding, race_seconds),
     )
 
 

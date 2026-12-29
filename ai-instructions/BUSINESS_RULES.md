@@ -21,7 +21,6 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Record, edit and delete live events | – | – | – | – | – | – | Yes |
 | Correct a result | – | – | – | – | – | – | Yes |
 | Confirm or reopen a stage | – | – | – | – | – | – | Yes |
-| Export results as CSV * | – | – | – | – | Yes | – | – |
 | Reset the demo data (DEMO-6) | – | Yes | Yes | Yes | Yes | Yes | Yes |
 
 ### 1.2 Who can see what
@@ -35,13 +34,10 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Full live stage: groups, gaps, events, virtual GC | – | Yes | Yes | Yes | Yes | Yes | Yes |
 | Full provisional result | – | – | – | – | Yes | – | Yes |
 | Decision log with reasons | – | – | – | – | Yes | – | Yes |
-| Split times * | – | – | – | – | Yes | – | – |
 | Effect of a correction before it is confirmed | – | – | – | – | – | – | Yes |
 | Draft races | – | – | – | – | – | Own races | – |
 | "My races" panel | – | – | Own data | – | – | – | – |
 | "My team" panel | – | – | – | Own team | – | – | – |
-
-\* Part of the detailed media view, built only if time allows.
 
 ### 1.3 Access rules
 
@@ -83,7 +79,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 
 ## 4. Live Stage
 
-- **LIVE-1** The live page refreshes every 10 seconds.
+- **LIVE-1** Every page with races, results or standings refreshes every 10 seconds, also after a race, because a result can be reopened.
 - **LIVE-2** The simulator provides kilometres, groups, gaps, the order at sprints and climbs, and finish times. It never records events or makes decisions.
 - **LIVE-3** Only a commissaire records live events: attack, crash, abandon or note. Each event has a kilometre, filled in automatically and editable. The automatic one is where the riders of the event are, or the first rider if there are none. An event cannot be ahead of its riders.
 - **LIVE-4** An attack or abandon needs at least one rider. For a crash or note, riders are optional. A note needs a text.
@@ -114,7 +110,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RES-5** When a rider loses their position, everyone behind moves up. Points and bonuses are recalculated.
 - **RES-6** The order at a sprint or climb changes only if the commissaire corrects it, or if a rider no longer counts on that stage (RES-8).
 - **RES-7** The commissaire decides on OTL and DSQ. The system never sets them by itself.
-- **RES-8** A rider with any status other than FINISHED does not take part in later stages. If a correction gives a rider such a status after later stages were ridden, their results, sprints and climbs on those stages stop counting once the corrected stage is official, and the others move up. Nothing is deleted, so they count again if the status is corrected back.
+- **RES-8** A rider with any status other than FINISHED does not take part in later stages. If a correction gives a rider such a status after later stages were ridden, their results, sprints and climbs on those stages stop counting once the corrected stage is official, and the others move up. Nothing is deleted, so they count again if the status is corrected back. While a stage is reopened, later stages count as they did before the reopening.
 
 ## 6. Classifications
 
@@ -227,4 +223,4 @@ The tour includes riders who have abandoned and a close general classification, 
 
 ## 10. Not in the MVP
 
-Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone and photos. The full list with reasons is in DESIGN.md, section 1.3.
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, photos, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.

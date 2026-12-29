@@ -18,11 +18,11 @@ export function DemoUsersPage() {
       </p>
       <div className="mt-6">
         {demoUsers.isPending && <LoadingMessage>Loading demo users…</LoadingMessage>}
-        {demoUsers.isError && <ErrorMessage error={demoUsers.error} />}
-        {demoUsers.isSuccess && demoUsers.data.length === 0 && (
+        {demoUsers.isLoadingError && <ErrorMessage error={demoUsers.error} />}
+        {demoUsers.data && demoUsers.data.length === 0 && (
           <EmptyMessage>There are no demo users yet.</EmptyMessage>
         )}
-        {demoUsers.isSuccess &&
+        {demoUsers.data &&
           ROLES.map((role) => (
             <RoleUsers
               key={role}

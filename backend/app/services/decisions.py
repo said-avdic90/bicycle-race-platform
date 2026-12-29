@@ -5,12 +5,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TypedDict
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.domain.classifications import StageData
 from app.domain.types import ResultStatus, StageState
-from app.models import DecisionLog, Stage
+from app.models import DecisionLog, Stage, StageResult
 from app.services.editions import find_stage
 from app.services.errors import ConflictError, InvalidRequestError, NotFoundError
 from app.services.results import load_results
@@ -90,6 +90,11 @@ def reopen_stage(session: Session, stage_id: int, decision: Decision) -> None:
         raise ConflictError("Another stage of this race is live. Wait until it has ended.")
     check_version(stage, decision.version)
 
+    session.execute(
+        update(StageResult)
+        .where(StageResult.stage_id == stage.id)
+        .values(was_out=StageResult.status != ResultStatus.FINISHED)
+    )
     change_state(session, stage, StageState.PROVISIONAL, decision)
     session.commit()
 

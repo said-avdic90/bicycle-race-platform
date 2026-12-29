@@ -30,6 +30,9 @@ class StageResult(Base):
     stage_id: Mapped[int] = mapped_column(ForeignKey("stage.id"))
     entry_id: Mapped[int] = mapped_column(ForeignKey("entry.id"), index=True)
     status: Mapped[ResultStatus]
+    # Whether the rider was out of the race before the stage was reopened. This counts on later
+    # stages until the stage is official again (RES-8).
+    was_out: Mapped[bool] = mapped_column(default=False)
     position: Mapped[int | None]
     time_seconds: Mapped[int | None]
 

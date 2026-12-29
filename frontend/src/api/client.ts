@@ -1,3 +1,7 @@
+import type { components } from "./schema";
+
+type InvalidValue = components["schemas"]["ValidationError"];
+
 const API_PREFIX = "/api/v1";
 const UNKNOWN_PROBLEM = "Something went wrong. Try again in a moment.";
 
@@ -41,11 +45,27 @@ async function call(method: string, path: string, body?: object): Promise<Respon
   return response;
 }
 
-/** The API explains a problem in "detail". Other answers, for example from nginx, do not. */
+/**
+ * The API explains a problem in "detail": in a sentence, or as a list of values it does not
+ * accept. Other answers, for example from nginx, do not.
+ */
 async function readProblem(response: Response): Promise<string> {
   const answer: unknown = await response.json().catch(() => null);
   if (answer && typeof answer === "object" && "detail" in answer) {
-    return typeof answer.detail === "string" ? answer.detail : UNKNOWN_PROBLEM;
+    return describeProblem(answer.detail as string | InvalidValue[]);
   }
   return UNKNOWN_PROBLEM;
+}
+
+export function describeProblem(detail: string | InvalidValue[]): string {
+  if (typeof detail === "string") {
+    return detail;
+  }
+  const field = detail[0]?.loc.findLast((part) => typeof part === "string");
+  if (!field) {
+    return UNKNOWN_PROBLEM;
+  }
+  // For example "time_seconds", which people see as the time.
+  const name = field.replace(/_(seconds|km)$/, "").replaceAll("_", " ");
+  return `The ${name} is not valid. Change it and try again.`;
 }

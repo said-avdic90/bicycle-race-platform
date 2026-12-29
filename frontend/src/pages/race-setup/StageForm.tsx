@@ -3,9 +3,9 @@ import { type FormEvent, useState } from "react";
 import type { OwnStage, StageData, WaypointData } from "../../api/raceSetup";
 import { ControlProblem } from "../../components/ControlPanel";
 import { STAGE_TYPE_NAMES } from "../../format";
+import { MAX_STAGE_KM } from "../../limits";
 
 const STAGE_TYPES = Object.keys(STAGE_TYPE_NAMES) as StageData["type"][];
-const MAX_STAGE_KM = 400;
 const KM_STEP = 0.1;
 
 const SPRINT = "sprint";

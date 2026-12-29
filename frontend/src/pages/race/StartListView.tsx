@@ -1,6 +1,6 @@
 import { EmptyMessage } from "../../components/Messages";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
-import { countRiders, countTeams, RESULT_STATUS_NAMES } from "../../format";
+import { countRiders, countTeams, formatExit } from "../../format";
 import { useCurrentEdition } from "./RacePage";
 
 export function StartListView() {
@@ -31,8 +31,7 @@ export function StartListView() {
                     <RiderLink id={row.entry.rider_id} name={row.entry.rider_name} />
                     {row.left_with_status && (
                       <span className="block text-sm font-medium text-slate-600">
-                        {RESULT_STATUS_NAMES[row.left_with_status]}
-                        {type === "multi_stage" && `, stage ${row.left_on_stage}`}
+                        {formatExit(type, row.left_with_status, row.left_on_stage)}
                       </span>
                     )}
                   </span>

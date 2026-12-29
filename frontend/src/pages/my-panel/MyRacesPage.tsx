@@ -18,7 +18,7 @@ export function MyRacesPage() {
   if (panel.isPending) {
     return <LoadingMessage>Loading your races…</LoadingMessage>;
   }
-  if (panel.isError) {
+  if (panel.isLoadingError) {
     return <ErrorMessage error={panel.error} />;
   }
   const { rider, current, other_races: otherRaces } = panel.data;

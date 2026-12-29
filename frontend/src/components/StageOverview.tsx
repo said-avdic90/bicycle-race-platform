@@ -19,7 +19,7 @@ export function StageOverview({ stageId }: { stageId: string }) {
   if (stage.isPending) {
     return <LoadingMessage>Loading the stage…</LoadingMessage>;
   }
-  if (stage.isError) {
+  if (stage.isLoadingError) {
     return <ErrorMessage error={stage.error} />;
   }
   return (

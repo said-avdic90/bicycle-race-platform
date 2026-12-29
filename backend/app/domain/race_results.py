@@ -5,31 +5,27 @@ from dataclasses import dataclass, replace
 
 from app.domain.classifications import StageData
 from app.domain.stage_results import move_up
-from app.domain.types import ResultStatus
 
 
 @dataclass(frozen=True)
 class RiddenStage:
     data: StageData
-    is_official: bool
+    # Riders who did not finish it, according to its last official result.
+    left_the_race: Collection[int]
 
 
 def results_that_count(stages: Iterable[RiddenStage]) -> list[StageData]:
     """Leave out riders who did not finish an earlier stage, in the order of the stages (RES-8).
 
-    Only official results do that, because others can still change and are not public.
+    Only official results do that. While a stage is reopened its last official one still counts,
+    because the new one is not public.
     """
     left_the_race: set[int] = set()
     counted = []
     for stage in stages:
         data = leave_out(stage.data, left_the_race)
         counted.append(data)
-        if stage.is_official:
-            left_the_race.update(
-                result.entry_id
-                for result in data.results
-                if result.status is not ResultStatus.FINISHED
-            )
+        left_the_race.update(stage.left_the_race)
     return counted
 
 

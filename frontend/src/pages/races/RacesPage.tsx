@@ -9,8 +9,8 @@ export function RacesPage() {
     <>
       <h1 className="mb-6 text-3xl font-semibold">All races</h1>
       {editions.isPending && <LoadingMessage>Loading races…</LoadingMessage>}
-      {editions.isError && <ErrorMessage error={editions.error} />}
-      {editions.isSuccess && (
+      {editions.isLoadingError && <ErrorMessage error={editions.error} />}
+      {editions.data && (
         <>
           <EditionList
             title="Active"

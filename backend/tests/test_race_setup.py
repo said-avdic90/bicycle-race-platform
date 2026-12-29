@@ -231,6 +231,13 @@ def test_RACE_3_stages_on_the_same_day_keep_their_order(organiser: TestClient) -
 
     assert distances == [150, 90, 80]
 
+    first = f"/api/v1/stages/{stage_id(organiser, edition_id, 1)}"
+    organiser.patch(first, json=stage_form("2026-07-02"))
+    organiser.patch(first, json=stage_form("2026-07-01"))
+
+    distances = [stage["distance_km"] for stage in own_race(organiser, edition_id)["stages"]]
+    assert distances == [150, 90, 80]
+
 
 def test_RACE_3_year_comes_from_the_first_stage(organiser: TestClient) -> None:
     edition_id = create_tour(organiser, "2028-01-01", "2027-12-31")

@@ -1,5 +1,5 @@
 import type { RiderDetails } from "../api/profiles";
-import { RESULT_STATUS_NAMES } from "../format";
+import { formatExit } from "../format";
 
 type RiderRace = RiderDetails["races"][number];
 
@@ -23,7 +23,5 @@ export function describeRiderRace({
   if (lastStage.status === "FINISHED") {
     return "No place in the general classification";
   }
-  return edition.type === "one_day"
-    ? RESULT_STATUS_NAMES[lastStage.status]
-    : `${RESULT_STATUS_NAMES[lastStage.status]}, stage ${lastStage.stage_number}`;
+  return formatExit(edition.type, lastStage.status, lastStage.stage_number);
 }

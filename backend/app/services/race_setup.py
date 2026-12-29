@@ -8,7 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.domain.edition_status import EditionStatus
-from app.domain.scoring import CLIMB_POINTS_BY_CATEGORY, MAX_STAGE_KM
+from app.domain.limits import MAX_STAGE_KM
+from app.domain.scoring import CLIMB_POINTS_BY_CATEGORY
 from app.domain.types import RaceType, StageType, WaypointKind
 from app.models import Edition, Race, Stage, Waypoint
 from app.services.editions import WITH_START_LIST, edition_status, lock_edition
@@ -126,6 +127,8 @@ def add_stage(session: Session, organiser_id: int, edition_id: int, setup: Stage
     stage = Stage(number=len(edition.stages) + 1)
     write_stage(stage, setup)
     edition.stages.append(stage)
+    # The new stage gets its id, which says when it was added.
+    session.flush()
     arrange_stages(edition)
     session.commit()
 
@@ -174,7 +177,7 @@ def write_stage(stage: Stage, setup: StageSetup) -> None:
 
 def arrange_stages(edition: Edition) -> None:
     """Number the stages by date and take the year from the first one (RACE-3)."""
-    in_order = sorted(edition.stages, key=lambda stage: (stage.date, stage.number))
+    in_order = sorted(edition.stages, key=lambda stage: (stage.date, stage.id))
     for number, stage in enumerate(in_order, start=1):
         stage.number = number
     if in_order:

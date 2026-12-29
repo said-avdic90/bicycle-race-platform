@@ -14,7 +14,7 @@ export function RacePage() {
   if (edition.isPending) {
     return <LoadingMessage>Loading the race…</LoadingMessage>;
   }
-  if (edition.isError) {
+  if (edition.isLoadingError) {
     return <ErrorMessage error={edition.error} />;
   }
   return (

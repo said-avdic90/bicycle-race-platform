@@ -6,6 +6,7 @@ import { FavouriteStar } from "./FavouriteButton";
 import { RiderLink } from "./ProfileLinks";
 import { RaceProgress } from "./RaceProgress";
 import { ResultTable, RiderName } from "./ResultTable";
+import { ShowAllButton } from "./ShowAllButton";
 
 type Group = LiveDetails["groups"][number];
 
@@ -103,15 +104,12 @@ function VirtualGeneral({ rows }: { rows: LiveDetails["virtual_general"] }) {
           values: [formatGap(row.gap_seconds)],
         })}
       </ResultTable>
-      {rows.length > ROWS_SHOWN_AT_ONCE && (
-        <button
-          type="button"
-          className="button-secondary mt-3"
-          onClick={() => setShowsAll(!showsAll)}
-        >
-          {showsAll ? `Show the first ${ROWS_SHOWN_AT_ONCE}` : `Show all ${rows.length} riders`}
-        </button>
-      )}
+      <ShowAllButton
+        showsAll={showsAll}
+        rowsAtFirst={ROWS_SHOWN_AT_ONCE}
+        riderCount={rows.length}
+        onChange={setShowsAll}
+      />
     </section>
   );
 }

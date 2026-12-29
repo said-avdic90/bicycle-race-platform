@@ -35,11 +35,7 @@ function FullButton({ kind, id }: FavouriteButtonProps) {
         <Star isSaved={isSaved} />{" "}
         {isSaved ? `Remove ${kind} from favourites` : `Add ${kind} to favourites`}
       </button>
-      {change.isError && (
-        <p role="alert" className="mt-1 text-sm text-red-800">
-          {change.error.message}
-        </p>
-      )}
+      <SaveProblem error={change.error} />
     </div>
   );
 }
@@ -63,17 +59,29 @@ function StarButton({ riderId, name }: FavouriteStarProps) {
   }
   const isSaved = isFavourite(favourites.data, "rider", riderId);
   return (
-    <button
-      type="button"
-      className="cursor-pointer px-2 text-xl leading-6 disabled:cursor-wait disabled:opacity-60"
-      aria-label={`${name}, favourite`}
-      aria-pressed={isSaved}
-      title={change.isError ? change.error.message : undefined}
-      disabled={change.isPending}
-      onClick={() => change.mutate(!isSaved)}
-    >
-      <Star isSaved={isSaved} />
-    </button>
+    <div className="text-right">
+      <button
+        type="button"
+        className="cursor-pointer px-2 text-xl leading-6 disabled:cursor-wait disabled:opacity-60"
+        aria-label={`${name}, favourite`}
+        aria-pressed={isSaved}
+        disabled={change.isPending}
+        onClick={() => change.mutate(!isSaved)}
+      >
+        <Star isSaved={isSaved} />
+      </button>
+      <SaveProblem error={change.error} />
+    </div>
+  );
+}
+
+function SaveProblem({ error }: { error: Error | null }) {
+  return (
+    error && (
+      <p role="alert" className="mt-1 text-sm text-red-800">
+        {error.message}
+      </p>
+    )
   );
 }
 

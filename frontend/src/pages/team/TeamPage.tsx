@@ -16,7 +16,7 @@ export function TeamPage() {
   if (team.isPending) {
     return <LoadingMessage>Loading the team…</LoadingMessage>;
   }
-  if (team.isError) {
+  if (team.isLoadingError) {
     return <ErrorMessage error={team.error} />;
   }
   const { name, riders, races } = team.data;

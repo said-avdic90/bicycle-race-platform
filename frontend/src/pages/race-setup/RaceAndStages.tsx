@@ -33,6 +33,7 @@ function NameAndType({ edition }: { edition: OwnEditionDetails }) {
         isSaving={change.isPending}
         error={change.error}
         onSubmit={(race) => change.mutate(race)}
+        onEdit={change.reset}
       >
         {change.isSuccess && <span role="status">Saved.</span>}
       </RaceForm>

@@ -13,7 +13,7 @@ import { NextStage } from "../../components/EditionCard";
 import { Star } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
-import { RESULT_STATUS_NAMES } from "../../format";
+import { formatExit } from "../../format";
 
 /** What a fan has saved, with the latest official standing. */
 export function FavouriteList() {
@@ -33,7 +33,7 @@ function FavouriteCards() {
   if (favourites.isPending) {
     return <LoadingMessage>Loading your favourites…</LoadingMessage>;
   }
-  if (favourites.isError) {
+  if (favourites.isLoadingError) {
     return <ErrorMessage error={favourites.error} />;
   }
   const { riders, teams, races } = favourites.data;
@@ -125,8 +125,7 @@ function describeStanding(standing: FavouriteStanding, classification: string): 
   const isOneDay = edition.type === "one_day";
 
   if (status) {
-    const reason = RESULT_STATUS_NAMES[status];
-    return isOneDay ? reason : `${reason}, stage ${standing.left_on_stage}`;
+    return formatExit(edition.type, status, standing.left_on_stage);
   }
   if (afterStage === 0) {
     return "No official result yet";
