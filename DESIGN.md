@@ -75,7 +75,7 @@ Left out on purpose, so that the features above can be done well.
 | **Live fan chat** | Fan | Needs moderation and abuse handling to be safe, which is a product of its own |
 | **Online appeals** | Team staff | A team contests a decision on a specific race. It needs its own process with deadlines, after the commissaire workflow is proven |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
-| **Team time trials** | Organiser, commissaire | Use separate timing rules that affect every classification |
+| **Individual and team time trials** | Organiser, commissaire | Riders start separately, so the live view, the simulator and the timing rules all need different logic |
 
 ### 1.4 Domain Model
 
@@ -98,7 +98,7 @@ erDiagram
 
 | Concept | Meaning |
 |---|---|
-| **Race, edition, stage** | A race is the lasting event, an edition is one year of it, and a stage is one day. **A one-day classic is an edition with one stage**, so both kinds share one model |
+| **Race, edition, stage** | A race is the lasting event, an edition is one year of it, and a stage is one day. **A one-day classic is an edition with one stage**, so both kinds share one model. Its stage result is the final result |
 | **Entry** | One line of the start list: a rider, the team they ride for in this edition, and a bib number |
 | **Waypoint** | An intermediate sprint or categorised climb at a given kilometre, planned before the start |
 | **Waypoint result** | The order of riders at a waypoint. Provided by the simulator, and a commissaire can correct it |
@@ -125,7 +125,7 @@ erDiagram
 | **Youth** | The general classification, young riders only |
 | **Team** | Each team's three best times on every stage, added together |
 
-A **time gap** is the difference to the leader. Riders who finish in the same group get the same time. A rider who abandons or is disqualified leaves the individual classifications, but their earlier stage results stay visible. Points scales, time bonuses and the youth age limit are fixed and the same for every race in the MVP.
+A **time gap** is the difference to the leader. Riders who finish in the same group get the same time. A rider who abandons or is disqualified leaves the individual classifications, but their earlier stage results stay visible. Points scales, time bonuses and the youth age limit are fixed and the same for every race in the MVP. The exact values and tie-breaks are in [BUSINESS_RULES.md](ai-instructions/BUSINESS_RULES.md).
 
 ### 1.5 MVP Workflows
 

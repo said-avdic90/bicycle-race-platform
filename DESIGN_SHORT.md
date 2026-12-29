@@ -47,7 +47,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 | Live fan chat | Needs moderation |
 | Online appeals by teams | Needs its own process with deadlines |
 | Race photos | Do not improve results or tracking |
-| Team time trials | Need separate timing rules |
+| Individual and team time trials | Riders start separately, which needs different live and timing logic |
 
 ### 1.4 Domain Model
 
@@ -75,7 +75,7 @@ Race → Edition (one year)
 | **Youth** | General classification, young riders only |
 | **Team** | Each team's three best times per stage |
 
-Riders who finish in the same group get the same time. A time gap is the difference to the leader.
+Riders who finish in the same group get the same time. A time gap is the difference to the leader. Exact rules and points are in [BUSINESS_RULES.md](ai-instructions/BUSINESS_RULES.md).
 
 ### 1.5 MVP Workflows
 

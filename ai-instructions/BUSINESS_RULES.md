@@ -1,0 +1,187 @@
+# Business Rules
+
+The exact rules the MVP follows. [DESIGN.md](../DESIGN.md) explains the reasons behind them.
+
+- Every rule has an ID. Use it in test names, for example `test_RES_2_same_group_same_time`.
+- If a rule is missing or unclear, ask. Do not invent one.
+- If code and a rule disagree, the rule is right until it is changed here.
+
+## 1. Roles and Access
+
+The MVP roles are guest, fan, rider, team staff, media, organiser and commissaire. The administrator comes after the MVP.
+
+### 1.1 Who can do what
+
+| Action | Guest | Fan | Rider | Team staff | Media | Organiser | Commissaire |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Save favourites | – | Yes | – | – | – | – | – |
+| Create, edit and publish a race | – | – | – | – | – | Own races | – |
+| Edit a start list | – | – | – | – | – | Own races | – |
+| Start, pause and change the speed of a stage | – | – | – | – | – | – | Yes |
+| Record, edit and delete live events | – | – | – | – | – | – | Yes |
+| Correct a result | – | – | – | – | – | – | Yes |
+| Confirm or reopen a stage | – | – | – | – | – | – | Yes |
+| Export results as CSV * | – | – | – | – | Yes | – | – |
+
+### 1.2 Who can see what
+
+| Information | Guest | Fan | Rider | Team staff | Media | Organiser | Commissaire |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Home page with active and upcoming races | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Live top 10, and unofficial top 10 after the finish | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Race pages, start lists, official results and classifications | – | Yes | Yes | Yes | Yes | Yes | Yes |
+| Rider and team profiles | – | Yes | Yes | Yes | Yes | Yes | Yes |
+| Full live stage: groups, gaps, events, virtual GC | – | Yes | Yes | Yes | Yes | Yes | Yes |
+| Full provisional result | – | – | – | – | Yes | – | Yes |
+| Decision log with reasons | – | – | – | – | Yes | – | Yes |
+| Split times * | – | – | – | – | Yes | – | – |
+| Effect of a correction before it is confirmed | – | – | – | – | – | – | Yes |
+| Draft races | – | – | – | – | – | Own races | – |
+| "My races" panel | – | – | Own data | – | – | – | – |
+| "My team" panel | – | – | – | Own team | – | – | – |
+
+\* Part of the detailed media view, built only if time allows.
+
+### 1.3 Access rules
+
+- **ACC-1** The server checks every permission. Hiding a button is not enough.
+- **ACC-2** An account has exactly one role.
+- **ACC-3** Only a commissaire can change results. Organisers never can, even on their own races.
+- **ACC-4** Any commissaire can run any published race.
+- **ACC-5** An organiser can change only the races they created.
+- **ACC-6** A rider account is linked to one rider, and a team staff account to one team. Their panels show only that rider or team.
+- **ACC-7** A rider can exist without an account.
+
+## 2. Races and Start Lists
+
+- **RACE-1** A race is a draft until its organiser publishes it. A published race cannot go back to draft.
+- **RACE-2** A race needs at least one stage before it can be published. A one-day race has exactly one stage.
+- **RACE-3** A stage has a date, a type (flat, hilly or mountain) and a distance. Stage dates follow the stage order.
+- **RACE-4** Sprints and climbs lie between the start and the finish. Every climb has category 1 (hardest), 2 or 3 (easiest).
+- **RACE-5** The organiser can edit a race and its start list until the first stage starts. After that, both are locked.
+- **RACE-6** Adding a team adds all its current riders. The organiser can then remove individuals.
+- **RACE-7** A single rider is added with their current team. A rider without a team cannot be added.
+- **RACE-8** A rider appears once in a start list, and each bib number is used once.
+- **RACE-9** The start list keeps the team a rider had when added. A later transfer does not change it.
+
+## 3. Stage Lifecycle
+
+| From | To | What triggers it |
+|---|---|---|
+| Scheduled | Live | A commissaire starts the stage |
+| Live | Provisional | Automatic, when the last rider has finished |
+| Provisional | Official | A commissaire confirms the result |
+| Official | Provisional | A commissaire reopens the stage and gives a reason |
+
+- **STG-1** No other change of state is allowed.
+- **STG-2** A stage can start only if the race is published, the start list is not empty and every earlier stage is official.
+- **STG-3** A stage cannot be reopened while another stage of the same race is live.
+- **STG-4** Public standings count official stages in an unbroken sequence from stage 1. While stage 3 is reopened, the public sees the standings after stage 2.
+
+## 4. Live Stage
+
+- **LIVE-1** The live page refreshes every 10 seconds.
+- **LIVE-2** The simulator provides kilometres, groups, gaps, the order at sprints and climbs, and finish times. It never records events or makes decisions.
+- **LIVE-3** Only a commissaire records live events: attack, crash, abandon or note. Each event has a kilometre, filled in automatically and editable.
+- **LIVE-4** An attack or abandon needs at least one rider. For a crash or note, riders are optional.
+- **LIVE-5** New events can be added only while the stage is live. Existing ones can be edited or deleted until the stage is official.
+- **LIVE-6** An abandon sets the rider's status to DNF and removes them from the groups. Deleting it while the stage is live undoes this. After the finish, the status changes only through a correction (COR-1).
+- **LIVE-7** Attacks, crashes and notes never affect results or standings.
+- **LIVE-8** The live top 10 is the order on the road. After the finish it is marked "Unofficial" until the stage is confirmed.
+- **LIVE-9** The virtual general classification is the official one plus the current gaps on the road. It leaves out the current stage's time bonuses.
+
+## 5. Results and Time Gaps
+
+| Status | Meaning | Position and time |
+|---|---|---|
+| FINISHED | Completed the stage | Yes |
+| DNS | Did not start | No |
+| DNF | Did not finish | No |
+| OTL | Outside the time limit | No |
+| DSQ | Disqualified | No |
+
+- **RES-1** Times are in whole seconds.
+- **RES-2** Riders who finish in the same group get the same time, but each has their own position.
+- **RES-3** A time gap is the rider's time minus the leader's time. It is never negative.
+- **RES-4** Positions start at 1 with no repeats or missing numbers. A rider cannot be placed ahead of someone with a faster time.
+- **RES-5** When a rider loses their position, everyone behind moves up. Points and bonuses are recalculated.
+- **RES-6** The order at a sprint or climb changes only if the commissaire corrects it.
+- **RES-7** The commissaire decides on OTL and DSQ. The system never sets them by itself.
+- **RES-8** A rider with any status other than FINISHED does not take part in later stages.
+
+## 6. Classifications
+
+- **CLS-1** Standings are always calculated from results and never entered by hand.
+- **CLS-2** An individual classification includes only riders who finished every counted stage.
+- **CLS-3** A rider who leaves the race keeps their earlier stage results.
+- **CLS-4** A one-day race has only its stage result: no classifications and no time bonuses.
+- **CLS-5** Points and bonuses are the same for every race.
+
+| Classification | Calculation | Leader |
+|---|---|---|
+| **General** | Sum of stage times minus time bonuses | Lowest time |
+| **Points** | Points at the finish and at sprints | Most points |
+| **Mountains** | Points at climbs | Most points |
+| **Youth** | General classification, young riders only | Lowest time |
+| **Team** | Sum of the team's three best times on each stage | Lowest time |
+
+- **CLS-6** A rider is young if they turn 25 or less in the year of the race.
+- **CLS-7** Team times leave out time bonuses. The three riders can differ from stage to stage, and times set before a rider left the race still count.
+- **CLS-8** A team with fewer than three finishers on a stage leaves the team classification.
+
+### Points and time bonuses by place
+
+| Where | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Finish, points | 20 | 17 | 15 | 13 | 11 | 10 | 9 | 8 | 7 | 6 |
+| Sprint, points | 10 | 6 | 4 | 2 | 1 | | | | | |
+| Climb, category 1 | 10 | 8 | 6 | 4 | 2 | 1 | | | | |
+| Climb, category 2 | 5 | 3 | 2 | 1 | | | | | | |
+| Climb, category 3 | 2 | 1 | | | | | | | | |
+| Finish, bonus seconds | 10 | 6 | 4 | | | | | | | |
+| Sprint, bonus seconds | 3 | 2 | 1 | | | | | | | |
+
+### Example
+
+Riders A and B finish in the same group and C five seconds later. There were no sprints.
+
+| Rider | Place | Stage time | Bonus | General time | Gap |
+|---|--:|--:|--:|--:|--:|
+| A | 1 | 4:00:00 | 10 s | 3:59:50 | 0:00 |
+| B | 2 | 4:00:00 | 6 s | 3:59:54 | +0:04 |
+| C | 3 | 4:00:05 | 4 s | 4:00:01 | +0:11 |
+
+## 7. Ties
+
+| Classification | First tie-break | Second tie-break |
+|---|---|---|
+| **General, youth** | Lower sum of stage positions | Better position on the last stage |
+| **Points** | More stage wins | Better place in the general classification |
+| **Mountains** | More first places on category 1 climbs | Better place in the general classification |
+| **Team** | More stage wins by its riders | Best-placed rider in the general classification |
+
+- **TIE-1** Tie-breaks apply in the order shown.
+
+## 8. Corrections
+
+- **COR-1** A commissaire can correct a rider's status, time and position, and the order at a sprint or climb.
+- **COR-2** Corrections are possible only while the stage is provisional. An official stage must be reopened first.
+- **COR-3** Every correction and every reopening needs a reason.
+- **COR-4** The commissaire sees the effect on the general classification before confirming.
+- **COR-5** The decision log records who decided, when, the old and new value, and the reason. Entries cannot be changed or deleted.
+- **COR-6** After confirmation, all later standings are recalculated.
+
+## 9. Demo Data
+
+- **DEMO-1** A script runs automatically on startup and creates 10–20 demo users, covering every MVP role, together with teams, riders and races.
+- **DEMO-2** Running the script again does not create duplicates.
+- **DEMO-3** Users sign in by choosing a demo user. There is no registration.
+
+## 10. Not in the MVP
+
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals and photos. The full list with reasons is in DESIGN.md, section 1.3.
+
+## 11. Still Open
+
+- How many demo users each role gets
+- The highest simulation speed that still works with a 10-second refresh
