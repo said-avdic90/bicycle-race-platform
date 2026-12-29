@@ -23,6 +23,19 @@ Then open <http://localhost:8080>. The first start takes longer, because Docker 
 
 The API documentation is at <http://localhost:8080/api/v1/docs>.
 
+## Demo Users
+
+The first start also creates demo data: 8 teams, 64 riders, 4 races and 18 users. Click **Sign in** and choose a user. The sign-in form is filled in for you. All demo users share the password `ride-the-demo`.
+
+| Role | Username |
+|---|---|
+| Fan | `sam.ellery` |
+| Media | `nina.ostrander` |
+| Commissaire | `ingrid.sommer`, `paul.rennick` |
+| Organiser | `clara.whitmore` (tour in progress, finished race), `stefan.kolbe` (upcoming race, draft) |
+| Team staff | `laura.benning` (Team Aurora), `martin.holtby` (Harbour Cycling) |
+| Rider | `luca.montefalco` (leads the tour), `emil.strandvik` (best young rider), `bram.oosterling` (sprinter), `diego.salvatierra` (climber), `owen.fairweather` (abandoned the tour) and five more |
+
 ## Running the Tests
 
 **Backend.** Code checks and all tests, on a separate database that never touches the app's data:

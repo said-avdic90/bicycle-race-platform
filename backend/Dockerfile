@@ -17,4 +17,4 @@ FROM base AS api
 RUN useradd --system app
 USER app
 # Only the web container can reach the API, so its forwarded headers can be trusted.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:create_app_from_environment --factory --host 0.0.0.0 --port 8000 --forwarded-allow-ips '*'"]
+CMD ["sh", "-c", "alembic upgrade head && python -m app.seed && exec uvicorn app.main:create_app_from_environment --factory --host 0.0.0.0 --port 8000 --forwarded-allow-ips '*'"]
