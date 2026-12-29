@@ -1,6 +1,6 @@
 interface StatisticsProps {
   /** A title and its value. An empty value is shown as a dash. */
-  items: [title: string, value: number | null][];
+  items: [title: string, value: number | string | null][];
 }
 
 export function Statistics({ items }: StatisticsProps) {

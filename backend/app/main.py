@@ -8,6 +8,7 @@ from app.api import (
     health,
     home,
     live_events,
+    my_panel,
     profiles,
     race_setup,
     sign_in,
@@ -42,6 +43,7 @@ def create_app(url: str) -> FastAPI:
         decisions.router,
         corrections.router,
         profiles.router,
+        my_panel.router,
     ):
         app.include_router(router, prefix=API_PREFIX)
     return app

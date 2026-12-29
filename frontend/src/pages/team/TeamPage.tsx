@@ -1,13 +1,12 @@
 import { useParams } from "react-router";
 
-import { type TeamDetails, useTeam } from "../../api/profiles";
+import { useTeam } from "../../api/profiles";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
 import { Statistics } from "../../components/Statistics";
+import { TeamResult } from "../../components/TeamResult";
 import { RIDER_TYPE_NAMES } from "../../format";
-
-type TeamRace = TeamDetails["races"][number];
 
 export function TeamPage() {
   const { teamId = "" } = useParams();
@@ -53,29 +52,6 @@ export function TeamPage() {
             </ProfileRace>
           ))}
         </ul>
-      )}
-    </>
-  );
-}
-
-function TeamResult({ race }: { race: TeamRace }) {
-  if (race.after_stage === 0) {
-    return <p>No official result yet</p>;
-  }
-  return (
-    <>
-      {race.edition.type === "multi_stage" && (
-        <p>
-          {race.place === null
-            ? "No place in the team classification"
-            : `Place ${race.place} in the team classification after stage ${race.after_stage}`}
-        </p>
-      )}
-      {race.best_rider && (
-        <p>
-          Best rider: <RiderLink id={race.best_rider.rider_id} name={race.best_rider.rider_name} />,
-          place {race.best_rider_place}
-        </p>
       )}
     </>
   );

@@ -4,6 +4,7 @@ import { type RiderDetails, useRider } from "../../api/profiles";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { TeamLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
+import { describeRiderRace } from "../../components/describeRiderRace";
 import { ResultTable } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { formatDate, formatGap, RESULT_STATUS_NAMES, RIDER_TYPE_NAMES } from "../../format";
@@ -43,7 +44,7 @@ export function RiderPage() {
           {races.map((race) => (
             <ProfileRace key={race.edition.id} edition={race.edition}>
               <p>
-                {describeRace(race)}
+                {describeRiderRace(race)}
                 {race.team.id !== team?.id && (
                   <span className="block text-sm text-slate-600">Rode for {race.team.name}</span>
                 )}
@@ -57,25 +58,6 @@ export function RiderPage() {
       )}
     </>
   );
-}
-
-function describeRace({ edition, place, after_stage: afterStage, stages }: RiderRace): string {
-  const lastStage = stages.at(-1);
-
-  if (place !== null) {
-    return edition.type === "one_day"
-      ? `Place ${place}`
-      : `Place ${place} in the general classification after stage ${afterStage}`;
-  }
-  if (!lastStage) {
-    return "No official result yet";
-  }
-  if (lastStage.status === "FINISHED") {
-    return "No place in the general classification";
-  }
-  return edition.type === "one_day"
-    ? RESULT_STATUS_NAMES[lastStage.status]
-    : `${RESULT_STATUS_NAMES[lastStage.status]}, stage ${lastStage.stage_number}`;
 }
 
 function StageResults({ race }: { race: RiderRace }) {

@@ -10,6 +10,8 @@ import { SignedInOnly } from "./components/SignedInOnly";
 import "./index.css";
 import { DemoUsersPage } from "./pages/demo-users/DemoUsersPage";
 import { HomePage } from "./pages/home/HomePage";
+import { MyRacesPage } from "./pages/my-panel/MyRacesPage";
+import { MyTeamPage } from "./pages/my-panel/MyTeamPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { RacePage } from "./pages/race/RacePage";
 import { StagesView } from "./pages/race/StagesView";
@@ -64,6 +66,8 @@ const router = createBrowserRouter([
               { path: "publish", element: <ReviewAndPublish /> },
             ],
           },
+          { path: "/my-races", element: <MyRacesPage /> },
+          { path: "/my-team", element: <MyTeamPage /> },
           { path: "/riders/:riderId", element: <RiderPage /> },
           { path: "/teams/:teamId", element: <TeamPage /> },
         ],

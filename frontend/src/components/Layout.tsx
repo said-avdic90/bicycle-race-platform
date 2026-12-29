@@ -36,6 +36,12 @@ function Navigation() {
       {session.data.account.role === "organiser" && (
         <NavigationLink to="/setup">Race setup</NavigationLink>
       )}
+      {session.data.account.role === "rider" && (
+        <NavigationLink to="/my-races">My races</NavigationLink>
+      )}
+      {session.data.account.role === "team_staff" && (
+        <NavigationLink to="/my-team">My team</NavigationLink>
+      )}
     </nav>
   );
 }

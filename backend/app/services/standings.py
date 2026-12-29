@@ -7,10 +7,14 @@ from app.domain.classifications import (
     Classifications,
     EditionData,
     EntryData,
+    RiderTime,
+    StageData,
     calculate_classifications,
+    general_classification,
 )
 from app.domain.edition_status import count_public_stages
-from app.domain.stage_results import finishers_in_order
+from app.domain.stage_results import finishers_in_order, gaps_to_winner
+from app.domain.types import RaceType
 from app.models import Edition, Stage
 from app.services.editions import find_edition
 from app.services.errors import NotFoundError
@@ -66,6 +70,28 @@ def find_race_places(session: Session, edition: Edition) -> RacePlaces:
         after_stage,
         riders={row.entry_id: row.position for row in classifications.general},
         teams={row.team_id: row.position for row in classifications.team},
+    )
+
+
+def standings_after_each_stage(session: Session, edition: Edition) -> list[Mapping[int, RiderTime]]:
+    """The general classification after every stage that counts, by entry.
+
+    A one-day race has only its result, so that takes its place (CLS-4).
+    """
+    after_stage = count_public_stages(stage.state for stage in edition.stages)
+    stages = load_edition_data(session, edition, after_stage).stages
+    if edition.race.type is RaceType.ONE_DAY:
+        rankings = [result_times(stage) for stage in stages]
+    else:
+        rankings = [general_classification(stages[:count]) for count in range(1, after_stage + 1)]
+    return [{row.entry_id: row for row in ranking} for ranking in rankings]
+
+
+def result_times(stage: StageData) -> tuple[RiderTime, ...]:
+    gaps = gaps_to_winner(stage.results)
+    return tuple(
+        RiderTime(result.position, result.entry_id, result.time_seconds, gaps[result.entry_id])
+        for result in finishers_in_order(stage.results)
     )
 
 
