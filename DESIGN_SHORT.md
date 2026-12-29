@@ -47,6 +47,8 @@ Only the commissaire can change results, so the people who run a race do not dec
 | Online appeals by teams | Needs its own process with deadlines |
 | Fantasy Zone: predictions, points and leagues | Needs registration and reliable official results |
 | Race photos | Do not improve results or tracking |
+| More rider data, such as nationality and earlier teams | Does not affect results and needs a reliable source |
+| Multiple languages | English is enough for the MVP, and every text would need a translation |
 | Split times and CSV export for media | Every result can already be read on the pages |
 | Individual and team time trials | Riders start separately, which needs different live and timing logic |
 

@@ -76,6 +76,8 @@ Left out on purpose, so that the features above can be done well.
 | **Online appeals** | Team staff | A team contests a decision on a specific race. It needs its own process with deadlines, after the commissaire workflow is proven |
 | **Fantasy Zone** | Fan | Fans predict rider positions, earn points, create their own leagues and join global ones, similar to EPL Fantasy. Makes races more fun to follow, but needs registration and reliable official results to score against |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
+| **More rider data** | Fan, media | Nationality, height, weight, earlier teams and career highlights would make profiles richer. The MVP keeps only what a race needs: name, date of birth, rider type and team. The rest does not affect results and needs a reliable source |
+| **Multiple languages** | Everyone | The MVP is only in English. Every text on the screens and every message from the server would need a translation, and each new feature would need it again |
 | **Split times and CSV export** | Media | Useful for detailed reports, but every result and standing can already be read on the pages |
 | **Individual and team time trials** | Organiser, commissaire | Riders start separately, so the live view, the simulator and the timing rules all need different logic |
 

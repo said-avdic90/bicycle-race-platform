@@ -224,4 +224,4 @@ The tour includes riders who have abandoned and a close general classification, 
 
 ## 10. Not in the MVP
 
-Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, photos, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, photos, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
