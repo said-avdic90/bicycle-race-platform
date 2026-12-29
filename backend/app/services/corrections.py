@@ -7,12 +7,13 @@ from sqlalchemy.orm import Session
 
 from app.domain.classifications import StageData
 from app.domain.corrections import correct_result, move_in_order, put_back, put_back_in_order
+from app.domain.race_results import leave_out
 from app.domain.stage_results import InvalidFinishOrderError, StageResultData
 from app.domain.types import ResultStatus, StageState
 from app.models import Stage, StageResult, Waypoint, WaypointResult
 from app.services.decisions import Decision, LoggedValue, log_decision
 from app.services.errors import ConflictError, InvalidRequestError, NotFoundError
-from app.services.results import load_results, saved_results
+from app.services.results import find_absent_riders, load_results, saved_results
 from app.services.stage_control import check_version, lock_stage, mark_changed
 
 
@@ -25,7 +26,7 @@ def correct_stage_result(
     """
     check_content(corrected)
     stage = lock_for_correction(session, stage_id, decision)
-    counted = load_results(session, stage.edition)[stage.id].results
+    counted = load_correctable(session, stage).results
     old = find_result(counted, corrected.entry_id)
     try:
         results = correct_result(counted, corrected)
@@ -60,7 +61,7 @@ def correct_waypoint(
     if stage_id is None:
         raise NotFoundError("This sprint or climb does not exist.")
     stage = lock_for_correction(session, stage_id, decision)
-    counted = load_results(session, stage.edition)[stage.id]
+    counted = load_correctable(session, stage)
     find_result(counted.results, entry_id)
 
     counted_order = waypoint_order(stage, counted, waypoint_id)
@@ -106,6 +107,12 @@ def lock_for_correction(session: Session, stage_id: int, decision: Decision) -> 
         raise ConflictError("A result can be corrected only after the finish.")
     check_version(stage, decision.version)
     return stage
+
+
+def load_correctable(session: Session, stage: Stage) -> StageData:
+    """The result that counts, without riders who did not ride the stage (RES-9)."""
+    counted = load_results(session, stage.edition)[stage.id]
+    return leave_out(counted, find_absent_riders(stage, counted))
 
 
 def find_result(results: Iterable[StageResultData], entry_id: int) -> StageResultData:

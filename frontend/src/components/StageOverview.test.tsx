@@ -3,8 +3,8 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 
-import type { Decision, Preview } from "../api/decisions";
-import type { EntrySummary, StageDetails } from "../api/races";
+import type { Decision, Preview, ProvisionalReview } from "../api/decisions";
+import type { EntrySummary, ResultRow, StageDetails } from "../api/races";
 import type { Role } from "../api/session";
 import { StageOverview } from "./StageOverview";
 
@@ -42,11 +42,19 @@ const RIDER: EntrySummary = {
   team_id: 2,
   team_name: "Test Team",
 };
-const REVIEW = {
+const REVIEW: ProvisionalReview = {
   results: [
     { entry: RIDER, status: "FINISHED", position: 1, time_seconds: 14_591, gap_seconds: 0 },
   ],
   waypoints: [{ id: 4, kind: "sprint", category: null, kilometre: 28.5, places: [] }],
+  absent_entry_ids: [],
+};
+const ABSENT_RIDER: ResultRow = {
+  entry: { ...RIDER, id: 9, rider_name: "Absent Rider" },
+  status: "DNS",
+  position: null,
+  time_seconds: null,
+  gap_seconds: null,
 };
 const NOTHING = { state: null, status: null, position: null, time_seconds: null };
 const REOPENING: Decision = {
@@ -82,11 +90,11 @@ const PREVIEW: Preview = {
   leaving: [{ entry: { ...RIDER, id: 8, rider_name: "Leaving Rider" }, old_position: 1 }],
 };
 
-function render(role: Role, changes: Partial<StageDetails> = {}): string {
+function render(role: Role, changes: Partial<StageDetails> = {}, review = REVIEW): string {
   const queryClient = new QueryClient();
   queryClient.setQueryData(["session"], { account: { id: 1, name: "Test User", role } });
   queryClient.setQueryData(["stage", "5"], { ...LIVE_STAGE, ...changes });
-  queryClient.setQueryData(["provisional", 5, 1], REVIEW);
+  queryClient.setQueryData(["provisional", 5, 1], review);
   queryClient.setQueryData(["decisions", 5, 1], [NEW_PLACE, DISQUALIFICATION, REOPENING]);
   queryClient.setQueryData(["preview", 5, 1], PREVIEW);
   const page = renderToString(
@@ -135,6 +143,15 @@ it("lets a commissaire correct the result and see the effect before confirming i
   expect(page).toContain("compared with those after stage 4");
   expect(page).toContain("Up from</span> 3");
   expect(page).toContain("Leaving Rider (was 1)");
+});
+
+it("offers no correction for a rider who did not ride the stage", () => {
+  const results = [...REVIEW.results, ABSENT_RIDER];
+  const page = render("commissaire", PROVISIONAL, { ...REVIEW, results, absent_entry_ids: [9] });
+
+  expect(page).toContain("Did not start");
+  expect(page).toContain('aria-label="Correct Test Rider"');
+  expect(page).not.toContain('aria-label="Correct Absent Rider"');
 });
 
 it("says when the confirmation does not change the standings yet", () => {

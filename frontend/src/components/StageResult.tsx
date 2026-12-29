@@ -55,8 +55,8 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
   if (provisional.isLoadingError) {
     return <ErrorMessage error={provisional.error} />;
   }
-  const { results, waypoints } = provisional.data;
-  const riders = results.map((row) => row.entry);
+  const { results, waypoints, absent_entry_ids: absentIds } = provisional.data;
+  const riders = results.map((row) => row.entry).filter((entry) => !absentIds.includes(entry.id));
   return (
     <>
       <h2 className="text-xl font-semibold">Unofficial result</h2>
@@ -64,7 +64,7 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
         Only media and commissaires see all of it before it is confirmed.
       </p>
       {canCorrect ? (
-        <CorrectableResult stage={stage} results={results} />
+        <CorrectableResult stage={stage} results={results} absentIds={absentIds} />
       ) : (
         <FullResult results={results} />
       )}
@@ -81,24 +81,33 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
   );
 }
 
-function CorrectableResult({ stage, results }: { stage: StageDetails; results: ResultRow[] }) {
+interface CorrectableResultProps {
+  stage: StageDetails;
+  results: ResultRow[];
+  /** Riders who did not ride the stage have nothing to correct. */
+  absentIds: number[];
+}
+
+function CorrectableResult({ stage, results, absentIds }: CorrectableResultProps) {
   const [openEntryId, setOpenEntryId] = useState<number | null>(null);
   const close = () => setOpenEntryId(null);
 
   return (
     <FullResult
       results={results}
-      action={({ entry }) => (
-        <button
-          type="button"
-          className="button-link"
-          aria-label={`Correct ${entry.rider_name}`}
-          aria-expanded={entry.id === openEntryId}
-          onClick={() => setOpenEntryId(entry.id === openEntryId ? null : entry.id)}
-        >
-          Correct
-        </button>
-      )}
+      action={({ entry }) =>
+        !absentIds.includes(entry.id) && (
+          <button
+            type="button"
+            className="button-link"
+            aria-label={`Correct ${entry.rider_name}`}
+            aria-expanded={entry.id === openEntryId}
+            onClick={() => setOpenEntryId(entry.id === openEntryId ? null : entry.id)}
+          >
+            Correct
+          </button>
+        )
+      }
       details={(row) =>
         row.entry.id === openEntryId && <ResultCorrection stage={stage} row={row} onClose={close} />
       }

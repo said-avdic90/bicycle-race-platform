@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.domain.classifications import StageData, WaypointData
-from app.domain.race_results import RiddenStage, results_that_count
+from app.domain.race_results import RiddenStage, entry_ids_of, results_that_count
 from app.domain.stage_results import StageResultData
 from app.domain.types import ResultStatus, StageState
 from app.models import Edition, Stage, Waypoint
@@ -30,13 +30,16 @@ def load_results(
         )
     ).all()
     counted = results_that_count(
-        RiddenStage(
-            saved_results(stage),
-            left_the_race=find_riders_who_left(
-                stage, is_official=stage.state is StageState.OFFICIAL or stage is confirmed
-            ),
-        )
-        for stage in stages
+        (
+            RiddenStage(
+                saved_results(stage),
+                left_the_race=find_riders_who_left(
+                    stage, is_official=stage.state is StageState.OFFICIAL or stage is confirmed
+                ),
+            )
+            for stage in stages
+        ),
+        start_list={entry.id for entry in edition.entries},
     )
     return {stage.id: data for stage, data in zip(stages, counted, strict=True)}
 
@@ -47,6 +50,11 @@ def find_riders_who_left(stage: Stage, *, is_official: bool) -> set[int]:
         for result in stage.results
         if (result.status is not ResultStatus.FINISHED if is_official else result.was_out)
     }
+
+
+def find_absent_riders(stage: Stage, counted: StageData) -> set[int]:
+    """Riders who did not ride the stage and only have a status there (RES-9)."""
+    return entry_ids_of(counted) - entry_ids_of(saved_results(stage))
 
 
 def load_official_results(session: Session, edition: Edition) -> list[tuple[Stage, StageData]]:

@@ -463,6 +463,91 @@ def test_RES_8_only_riders_who_finished_every_stage_start_the_next_one(
     assert starters(tour.stages[3]) == {entry_id(tour, "A")}
 
 
+def ride_third_stage_without_c(session: Session, tour: Edition, state: StageState) -> Stage:
+    third = tour.stages[2]
+    add_results(session, tour, 3, ("A", FOUR_HOURS), ("B", FOUR_HOURS + 5))
+    third.state = state
+    session.flush()
+    return third
+
+
+def give_c_a_place_on_second_stage(commissaire: TestClient, tour: Edition) -> None:
+    second = tour.stages[1]
+    assert reopen(commissaire, second) == 204
+    assert correct(commissaire, second, "C", time=FOUR_HOURS + 30) == 204
+    assert confirm(commissaire, second) == 204
+
+
+def exit_of_c(browser: TestClient, edition: Edition) -> tuple[int | None, str | None]:
+    start_list = browser.get(f"/api/v1/editions/{edition.id}").json()["start_list"]
+    [row] = [row for row in start_list if row["entry"]["rider_name"] == "C"]
+    return row["left_on_stage"], row["left_with_status"]
+
+
+def test_RES_9_rider_who_is_back_did_not_start_the_first_missed_stage(
+    commissaire: TestClient, fan: TestClient, session: Session, tour: Edition
+) -> None:
+    second = tour.stages[1]
+    third = ride_third_stage_without_c(session, tour, OFFICIAL)
+    standings_before = standings(fan, tour)
+    assert exit_of_c(fan, tour) == (2, "DNF")
+    assert public_order(fan, third) == [("A", 1), ("B", 2)]
+
+    # Nobody sees it before the confirmation.
+    reopen(commissaire, second)
+    correct(commissaire, second, "C", time=FOUR_HOURS + 30)
+    assert public_order(fan, third) == [("A", 1), ("B", 2)]
+    confirm(commissaire, second)
+
+    assert public_order(fan, second) == [("B", 1), ("A", 2), ("C", 3)]
+    assert public_order(fan, third) == [("A", 1), ("B", 2), ("C", "DNS")]
+    assert exit_of_c(fan, tour) == (3, "DNS")
+    # C is in the general classification only after finishing every stage, so it stays the same.
+    assert standings(fan, tour)["general"] == standings_before["general"]
+    rider_id = next(entry.rider_id for entry in tour.entries if entry.rider.name == "C")
+    [race] = fan.get(f"/api/v1/riders/{rider_id}").json()["races"]
+    assert [stage["status"] for stage in race["stages"]] == ["FINISHED", "FINISHED", "DNS"]
+
+    # The status goes away together with the place on the second stage.
+    reopen(commissaire, second)
+    correct(commissaire, second, "C", "DNF")
+    confirm(commissaire, second)
+    assert public_order(fan, third) == [("A", 1), ("B", 2)]
+    assert exit_of_c(fan, tour) == (2, "DNF")
+
+
+def test_RES_9_rider_who_did_not_ride_has_nothing_to_correct(
+    commissaire: TestClient, session: Session, tour: Edition
+) -> None:
+    third = ride_third_stage_without_c(session, tour, PROVISIONAL)
+    sprint = add_sprint(session, third, "A")
+    give_c_a_place_on_second_stage(commissaire, tour)
+
+    provisional = commissaire.get(f"/api/v1/stages/{third.id}/provisional").json()
+    assert provisional["absent_entry_ids"] == [entry_id(tour, "C")]
+    assert correct(commissaire, third, "C", time=FOUR_HOURS) == 404
+    assert place_at(commissaire, sprint, third, "C", 1) == 404
+
+    # The others can still be corrected, also to the same status.
+    assert correct(commissaire, third, "B", "DNS") == 204
+    assert provisional_order(commissaire, third) == [("A", 1), ("B", "DNS"), ("C", "DNS")]
+    provisional = commissaire.get(f"/api/v1/stages/{third.id}/provisional").json()
+    assert provisional["absent_entry_ids"] == [entry_id(tour, "C")]
+    assert correct(commissaire, third, "B", time=FOUR_HOURS + 5) == 204
+
+
+def test_RES_9_status_stays_while_the_missed_stage_is_reopened(
+    commissaire: TestClient, fan: TestClient, session: Session, tour: Edition
+) -> None:
+    third = ride_third_stage_without_c(session, tour, OFFICIAL)
+    give_c_a_place_on_second_stage(commissaire, tour)
+
+    assert reopen(commissaire, third) == 204
+    assert provisional_order(commissaire, third) == [("A", 1), ("B", 2), ("C", "DNS")]
+    assert confirm(commissaire, third) == 204
+    assert public_order(fan, third) == [("A", 1), ("B", 2), ("C", "DNS")]
+
+
 def test_events_can_still_change_after_a_correction_of_an_earlier_stage(
     commissaire: TestClient, time: CurrentTime, stage: Stage
 ) -> None:

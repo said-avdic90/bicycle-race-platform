@@ -1,6 +1,6 @@
 """What a commissaire decides about a whole result, and the log that keeps every decision."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TypedDict
@@ -13,7 +13,7 @@ from app.domain.types import ResultStatus, StageState
 from app.models import DecisionLog, Stage, StageResult
 from app.services.editions import find_stage
 from app.services.errors import ConflictError, InvalidRequestError, NotFoundError
-from app.services.results import load_results
+from app.services.results import find_absent_riders, load_results
 from app.services.stage_control import check_version, lock_stage, mark_changed
 
 
@@ -41,6 +41,8 @@ class LoggedValue(TypedDict, total=False):
 class ProvisionalResult:
     stage: Stage
     results: StageData
+    # Riders who did not ride the stage, so they have nothing to correct (RES-9).
+    absent_riders: Collection[int]
 
 
 @dataclass(frozen=True)
@@ -54,7 +56,8 @@ def find_provisional_result(session: Session, stage_id: int) -> ProvisionalResul
     stage = find_stage(session, stage_id)
     if stage.state is not StageState.PROVISIONAL:
         raise NotFoundError("This stage has no provisional result.")
-    return ProvisionalResult(stage, load_results(session, stage.edition)[stage.id])
+    results = load_results(session, stage.edition)[stage.id]
+    return ProvisionalResult(stage, results, find_absent_riders(stage, results))
 
 
 def find_decisions(session: Session, stage_id: int) -> DecisionHistory:

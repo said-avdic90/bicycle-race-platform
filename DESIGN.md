@@ -112,7 +112,7 @@ erDiagram
 **Key decisions**
 
 - **Results belong to the entry, not to the rider.** When a rider changes teams, old results still show the right team.
-- **Standings are calculated, never entered.** Correcting one stage immediately corrects every standing after it, and a rider disqualified afterwards no longer counts on later stages.
+- **Standings are calculated, never entered.** Correcting one stage immediately corrects every standing after it, and a rider disqualified afterwards no longer counts on later stages. A rider who gets back into the race is shown as not started (DNS) on the first stage they missed.
 - **The simulator measures, the commissaire records and decides.** Recording an abandon sets the rider's status to DNF and removes them from the race on the road. Other live events never affect the standings.
 - **A race is a draft until the organiser publishes it.** Only its organiser can see a draft.
 - **A stage moves through four states:** scheduled → live → provisional → official. Public standings count official stages only. Reopening an official stage returns it to provisional.

@@ -97,6 +97,7 @@ def test_COR_1_place_at_a_sprint_must_exist(position: int) -> None:
 
 
 SPRINT = WaypointData(WaypointKind.SPRINT, None, (B, A, C))
+SPRINT_WITHOUT_B = WaypointData(WaypointKind.SPRINT, None, (A, C))
 
 
 def test_RES_8_rider_who_left_does_not_count_on_later_stages() -> None:
@@ -104,7 +105,8 @@ def test_RES_8_rider_who_left_does_not_count_on_later_stages() -> None:
     later = StageData((finished(B, 1, 90), finished(A, 2, 95), finished(C, 3, 95)), (SPRINT,))
 
     first, second, third = results_that_count(
-        [RiddenStage(disqualified, {B}), RiddenStage(later, set()), RiddenStage(later, set())]
+        [RiddenStage(disqualified, {B}), RiddenStage(later, set()), RiddenStage(later, set())],
+        start_list={A, B, C},
     )
 
     assert first == disqualified
@@ -118,10 +120,26 @@ def test_RES_8_provisional_result_does_not_change_later_stages() -> None:
     later = StageData((finished(B, 1, 90), finished(A, 2, 95)))
 
     _, second = results_that_count(
-        [RiddenStage(disqualified, left_the_race=set()), RiddenStage(later, left_the_race=set())]
+        [RiddenStage(disqualified, left_the_race=set()), RiddenStage(later, left_the_race=set())],
+        start_list={A, B},
     )
 
     assert second == later
+
+
+def test_RES_9_only_the_first_missed_stage_gets_a_status() -> None:
+    everyone = StageData((finished(A, 1, 100), finished(B, 2, 100), finished(C, 3, 105)))
+    without_b = StageData((finished(A, 1, 90), finished(C, 2, 95)), (SPRINT_WITHOUT_B,))
+
+    first, second, third = results_that_count(
+        [RiddenStage(stage, left_the_race=set()) for stage in (everyone, without_b, without_b)],
+        start_list={A, B, C},
+    )
+
+    assert first == everyone
+    assert second.results == (*without_b.results, StageResultData(B, ResultStatus.DNS))
+    assert second.waypoints == without_b.waypoints
+    assert third == without_b
 
 
 @pytest.mark.parametrize(

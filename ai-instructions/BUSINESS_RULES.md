@@ -111,6 +111,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RES-6** The order at a sprint or climb changes only if the commissaire corrects it, or if a rider no longer counts on that stage (RES-8).
 - **RES-7** The commissaire decides on OTL and DSQ. The system never sets them by itself.
 - **RES-8** A rider with any status other than FINISHED does not take part in later stages. If a correction gives a rider such a status after later stages were ridden, their results, sprints and climbs on those stages stop counting once the corrected stage is official, and the others move up. Nothing is deleted, so they count again if the status is corrected back. While a stage is reopened, later stages count as they did before the reopening.
+- **RES-9** If a correction gives a rider the status FINISHED after later stages were ridden without them, the rider gets DNS on the first stage they missed, once the corrected stage is official, and takes no part in the stages after it. The system sets this DNS itself. It cannot be corrected, because the rider did not ride, and it goes away if the earlier status is corrected back.
 
 ## 6. Classifications
 

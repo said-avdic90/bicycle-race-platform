@@ -8,6 +8,7 @@ import type { components } from "./schema";
 type Schemas = components["schemas"];
 export type Decision = Schemas["DecisionDetails"];
 export type Preview = Schemas["PreviewDetails"];
+export type ProvisionalReview = Schemas["ProvisionalResultDetails"];
 type ResultCorrection = Omit<Schemas["ResultCorrection"], "version">;
 type WaypointCorrection = Omit<Schemas["WaypointCorrection"], "version">;
 

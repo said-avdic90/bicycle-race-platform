@@ -1066,6 +1066,8 @@ export interface components {
             results: components["schemas"]["ResultRow"][];
             /** Waypoints */
             waypoints: components["schemas"]["WaypointDetails"][];
+            /** Absent Entry Ids */
+            absent_entry_ids: number[];
         };
         /** RaceForm */
         RaceForm: {

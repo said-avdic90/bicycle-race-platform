@@ -38,6 +38,8 @@ can_decide = Depends(require(Permission.CONFIRM_AND_REOPEN_STAGES))
 class ProvisionalResultDetails(BaseModel):
     results: list[ResultRow]
     waypoints: list[WaypointDetails]
+    # Riders in the results who did not ride the stage. There is nothing to correct for them.
+    absent_entry_ids: list[int]
 
 
 class DecisionValue(BaseModel):
@@ -85,6 +87,7 @@ def get_provisional_result(stage_id: int, session: DatabaseSession) -> Provision
     return ProvisionalResultDetails(
         results=result_rows(provisional.results.results, entries),
         waypoints=waypoint_details(provisional.stage, provisional.results, entries),
+        absent_entry_ids=sorted(provisional.absent_riders),
     )
 
 
