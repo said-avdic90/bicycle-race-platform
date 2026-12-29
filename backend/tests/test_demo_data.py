@@ -20,6 +20,7 @@ from app.domain.types import LiveEventKind, RaceType, ResultStatus, RiderType, R
 from app.models import (
     Account,
     Base,
+    DecisionLog,
     Edition,
     Entry,
     LiveEvent,
@@ -208,6 +209,15 @@ def test_official_results_follow_the_rules(demo: Session) -> None:
         # Nobody is missing, and nobody rides after leaving the race (RES-8).
         starters = {starter.entry_id for starter in find_starters(demo, stage)}
         assert {result.entry_id for result in results} == starters
+
+
+def test_COR_5_every_official_result_was_confirmed_by_a_commissaire(demo: Session) -> None:
+    official = demo.scalars(select(Stage).where(Stage.state == OFFICIAL)).all()
+    decisions = demo.scalars(select(DecisionLog)).all()
+
+    assert {decision.stage_id for decision in decisions} == {stage.id for stage in official}
+    assert len(decisions) == len(official)
+    assert {decision.commissaire.role for decision in decisions} == {Role.COMMISSAIRE}
 
 
 def test_LIVE_6_riders_without_a_finish_have_an_abandon_event(demo: Session) -> None:

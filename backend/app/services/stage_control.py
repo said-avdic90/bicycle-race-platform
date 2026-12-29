@@ -49,8 +49,7 @@ def change_clock(
     stage = lock_stage(session, stage_id)
     if stage.state is not StageState.LIVE:
         raise ConflictError("This stage is not live.")
-    if stage.version != version:
-        raise ConflictError("Someone else has just changed this stage. Check it and try again.")
+    check_version(stage, version)
 
     clock = stage_clock(stage).change_speed(speed, now)
     set_clock(stage, clock.start(now) if is_running else clock.pause(now))
@@ -83,6 +82,12 @@ def lock_stage(session: Session, stage_id: int) -> Stage:
     # What was read before the lock may be old by now.
     session.expire_all()
     return find_stage(session, stage_id)
+
+
+def check_version(stage: Stage, version: int) -> None:
+    """Refuse a change that is based on an old state of the stage."""
+    if stage.version != version:
+        raise ConflictError("Someone else has just changed this stage. Check it and try again.")
 
 
 def stage_clock(stage: Stage) -> StageClock:

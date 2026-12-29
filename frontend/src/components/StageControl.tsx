@@ -1,6 +1,6 @@
 import type { LiveDetails, StageDetails } from "../api/races";
 import { type Speed, useChangeClock, useStartStage } from "../api/stageControl";
-import { ControlPanel } from "./ControlPanel";
+import { ControlPanel, ControlProblem } from "./ControlPanel";
 
 const SPEEDS: Speed[] = [1, 10, 30, 60];
 
@@ -29,7 +29,7 @@ function StartControl({ stage }: { stage: StageDetails }) {
           Start the stage
         </button>
       )}
-      <Problem error={start.error} />
+      <ControlProblem error={start.error} />
     </ControlPanel>
   );
 }
@@ -66,17 +66,7 @@ function ClockControl({ stage, clock }: { stage: StageDetails; clock: LiveDetail
           ))}
         </fieldset>
       </div>
-      <Problem error={changeClock.error} />
+      <ControlProblem error={changeClock.error} />
     </ControlPanel>
-  );
-}
-
-function Problem({ error }: { error: Error | null }) {
-  return (
-    error && (
-      <p role="alert" className="mt-3 text-red-900">
-        {error.message}
-      </p>
-    )
   );
 }

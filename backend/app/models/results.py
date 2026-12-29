@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.types import LiveEventKind, ResultStatus
 from app.models.base import Base, Kilometres, PrimaryKey
+from app.models.people import Account
 
 
 class StageResult(Base):
@@ -82,15 +83,22 @@ class DecisionLog(Base):
     __table_args__ = (
         CheckConstraint("num_nonnulls(entry_id, waypoint_id) <= 1", name="one_subject"),
         CheckConstraint("trim(reason) <> ''", name="reason"),
+        CheckConstraint(
+            "reason IS NOT NULL OR (new_value ->> 'state') IS NOT DISTINCT FROM 'official'",
+            name="only_confirmation_without_reason",
+        ),
     )
 
     id: Mapped[PrimaryKey]
     stage_id: Mapped[int] = mapped_column(ForeignKey("stage.id"), index=True)
-    # The corrected rider or the corrected sprint or climb. Both are empty for a reopening.
+    # The corrected rider or the corrected sprint or climb. Both are empty for a confirmation
+    # or a reopening.
     entry_id: Mapped[int | None] = mapped_column(ForeignKey("entry.id"))
     waypoint_id: Mapped[int | None] = mapped_column(ForeignKey("waypoint.id"))
     commissaire_id: Mapped[int] = mapped_column(ForeignKey("account.id"))
     decided_at: Mapped[datetime]
     old_value: Mapped[dict[str, Any]] = mapped_column(JSONB)
     new_value: Mapped[dict[str, Any]] = mapped_column(JSONB)
-    reason: Mapped[str]
+    reason: Mapped[str | None]
+
+    commissaire: Mapped[Account] = relationship()

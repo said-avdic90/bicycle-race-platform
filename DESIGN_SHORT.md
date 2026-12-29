@@ -65,7 +65,7 @@ Race → Edition (one year)
 - **A one-day classic is an edition with one stage.**
 - **Results belong to the entry,** so a later transfer does not change old results.
 - **Standings are calculated, never entered.** They count official stages only.
-- **The simulator measures, the commissaire records and decides.** Every decision is logged with its reason.
+- **The simulator measures, the commissaire records and decides.** Every decision is logged, and corrections and reopenings need a reason.
 - **Abandons are result statuses:** DNS, DNF, OTL and DSQ.
 
 | Classification | How it is calculated |

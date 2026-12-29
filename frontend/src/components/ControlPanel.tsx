@@ -12,3 +12,14 @@ export function ControlPanel({ title, children }: { title: string; children: Rea
     </section>
   );
 }
+
+/** Why the server refused the last action. */
+export function ControlProblem({ error }: { error: Error | null }) {
+  return (
+    error && (
+      <p role="alert" className="mt-3 text-red-900">
+        {error.message}
+      </p>
+    )
+  );
+}

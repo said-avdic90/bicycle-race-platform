@@ -9,46 +9,25 @@ from app.api.schemas import (
     EntrySummary,
     GapRow,
     RaceProgress,
+    ResultRow,
     StageSummary,
+    WaypointDetails,
     gap_rows,
     race_progress,
+    result_rows,
     summarise_entries,
+    waypoint_details,
 )
 from app.domain.live_race import GroupKind, RiderGap
 from app.domain.permissions import Permission
-from app.domain.scoring import waypoint_points
-from app.domain.types import ClockSpeed, LiveEventKind, RaceType, ResultStatus, WaypointKind
-from app.models import Stage, Waypoint
+from app.domain.types import ClockSpeed, LiveEventKind, RaceType
+from app.models import Stage
 from app.services.live_stage import LiveRace
 from app.services.stage_control import change_clock, start_stage
 from app.services.stages import find_stage_overview
 
 router = APIRouter(dependencies=[Depends(require(Permission.SEE_RACES)), Depends(finish_stages)])
 can_run_stages = Depends(require(Permission.RUN_STAGES))
-
-
-class ResultRow(BaseModel):
-    entry: EntrySummary
-    status: ResultStatus
-    # All three are empty for a rider who has no position on the stage.
-    position: int | None
-    time_seconds: int | None
-    gap_seconds: int | None
-
-
-class WaypointPlace(BaseModel):
-    position: int
-    entry: EntrySummary
-    points: int
-
-
-class WaypointDetails(BaseModel):
-    id: int
-    kind: WaypointKind
-    category: int | None
-    kilometre: float
-    # The places that earn points.
-    places: list[WaypointPlace]
 
 
 class GroupDetails(BaseModel):
@@ -118,26 +97,8 @@ def get_stage(stage_id: int, session: DatabaseSession, now: CurrentTime) -> Stag
         edition_name=stage.edition.race.name,
         edition_year=stage.edition.year,
         edition_type=stage.edition.race.type,
-        waypoints=[
-            WaypointDetails(
-                id=waypoint.id,
-                kind=waypoint.kind,
-                category=waypoint.category,
-                kilometre=waypoint.kilometre,
-                places=waypoint_places(waypoint, entries) if overview.is_official else [],
-            )
-            for waypoint in stage.waypoints
-        ],
-        results=[
-            ResultRow(
-                entry=entries[result.entry_id],
-                status=result.status,
-                position=result.position,
-                time_seconds=result.time_seconds,
-                gap_seconds=overview.gaps.get(result.entry_id),
-            )
-            for result in (stage.results if overview.is_official else [])
-        ],
+        waypoints=waypoint_details(stage, entries, with_places=overview.is_official),
+        results=result_rows(stage, overview.gaps, entries) if overview.is_official else [],
         start_problem=overview.start_problem,
         top_ten=gap_rows(overview.top_ten, entries),
         live=live_details(stage, overview.live_race, overview.virtual_general, entries)
@@ -177,18 +138,6 @@ def live_details(
         ],
         virtual_general=gap_rows(virtual_general, entries),
     )
-
-
-def waypoint_places(waypoint: Waypoint, entries: dict[int, EntrySummary]) -> list[WaypointPlace]:
-    places = (
-        WaypointPlace(
-            position=result.position,
-            entry=entries[result.entry_id],
-            points=waypoint_points(waypoint.kind, waypoint.category, result.position),
-        )
-        for result in waypoint.results
-    )
-    return [place for place in places if place.points > 0]
 
 
 @router.post(

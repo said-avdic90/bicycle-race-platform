@@ -211,6 +211,74 @@ export interface paths {
         patch: operations["patch_event_api_v1_events__event_id__patch"];
         trace?: never;
     };
+    "/api/v1/stages/{stage_id}/provisional": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Provisional Result */
+        get: operations["get_provisional_result_api_v1_stages__stage_id__provisional_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stages/{stage_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Decisions */
+        get: operations["get_decisions_api_v1_stages__stage_id__decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stages/{stage_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Confirmation */
+        post: operations["post_confirmation_api_v1_stages__stage_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stages/{stage_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Reopening */
+        post: operations["post_reopening_api_v1_stages__stage_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/riders/{rider_id}": {
         parameters: {
             query?: never;
@@ -303,6 +371,27 @@ export interface components {
          * @enum {integer}
          */
         ClockSpeed: 1 | 10 | 30 | 60;
+        /** Confirmation */
+        Confirmation: {
+            /** Version */
+            version: number;
+        };
+        /** DecisionDetails */
+        DecisionDetails: {
+            /** Id */
+            id: number;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Commissaire Name */
+            commissaire_name: string;
+            old_state: components["schemas"]["StageState"];
+            new_state: components["schemas"]["StageState"];
+            /** Reason */
+            reason: string | null;
+        };
         /** DemoUser */
         DemoUser: {
             /** Name */
@@ -498,6 +587,13 @@ export interface components {
             /** Points */
             points: number;
         };
+        /** ProvisionalResultDetails */
+        ProvisionalResultDetails: {
+            /** Results */
+            results: components["schemas"]["ResultRow"][];
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointDetails"][];
+        };
         /**
          * RaceProgress
          * @description Where the first rider is. The page moves them on at this speed until the next answer.
@@ -513,6 +609,13 @@ export interface components {
          * @enum {string}
          */
         RaceType: "multi_stage" | "one_day";
+        /** Reopening */
+        Reopening: {
+            /** Version */
+            version: number;
+            /** Reason */
+            reason: string;
+        };
         /** ResultRow */
         ResultRow: {
             entry: components["schemas"]["EntrySummary"];
@@ -1249,6 +1352,142 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EventChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_provisional_result_api_v1_stages__stage_id__provisional_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvisionalResultDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_decisions_api_v1_stages__stage_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionDetails"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_confirmation_api_v1_stages__stage_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Confirmation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_reopening_api_v1_stages__stage_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage_id: number;
+            };
+            cookie?: {
+                bicycle_race_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reopening"];
             };
         };
         responses: {

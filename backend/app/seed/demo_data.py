@@ -1,6 +1,6 @@
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -23,11 +23,14 @@ from app.models import (
 from app.seed import people
 from app.seed.people import DemoRider
 from app.seed.races import RACES, DemoRace, DemoStage
+from app.services.decisions import change_state
 from app.services.demo_users import DEMO_PASSWORD
 from app.services.passwords import hash_password
 from app.services.simulation import finish_stage
 
 BIB_NUMBERS_PER_TEAM = 10
+# After every stage of the demo has finished.
+CONFIRMATION_TIME = time(18, 0)
 
 
 @dataclass(frozen=True)
@@ -149,6 +152,7 @@ def create_race(session: Session, demo_race: DemoRace, everyone: People, today: 
         )
         if number <= demo_race.official_stages:
             ride_stage(session, stage, demo_stage)
+            confirm_result(session, stage, everyone)
 
 
 def first_day(demo_race: DemoRace, today: date) -> date:
@@ -198,10 +202,19 @@ def create_stage(
 
 
 def ride_stage(session: Session, stage: Stage, demo_stage: DemoStage) -> None:
-    """Let the simulator ride the whole stage and make its result official."""
+    """Let the simulator ride the whole stage."""
     record_events(session, stage, demo_stage)
     finish_stage(session, stage)
-    stage.state = StageState.OFFICIAL
+    stage.state = StageState.PROVISIONAL
+    session.flush()
+
+
+def confirm_result(session: Session, stage: Stage, everyone: People) -> None:
+    commissaire = next(
+        account for account in everyone.accounts.values() if account.role is Role.COMMISSAIRE
+    )
+    evening = datetime.combine(stage.date, CONFIRMATION_TIME, UTC)
+    change_state(session, stage, StageState.OFFICIAL, commissaire.id, evening, reason=None)
     session.flush()
 
 

@@ -7,8 +7,9 @@ from pydantic import BaseModel, ConfigDict
 
 from app.domain.edition_status import EditionStatus
 from app.domain.live_race import RiderGap
-from app.domain.types import RaceType, StageState, StageType
-from app.models import Edition, Entry
+from app.domain.scoring import waypoint_points
+from app.domain.types import RaceType, ResultStatus, StageState, StageType, WaypointKind
+from app.models import Edition, Entry, Stage, Waypoint
 from app.services.editions import edition_status
 from app.services.live_stage import LiveRace
 
@@ -69,6 +70,30 @@ class RaceProgress(BaseModel):
     kilometres_per_second: float
 
 
+class ResultRow(BaseModel):
+    entry: EntrySummary
+    status: ResultStatus
+    # All three are empty for a rider who has no position on the stage.
+    position: int | None
+    time_seconds: int | None
+    gap_seconds: int | None
+
+
+class WaypointPlace(BaseModel):
+    position: int
+    entry: EntrySummary
+    points: int
+
+
+class WaypointDetails(BaseModel):
+    id: int
+    kind: WaypointKind
+    category: int | None
+    kilometre: float
+    # The places that earn points.
+    places: list[WaypointPlace]
+
+
 def summarise_edition(edition: Edition) -> EditionSummary:
     remaining = [stage for stage in edition.stages if stage.state is not StageState.OFFICIAL]
     return EditionSummary(
@@ -110,3 +135,45 @@ def race_progress(live_race: LiveRace) -> RaceProgress:
     return RaceProgress(
         kilometre=live_race.kilometre, kilometres_per_second=live_race.kilometres_per_second
     )
+
+
+def result_rows(
+    stage: Stage, gaps: Mapping[int, int], entries: Mapping[int, EntrySummary]
+) -> list[ResultRow]:
+    return [
+        ResultRow(
+            entry=entries[result.entry_id],
+            status=result.status,
+            position=result.position,
+            time_seconds=result.time_seconds,
+            gap_seconds=gaps.get(result.entry_id),
+        )
+        for result in stage.results
+    ]
+
+
+def waypoint_details(
+    stage: Stage, entries: Mapping[int, EntrySummary], *, with_places: bool = True
+) -> list[WaypointDetails]:
+    return [
+        WaypointDetails(
+            id=waypoint.id,
+            kind=waypoint.kind,
+            category=waypoint.category,
+            kilometre=waypoint.kilometre,
+            places=waypoint_places(waypoint, entries) if with_places else [],
+        )
+        for waypoint in stage.waypoints
+    ]
+
+
+def waypoint_places(waypoint: Waypoint, entries: Mapping[int, EntrySummary]) -> list[WaypointPlace]:
+    places = (
+        WaypointPlace(
+            position=result.position,
+            entry=entries[result.entry_id],
+            points=waypoint_points(waypoint.kind, waypoint.category, result.position),
+        )
+        for result in waypoint.results
+    )
+    return [place for place in places if place.points > 0]

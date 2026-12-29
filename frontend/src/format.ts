@@ -65,6 +65,11 @@ export function formatDate(date: string): string {
   return dateFormat.format(new Date(date));
 }
 
+/** A moment in the time zone of the reader. */
+export function formatDateTime(moment: string): string {
+  return new Date(moment).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+}
+
 export function formatDateRange(start: string, end: string): string {
   return dateFormat.formatRange(new Date(start), new Date(end));
 }

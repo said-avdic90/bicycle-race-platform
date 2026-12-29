@@ -106,7 +106,7 @@ erDiagram
 | **Stage result** | A rider's status, position and time. Status is finished, did not start (DNS), did not finish (DNF), outside the time limit (OTL) or disqualified (DSQ) |
 | **Live event** | An attack, crash, abandon or note entered by the commissaire during the stage, with the kilometre and the riders involved |
 
-**Accounts** sit beside this model. An account has one role and can be linked to a rider or a team. Fans have favourites, and every commissaire decision is kept in a **decision log** with its reason.
+**Accounts** sit beside this model. An account has one role and can be linked to a rider or a team. Fans have favourites, and every commissaire decision is kept in a **decision log**. Corrections and reopenings need a reason, a confirmation does not.
 
 **Key decisions**
 
@@ -202,7 +202,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `stage_result` | Stage, entry, status, position, time |
 | `waypoint_result` | Waypoint, entry, position |
 | `live_event`, `live_event_entry` | Stage, kind, kilometre, note, version. The second table lists the riders involved |
-| `decision_log` | Stage, corrected rider or waypoint, commissaire, time, old value, new value, reason |
+| `decision_log` | Stage, corrected rider or waypoint, commissaire, time, old value, new value, reason. Only a confirmation can be without a reason |
 | `account`, `session` | Name, username, password hash, role, linked rider or team. A session belongs to one account and expires after 7 days |
 | `favourite` | Account, and one rider, team or race |
 

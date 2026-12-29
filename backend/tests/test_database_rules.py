@@ -108,7 +108,7 @@ def finished(data: RaceData, entry: Entry, position: int) -> StageResult:
     )
 
 
-def reopening(data: RaceData, reason: str) -> DecisionLog:
+def reopening(data: RaceData, reason: str | None) -> DecisionLog:
     return DecisionLog(
         stage_id=data.stage.id,
         commissaire_id=data.commissaire.id,
@@ -293,6 +293,23 @@ def test_change_based_on_an_old_stage_version_is_rejected(session: Session, data
 
 def test_COR_3_reason_cannot_be_blank(session: Session, data: RaceData) -> None:
     assert_rejected_by("ck_decision_log_reason", session, reopening(data, reason="  "))
+
+
+def test_COR_5_confirmation_is_logged_without_a_reason(session: Session, data: RaceData) -> None:
+    confirmation = reopening(data, reason=None)
+    confirmation.new_value = {"state": "official"}
+
+    add(session, confirmation)
+
+
+@pytest.mark.parametrize("new_value", [{"state": "provisional"}, {"position": 2}])
+def test_COR_3_other_decisions_need_a_reason(
+    session: Session, data: RaceData, new_value: dict[str, object]
+) -> None:
+    decision = reopening(data, reason=None)
+    decision.new_value = new_value
+
+    assert_rejected_by("ck_decision_log_only_confirmation_without_reason", session, decision)
 
 
 @pytest.mark.parametrize("change", [update(DecisionLog).values(reason="x"), delete(DecisionLog)])

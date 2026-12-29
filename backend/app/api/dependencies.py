@@ -45,6 +45,15 @@ def finish_stages(session: DatabaseSession, now: CurrentTime) -> None:
 CurrentAccount = Annotated[Account | None, Depends(get_current_account)]
 
 
+def get_signed_in_account(account: CurrentAccount) -> Account:
+    if account is None:
+        raise NotSignedInError
+    return account
+
+
+SignedInAccount = Annotated[Account, Depends(get_signed_in_account)]
+
+
 def require(permission: Permission) -> Callable[[Account | None], None]:
     """Let a request through only if the role has the permission (ACC-1)."""
 

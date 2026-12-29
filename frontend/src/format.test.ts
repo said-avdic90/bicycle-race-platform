@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDate, formatDateRange, formatGap, formatProgress, formatStage, formatTime } from "./format";
+import {
+  formatDate,
+  formatDateRange,
+  formatDateTime,
+  formatGap,
+  formatProgress,
+  formatStage,
+  formatTime,
+} from "./format";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -13,6 +21,17 @@ describe("formatDate", () => {
       expect(formatDate("2026-06-12")).toBe("12 June 2026");
     },
   );
+});
+
+describe("formatDateTime", () => {
+  it.each([
+    ["Europe/Sarajevo", "12 June 2026 at 20:00"],
+    ["Pacific/Auckland", "13 June 2026 at 06:00"],
+  ])("shows the time in %s", (timeZone, expected) => {
+    vi.stubEnv("TZ", timeZone);
+
+    expect(formatDateTime("2026-06-12T18:00:00Z")).toBe(expected);
+  });
 });
 
 describe("formatDateRange", () => {

@@ -1,6 +1,16 @@
 from fastapi import FastAPI
 
-from app.api import demo_users, editions, health, home, live_events, profiles, sign_in, stages
+from app.api import (
+    decisions,
+    demo_users,
+    editions,
+    health,
+    home,
+    live_events,
+    profiles,
+    sign_in,
+    stages,
+)
 from app.api.errors import register_error_handlers
 from app.database import create_database_engine, database_url
 
@@ -24,6 +34,7 @@ def create_app(url: str) -> FastAPI:
         editions.router,
         stages.router,
         live_events.router,
+        decisions.router,
         profiles.router,
     ):
         app.include_router(router, prefix=API_PREFIX)

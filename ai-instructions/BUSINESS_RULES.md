@@ -180,9 +180,9 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 
 - **COR-1** A commissaire can correct a rider's status, time and position, and the order at a sprint or climb.
 - **COR-2** Corrections are possible only while the stage is provisional. An official stage must be reopened first.
-- **COR-3** Every correction and every reopening needs a reason.
+- **COR-3** Every correction and every reopening needs a reason. A confirmation does not.
 - **COR-4** The commissaire sees the effect on the general classification before confirming.
-- **COR-5** The decision log records who decided, when, the old and new value, and the reason. Entries cannot be changed or deleted.
+- **COR-5** The decision log records every confirmation, reopening and correction: who decided, when, the old and new value, and the reason if there is one. Entries cannot be changed or deleted.
 - **COR-6** After confirmation, all later standings are recalculated.
 
 ## 9. Demo Data
