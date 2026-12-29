@@ -13,3 +13,4 @@ The order in which I worked on this project, and the main decision at each step.
 7. **Defined the domain model.** Agreed on it through diagrams before writing anything down. I changed three things in the AI's proposal: penalties moved to post-MVP, the commissaire enters live events instead of the simulator, and the live page polls every 10 seconds, with WebSockets planned for later. Live event entry became the 16th MVP feature.
 8. **Added a short design document.** `DESIGN_SHORT.md` summarises `DESIGN.md`, and both are kept in step.
 9. **Moved accounts to post-MVP.** Registration and account management do not help show the race itself, so a script will create 10–20 demo users instead.
+10. **Defined the MVP workflows.** Sketched wireframes for four workflows: organiser, commissaire, fan, and rider with team staff. I moved the whole administrator workflow to post-MVP. That left nobody to assign commissaires, so in the MVP any commissaire can run any published race.
