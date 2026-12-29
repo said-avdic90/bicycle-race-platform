@@ -56,7 +56,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 11 | **Start list** | Organiser | Add a whole team or individual riders | Full |
 | 12 | **My panel** | Rider, team staff | "My races" or "My team": one screen with a different scope | Simple |
 | 13 | **Detailed race view** | Media | Provisional results, commissaire decisions, split times, CSV export | If time allows |
-| 14 | **Sign-in** | Everyone | One-click sign-in with the demo users created by the script | Simple |
+| 14 | **Sign-in** | Everyone | Sign-in with a username and password. To make the demo easier, choosing a demo user fills in the form | Simple |
 
 ### 1.3 Post-MVP Features
 
@@ -152,7 +152,7 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 **3. A fan follows the race**
 
 1. As a guest, see the active race with its live top 10, and upcoming races.
-2. Sign in with a demo user to open everything else.
+2. Choose a demo user, which fills in the sign-in form, and sign in to open everything else.
 3. Follow the live stage: groups, time gaps, events and virtual general classification.
 4. After the finish, see the top 10 marked "Unofficial" while the commissaire reviews the result. Media see the full provisional result.
 5. After confirmation, see the official result and all five classifications, and save favourites.
@@ -203,7 +203,7 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `waypoint_result` | Waypoint, entry, position |
 | `live_event`, `live_event_entry` | Stage, kind, kilometre, note. The second table lists the riders involved |
 | `decision_log` | Stage, corrected rider or waypoint, commissaire, time, old value, new value, reason |
-| `account`, `session` | Name, role, linked rider or team. A session belongs to one account and expires |
+| `account`, `session` | Name, username, password hash, role, linked rider or team. A session belongs to one account and expires after 7 days |
 | `favourite` | Account, and one rider, team or race |
 
 - **Standings are not stored.** They are calculated from official results when someone asks for them.
@@ -254,7 +254,7 @@ REST with JSON under `/api/v1`. TypeScript types for the frontend are generated 
 | **Standings calculated on request** | They are never out of date, and a correction needs no extra work. A 21-stage tour with 176 riders has only about 3,700 results | Every read does some work. With millions of results, standings would be stored when a stage is confirmed |
 | **Polling every 10 seconds** | Simple, reliable and easy to cache. Enough to follow a stage | Updates arrive up to 10 seconds late. WebSockets follow after the MVP |
 | **Session in a secure cookie** | Signing out, and later blocking an account, takes effect immediately. The frontend never handles tokens | One small database lookup per request |
-| **Demo sign-in without a password** | Anyone reviewing the MVP can try every role in one click. Permissions are still checked on the server for every request | Not safe for real use. The full product needs passwords or an external sign-in provider, added together with registration |
+| **Public list of demo users** | It is there only to make the demo easier: anyone reviewing the MVP can try every role without typing. Choosing a user fills in the sign-in form, and the sign-in itself is real: the server checks the password and stores only its hash | Anyone can sign in as any demo user. The full product removes the list and adds registration, while sign-in, sessions and permissions stay the same |
 
 ### 2.6 Scaling and Evolution (Design Only)
 

@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.types import ClockSpeed, RaceType, StageState, StageType, WaypointKind
 from app.models.base import Base, Kilometres, PrimaryKey
@@ -26,6 +26,9 @@ class Edition(Base):
     year: Mapped[int]
     organiser_id: Mapped[int] = mapped_column(ForeignKey("account.id"))
     is_published: Mapped[bool] = mapped_column(default=False)
+
+    race: Mapped[Race] = relationship()
+    stages: Mapped[list["Stage"]] = relationship(order_by="Stage.number")
 
 
 class Stage(Base):

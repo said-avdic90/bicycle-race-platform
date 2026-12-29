@@ -75,6 +75,7 @@ frontend/
 ## 5. Tests
 
 - Backend checks and tests run with `docker compose run --rm --build test`. They use their own PostgreSQL database, never the demo data.
+- Frontend checks and tests run with `npm run lint` and `npm test` in `frontend/`.
 - Every rule about results, classifications and ties has a test named after its ID, for example `test_RES_2_same_group_same_time`.
 - Expected values are worked out by hand, never copied from what the code returned.
 - Permission tests cover every role in the tables of BUSINESS_RULES.md, section 1.
@@ -99,7 +100,7 @@ frontend/
 
 - Keep changes small enough to review in one sitting.
 - When a rule or design decision changes, update the documents in the same step, including DESIGN_SHORT.md.
-- Never put passwords, keys or real personal data in the repository. Demo data is fictional.
+- Never put passwords, keys or real personal data in the repository. Demo data is fictional. The one exception is the shared password of the demo users, which is public on purpose (DEMO-3).
 
 ## 7. Git
 

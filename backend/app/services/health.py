@@ -1,12 +1,6 @@
-from sqlalchemy import Engine, text
-from sqlalchemy.exc import OperationalError
-
-from app.services.errors import DatabaseUnavailableError
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 
-def check_database(engine: Engine) -> None:
-    try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
-    except OperationalError as error:
-        raise DatabaseUnavailableError from error
+def check_database(session: Session) -> None:
+    session.execute(text("SELECT 1"))

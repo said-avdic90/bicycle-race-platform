@@ -5,3 +5,18 @@ class ServiceError(Exception):
 class DatabaseUnavailableError(ServiceError):
     def __init__(self) -> None:
         super().__init__("The database is not available. Try again in a moment.")
+
+
+class NotSignedInError(ServiceError):
+    def __init__(self) -> None:
+        super().__init__("Sign in to continue.")
+
+
+class WrongCredentialsError(ServiceError):
+    def __init__(self) -> None:
+        super().__init__("The username or password is not correct.")
+
+
+class NotAllowedError(ServiceError):
+    def __init__(self) -> None:
+        super().__init__("Your role does not allow this.")

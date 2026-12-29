@@ -1,0 +1,55 @@
+import { Link, Outlet } from "react-router";
+
+import { useSession, useSignOut } from "../api/session";
+import { ROLE_NAMES } from "../format";
+
+export function Layout() {
+  return (
+    <>
+      <header className="bg-slate-900 text-white">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+          <Link to="/" className="text-lg font-semibold">
+            Bicycle Race Platform
+          </Link>
+          <AccountMenu />
+        </div>
+      </header>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <Outlet />
+      </main>
+    </>
+  );
+}
+
+function AccountMenu() {
+  const session = useSession();
+  const signOut = useSignOut();
+
+  if (!session.data) {
+    return null;
+  }
+  const { account } = session.data;
+  if (!account) {
+    return (
+      <Link to="/demo-users" className="underline underline-offset-4">
+        Sign in
+      </Link>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span>
+        {account.name} <span className="text-slate-300">({ROLE_NAMES[account.role]})</span>
+      </span>
+      <button
+        type="button"
+        className="cursor-pointer underline underline-offset-4"
+        disabled={signOut.isPending}
+        onClick={() => signOut.mutate()}
+      >
+        Sign out
+      </button>
+      {signOut.isError && <span role="alert">{signOut.error.message}</span>}
+    </div>
+  );
+}

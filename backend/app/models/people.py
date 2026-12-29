@@ -33,6 +33,8 @@ class Account(Base):
 
     id: Mapped[PrimaryKey]
     name: Mapped[str]
+    username: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
     role: Mapped[Role]
     rider_id: Mapped[int | None] = mapped_column(ForeignKey("rider.id"))
     team_id: Mapped[int | None] = mapped_column(ForeignKey("team.id"))

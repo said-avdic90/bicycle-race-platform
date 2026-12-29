@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
 import pytest
+from factories import make_account
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
@@ -57,8 +58,8 @@ def add[Row: Base](session: Session, row: Row) -> Row:
 
 @pytest.fixture
 def data(session: Session) -> RaceData:
-    organiser = add(session, Account(name="Organiser", role=Role.ORGANISER))
-    commissaire = add(session, Account(name="Commissaire", role=Role.COMMISSAIRE))
+    organiser = add(session, make_account(Role.ORGANISER))
+    commissaire = add(session, make_account(Role.COMMISSAIRE))
     race = add(session, Race(name="Test Tour", type=RaceType.MULTI_STAGE))
     edition = add(session, Edition(race_id=race.id, year=2026, organiser_id=organiser.id))
     stage = add(
@@ -311,17 +312,24 @@ def test_COR_5_decision_cannot_be_changed_or_deleted(
 def test_ACC_6_rider_and_team_staff_accounts_need_a_link(
     session: Session, role: Role, constraint: str
 ) -> None:
-    assert_rejected_by(constraint, session, Account(name="No link", role=role))
+    assert_rejected_by(constraint, session, make_account(role))
 
 
 def test_ACC_6_other_accounts_have_no_link(session: Session, data: RaceData) -> None:
-    fan = Account(name="Fan", role=Role.FAN, team_id=data.team.id)
+    fan = make_account(Role.FAN, team_id=data.team.id)
 
     assert_rejected_by("ck_account_team_link", session, fan)
 
 
+def test_username_is_used_once(session: Session) -> None:
+    first, second = make_account(Role.FAN), make_account(Role.MEDIA)
+    second.username = first.username
+
+    assert_rejected_by("uq_account_username", session, first, second)
+
+
 def test_favourite_is_saved_once(session: Session, data: RaceData) -> None:
-    fan = add(session, Account(name="Fan", role=Role.FAN))
+    fan = add(session, make_account(Role.FAN))
 
     assert_rejected_by(
         "uq_favourite_account_id_rider_id_team_id_race_id",
@@ -332,7 +340,7 @@ def test_favourite_is_saved_once(session: Session, data: RaceData) -> None:
 
 
 def test_favourite_is_one_rider_team_or_race(session: Session, data: RaceData) -> None:
-    fan = add(session, Account(name="Fan", role=Role.FAN))
+    fan = add(session, make_account(Role.FAN))
     both = Favourite(account_id=fan.id, race_id=data.race.id, team_id=data.team.id)
 
     assert_rejected_by("ck_favourite_one_target", session, both)

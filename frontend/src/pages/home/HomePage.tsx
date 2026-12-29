@@ -1,35 +1,76 @@
-import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
 
-import { fetchHealth } from "../../api/health";
+import { type EditionSummary, useHome } from "../../api/home";
+import { useSession } from "../../api/session";
+import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { EditionCard } from "./EditionCard";
 
 export function HomePage() {
+  const home = useHome();
+
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">Bicycle Race Platform</h1>
-      <SystemStatus />
-    </main>
+    <>
+      <h1 className="text-3xl font-semibold">Races</h1>
+      <GuestInvitation />
+      {home.isPending && <LoadingMessage>Loading races…</LoadingMessage>}
+      {home.isError && (
+        <div className="mt-6">
+          <ErrorMessage error={home.error} />
+        </div>
+      )}
+      {home.isSuccess && (
+        <>
+          <EditionList
+            title="Active"
+            editions={home.data.active}
+            emptyText="No race is running at the moment."
+          />
+          <EditionList
+            title="Upcoming"
+            editions={home.data.upcoming}
+            emptyText="No races are planned yet."
+          />
+        </>
+      )}
+    </>
   );
 }
 
-function SystemStatus() {
-  const health = useQuery({ queryKey: ["health"], queryFn: fetchHealth });
+function GuestInvitation() {
+  const session = useSession();
 
-  if (health.isPending) {
-    return <p role="status" className="mt-4 text-gray-600">Connecting to the server…</p>;
+  if (!session.data || session.data.account) {
+    return null;
   }
-  if (health.isError) {
-    return (
-      <div role="alert" className="mt-4">
-        <p className="text-red-700">The server is not available.</p>
-        <button
-          type="button"
-          className="mt-3 rounded border border-gray-400 px-4 py-2"
-          onClick={() => health.refetch()}
-        >
-          Try again
-        </button>
-      </div>
-    );
-  }
-  return <p role="status" className="mt-4 text-green-800">The server and the database are ready.</p>;
+  return (
+    <p className="mt-2 text-slate-700">
+      <Link to="/demo-users" className="font-medium underline underline-offset-4">
+        Sign in
+      </Link>{" "}
+      to follow the full race.
+    </p>
+  );
+}
+
+interface EditionListProps {
+  title: string;
+  editions: EditionSummary[];
+  emptyText: string;
+}
+
+function EditionList({ title, editions, emptyText }: EditionListProps) {
+  return (
+    <section className="mt-8" aria-label={title}>
+      <h2 className="mb-3 text-xl font-semibold">{title}</h2>
+      {editions.length === 0 ? (
+        <EmptyMessage>{emptyText}</EmptyMessage>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {editions.map((edition) => (
+            <EditionCard key={edition.id} edition={edition} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }

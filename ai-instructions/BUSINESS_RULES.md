@@ -63,6 +63,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RACE-7** A single rider is added with their current team. A rider without a team cannot be added.
 - **RACE-8** A rider appears once in a start list, and each bib number is used once.
 - **RACE-9** The start list keeps the team a rider had when added. A later transfer does not change it.
+- **RACE-10** A published race is upcoming until its first stage starts, finished when every stage is official, and active in between.
 
 ## 3. Stage Lifecycle
 
@@ -180,7 +181,7 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 
 - **DEMO-1** A script runs automatically on startup and creates the users, teams, riders and races below.
 - **DEMO-2** Running the script again does not create duplicates.
-- **DEMO-3** Users sign in by choosing a demo user. There is no registration.
+- **DEMO-3** Users sign in with a username and password. There is no registration. To make the demo easier, all demo users are listed with one shared password, and choosing one fills in the sign-in form.
 - **DEMO-4** All names, teams and races are fictional.
 
 ### Users

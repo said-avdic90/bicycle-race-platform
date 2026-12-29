@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.api import health
+from app.api import demo_users, health, home, sign_in
 from app.api.errors import register_error_handlers
 from app.database import create_database_engine, database_url
 
@@ -16,7 +16,8 @@ def create_app(url: str) -> FastAPI:
     )
     app.state.engine = create_database_engine(url)
     register_error_handlers(app)
-    app.include_router(health.router, prefix=API_PREFIX)
+    for router in (health.router, home.router, demo_users.router, sign_in.router):
+        app.include_router(router, prefix=API_PREFIX)
     return app
 
 

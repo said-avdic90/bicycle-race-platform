@@ -30,7 +30,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 ### 1.2 MVP Features
 
 - **Full depth:** home page, race list and race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
-- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, sign-in with demo users
+- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, sign-in, with a list of demo users that fills in the form
 - **If time allows:** detailed race view for media
 
 ### 1.3 Post-MVP Features
@@ -82,7 +82,7 @@ Riders who finish in the same group get the same time. A time gap is the differe
 
 1. **Organiser:** creates a race with stages → adds teams and riders → publishes it.
 2. **Commissaire:** starts a stage → records live events → reviews the final result, already filled with the simulator's times → confirms it.
-3. **Fan:** sees the home page as a guest → signs in with a demo user → follows the live stage → sees an unofficial top 10 after the finish → sees the official result once confirmed, and saves favourites.
+3. **Fan:** sees the home page as a guest → chooses a demo user and signs in → follows the live stage → sees an unofficial top 10 after the finish → sees the official result once confirmed, and saves favourites.
 4. **Rider and team staff:** sign in → open "My races" or "My team".
 
 Wireframes for all four are in [docs/wireframes](docs/wireframes).
@@ -125,6 +125,6 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 | **Standings calculated on request** | Never out of date | Stored instead once results reach millions |
 | **Polling every 10 seconds** | Simple, reliable and easy to cache | Up to 10 seconds late |
 | **Session in a secure cookie** | Sign-out takes effect immediately | One lookup per request |
-| **Demo sign-in without a password** | Every role can be tried in one click | Not safe for real use. Passwords come with registration |
+| **Public list of demo users** | Makes the demo easier: it fills in a real sign-in form | Anyone can sign in as any of them. The full product removes the list |
 
 **Scaling (design only).** Viewers of a live stage all ask for the same answer, so a CDN can serve most of them after checking a short-lived signed pass from the API. WebSockets with Redis bring instant updates, and a GPS service can take the simulator's place.

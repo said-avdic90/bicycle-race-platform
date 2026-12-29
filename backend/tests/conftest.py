@@ -5,10 +5,14 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_database_session
 from app.database import create_database_engine
+from app.main import create_app
 
 ALEMBIC_INI = Path(__file__).parents[1] / "alembic.ini"
 
@@ -37,9 +41,25 @@ def engine(test_database_url: str, alembic_config: Config) -> Iterator[Engine]:
 
 @pytest.fixture
 def session(engine: Engine) -> Iterator[Session]:
-    # Nothing is committed, so every test starts with empty tables.
-    with Session(engine) as session:
-        yield session
+    # Everything is undone at the end, even what the code commits, so every test starts with
+    # empty tables.
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+        transaction.rollback()
+
+
+@pytest.fixture
+def app(test_database_url: str, session: Session) -> FastAPI:
+    app = create_app(test_database_url)
+    app.dependency_overrides[get_database_session] = lambda: session
+    return app
+
+
+@pytest.fixture
+def client(app: FastAPI) -> TestClient:
+    return TestClient(app)
 
 
 def recreate_database(url: URL) -> None:
