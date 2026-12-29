@@ -18,10 +18,12 @@ Then open <http://localhost:8080>. The first start takes longer, because Docker 
 
 | To | Run |
 |---|---|
-| Use another port, for example 9000 (macOS and Linux) | `WEB_PORT=9000 docker compose up` |
+| Use another port | Change `WEB_PORT` in [.env](.env), then `docker compose up` |
 | Apply changes in the code | `docker compose up --build` |
 | Stop the app and keep the data | `docker compose down` |
 | Stop the app and delete all its data | `docker compose down --volumes` |
+
+The settings are in [.env](.env). The file contains nothing sensitive and is in the repository on purpose, so that anyone who gets this demo can start it with one command.
 
 The API documentation is at <http://localhost:8080/api/v1/docs>.
 

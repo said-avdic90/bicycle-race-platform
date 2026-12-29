@@ -10,3 +10,5 @@ __pycache__/
 # Node
 node_modules/
 dist/
+
+# .env is left out of this list on purpose. It holds only demo settings and nothing sensitive.

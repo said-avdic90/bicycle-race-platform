@@ -11,4 +11,4 @@ The three rules that matter most:
 
 1. If a rule is missing or unclear, ask. Do not invent one.
 2. Do only the step that was asked for.
-3. Commit only after approval, one piece of work at a time. Never push.
+3. Commit only after approval, one piece of work at a time. Push each approved commit right away.

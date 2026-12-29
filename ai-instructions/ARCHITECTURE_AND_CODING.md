@@ -102,10 +102,11 @@ frontend/
 - Keep changes small enough to review in one sitting.
 - When a rule or design decision changes, update the documents in the same step, including DESIGN_SHORT.md.
 - Never put passwords, keys or real personal data in the repository. Demo data is fictional. The one exception is the shared password of the demo users, which is public on purpose (DEMO-3).
+- Settings are in `.env`. It stays in the repository because this is a demo that is shared for review, so nothing sensitive may ever be added to it.
 
 ## 7. Git
 
 - One commit covers one complete piece of work, and the tests pass.
-- Commit only after approval. Never push.
+- Commit only after approval, and push each approved commit right away. Never push anything else.
 - The message is one short line in the imperative, for example `Add stage confirmation`.
 - Update WORKLOG.md in the same commit when the step is worth recording.
