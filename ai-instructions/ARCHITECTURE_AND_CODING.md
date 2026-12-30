@@ -31,7 +31,7 @@ backend/
   migrations/
   tests/
 frontend/
-  public/        icon of the browser tab
+  public/        icon of the browser tab, flags and placeholder pictures
   src/
     index.css    colors and shared styles
     pages/       one folder per screen

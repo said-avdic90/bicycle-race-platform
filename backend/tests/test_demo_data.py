@@ -23,6 +23,7 @@ from app.domain.types import LiveEventKind, RaceType, ResultStatus, RiderType, R
 from app.models import (
     Account,
     Base,
+    Country,
     DecisionLog,
     Edition,
     Entry,
@@ -143,6 +144,14 @@ def test_DEMO_1_users_teams_and_riders(demo: Session) -> None:
     riders_by_team = Counter(demo.scalars(select(Rider.current_team_id)))
     assert list(riders_by_team.values()) == [8] * 8
     assert row_counts(demo)["favourite"] == 3
+
+
+def test_DEMO_7_every_country_has_riders_and_a_team(demo: Session) -> None:
+    countries = set(demo.scalars(select(Country.code)))
+
+    assert countries == {"BE", "CZ", "ES", "GB", "IT", "SE"}
+    assert set(demo.scalars(select(Rider.country_code))) == countries
+    assert set(demo.scalars(select(Team.country_code))) == countries
 
 
 def test_DEMO_1_rider_and_staff_accounts_belong_to_the_same_two_teams(demo: Session) -> None:

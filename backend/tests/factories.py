@@ -62,7 +62,7 @@ def add_edition(
 
 def add_entries(session: Session, edition: Edition, *names: str, team: str = "Test Team") -> None:
     """Add riders of one team to the start list."""
-    new_team = Team(name=team)
+    new_team = Team(name=team, country_code="BE")
     session.add(new_team)
     session.flush()
     for name in names:
@@ -71,6 +71,7 @@ def add_entries(session: Session, edition: Edition, *names: str, team: str = "Te
             birth_date=date(1996, 1, 1),
             type=RiderType.CLIMBER,
             current_team_id=new_team.id,
+            country_code="CZ",
         )
         session.add(rider)
         session.flush()

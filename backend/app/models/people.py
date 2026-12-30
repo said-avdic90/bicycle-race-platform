@@ -1,10 +1,22 @@
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.types import RiderType, Role
 from app.models.base import Base, PrimaryKey
+
+
+class Country(Base):
+    """The rows come from a migration, because each needs a picture in the frontend."""
+
+    __tablename__ = "country"
+
+    # From ISO 3166, for example BE.
+    code: Mapped[str] = mapped_column(String(2), primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+    # The address of the picture, for example /flags/be.svg.
+    flag: Mapped[str]
 
 
 class Team(Base):
@@ -12,6 +24,9 @@ class Team(Base):
 
     id: Mapped[PrimaryKey]
     name: Mapped[str]
+    country_code: Mapped[str] = mapped_column(ForeignKey("country.code"))
+
+    country: Mapped[Country] = relationship()
 
 
 class Rider(Base):
@@ -22,6 +37,9 @@ class Rider(Base):
     birth_date: Mapped[date]
     type: Mapped[RiderType]
     current_team_id: Mapped[int | None] = mapped_column(ForeignKey("team.id"), index=True)
+    country_code: Mapped[str] = mapped_column(ForeignKey("country.code"))
+
+    country: Mapped[Country] = relationship()
 
 
 class Account(Base):

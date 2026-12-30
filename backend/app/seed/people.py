@@ -5,11 +5,15 @@ from dataclasses import dataclass
 from app.domain.types import RiderType, Role
 
 SPRINTER, CLIMBER, ALL_ROUNDER = RiderType.SPRINTER, RiderType.CLIMBER, RiderType.ALL_ROUNDER
+# Codes of the countries that the migrations create.
+BELGIUM, CZECHIA, GREAT_BRITAIN = "BE", "CZ", "GB"
+ITALY, SPAIN, SWEDEN = "IT", "ES", "SE"
 
 
 @dataclass(frozen=True)
 class DemoRider:
     name: str
+    country: str
     type: RiderType
     # The age they reach in the year of the tour, so the young riders stay young every year.
     age: int
@@ -18,6 +22,7 @@ class DemoRider:
 @dataclass(frozen=True)
 class DemoTeam:
     name: str
+    country: str
     riders: tuple[DemoRider, ...]
 
 
@@ -26,106 +31,114 @@ class DemoTeam:
 TEAMS = (
     DemoTeam(
         "Team Aurora",
+        SWEDEN,
         (
-            DemoRider("Matteo Ferrand", ALL_ROUNDER, 31),
-            DemoRider("Ruben Castellane", CLIMBER, 24),
-            DemoRider("Jonas Lindqvist", ALL_ROUNDER, 28),
-            DemoRider("Tomas Varga", SPRINTER, 27),
-            DemoRider("Felix Brandauer", SPRINTER, 33),
-            DemoRider("Adrien Morvan", ALL_ROUNDER, 26),
-            DemoRider("Iker Zubiarra", CLIMBER, 29),
-            DemoRider("Nils Overgaard", CLIMBER, 22),
+            DemoRider("Matteo Ferrand", BELGIUM, ALL_ROUNDER, 31),
+            DemoRider("Ruben Castellane", BELGIUM, CLIMBER, 24),
+            DemoRider("Jonas Lindqvist", SWEDEN, ALL_ROUNDER, 28),
+            DemoRider("Tomas Varga", CZECHIA, SPRINTER, 27),
+            DemoRider("Felix Brandauer", BELGIUM, SPRINTER, 33),
+            DemoRider("Adrien Morvan", BELGIUM, ALL_ROUNDER, 26),
+            DemoRider("Iker Zubiarra", SPAIN, CLIMBER, 29),
+            DemoRider("Nils Overgaard", SWEDEN, CLIMBER, 22),
         ),
     ),
     DemoTeam(
         "Harbour Cycling",
+        GREAT_BRITAIN,
         (
-            DemoRider("Callum Thorne", SPRINTER, 30),
-            DemoRider("Diego Salvatierra", CLIMBER, 27),
-            DemoRider("Bram Oosterling", SPRINTER, 26),
-            DemoRider("Luca Montefalco", ALL_ROUNDER, 29),
-            DemoRider("Emil Strandvik", ALL_ROUNDER, 22),
-            DemoRider("Pavel Dvorsky", CLIMBER, 32),
-            DemoRider("Owen Fairweather", ALL_ROUNDER, 34),
-            DemoRider("Mateusz Zielonka", CLIMBER, 25),
+            DemoRider("Callum Thorne", GREAT_BRITAIN, SPRINTER, 30),
+            DemoRider("Diego Salvatierra", SPAIN, CLIMBER, 27),
+            DemoRider("Bram Oosterling", BELGIUM, SPRINTER, 26),
+            DemoRider("Luca Montefalco", ITALY, ALL_ROUNDER, 29),
+            DemoRider("Emil Strandvik", SWEDEN, ALL_ROUNDER, 22),
+            DemoRider("Pavel Dvorsky", CZECHIA, CLIMBER, 32),
+            DemoRider("Owen Fairweather", GREAT_BRITAIN, ALL_ROUNDER, 34),
+            DemoRider("Mateusz Zielonka", CZECHIA, CLIMBER, 25),
         ),
     ),
     DemoTeam(
         "Northwind",
+        BELGIUM,
         (
-            DemoRider("Henrik Solvang", ALL_ROUNDER, 30),
-            DemoRider("Andres Quintanar", CLIMBER, 28),
-            DemoRider("Stefan Albrechter", CLIMBER, 31),
-            DemoRider("Joris Daelmans", ALL_ROUNDER, 23),
-            DemoRider("Marek Sobotka", SPRINTER, 29),
-            DemoRider("Gonzalo Peralta", CLIMBER, 26),
-            DemoRider("Rasmus Lykke", SPRINTER, 24),
-            DemoRider("Thibault Marchelle", ALL_ROUNDER, 32),
+            DemoRider("Henrik Solvang", SWEDEN, ALL_ROUNDER, 30),
+            DemoRider("Andres Quintanar", SPAIN, CLIMBER, 28),
+            DemoRider("Stefan Albrechter", BELGIUM, CLIMBER, 31),
+            DemoRider("Joris Daelmans", BELGIUM, ALL_ROUNDER, 23),
+            DemoRider("Marek Sobotka", CZECHIA, SPRINTER, 29),
+            DemoRider("Gonzalo Peralta", SPAIN, CLIMBER, 26),
+            DemoRider("Rasmus Lykke", SWEDEN, SPRINTER, 24),
+            DemoRider("Thibault Marchelle", BELGIUM, ALL_ROUNDER, 32),
         ),
     ),
     DemoTeam(
         "Granite Peak",
+        ITALY,
         (
-            DemoRider("Dario Bellandi", SPRINTER, 28),
-            DemoRider("Finn Achterberg", SPRINTER, 21),
-            DemoRider("Julen Etxarri", CLIMBER, 30),
-            DemoRider("Lukas Steinbacher", CLIMBER, 27),
-            DemoRider("Miguel Tavora", ALL_ROUNDER, 25),
-            DemoRider("Oscar Wennerholm", ALL_ROUNDER, 33),
-            DemoRider("Patrik Novotka", ALL_ROUNDER, 29),
-            DemoRider("Samuel Corrigan", CLIMBER, 26),
+            DemoRider("Dario Bellandi", ITALY, SPRINTER, 28),
+            DemoRider("Finn Achterberg", BELGIUM, SPRINTER, 21),
+            DemoRider("Julen Etxarri", SPAIN, CLIMBER, 30),
+            DemoRider("Lukas Steinbacher", BELGIUM, CLIMBER, 27),
+            DemoRider("Miguel Tavora", SPAIN, ALL_ROUNDER, 25),
+            DemoRider("Oscar Wennerholm", SWEDEN, ALL_ROUNDER, 33),
+            DemoRider("Patrik Novotka", CZECHIA, ALL_ROUNDER, 29),
+            DemoRider("Samuel Corrigan", GREAT_BRITAIN, CLIMBER, 26),
         ),
     ),
     DemoTeam(
         "Red Kite Racing",
+        SPAIN,
         (
-            DemoRider("Toby Ashgrove", SPRINTER, 25),
-            DemoRider("Vincent Delacourt", CLIMBER, 34),
-            DemoRider("Xabier Olabarri", CLIMBER, 28),
-            DemoRider("Anton Rydell", SPRINTER, 31),
-            DemoRider("Bastien Lavergne", ALL_ROUNDER, 27),
-            DemoRider("Carlos Medrano", ALL_ROUNDER, 30),
-            DemoRider("Dominik Kesselring", CLIMBER, 23),
-            DemoRider("Erik Tofteland", ALL_ROUNDER, 26),
+            DemoRider("Toby Ashgrove", GREAT_BRITAIN, SPRINTER, 25),
+            DemoRider("Vincent Delacourt", BELGIUM, CLIMBER, 34),
+            DemoRider("Xabier Olabarri", SPAIN, CLIMBER, 28),
+            DemoRider("Anton Rydell", SWEDEN, SPRINTER, 31),
+            DemoRider("Bastien Lavergne", BELGIUM, ALL_ROUNDER, 27),
+            DemoRider("Carlos Medrano", SPAIN, ALL_ROUNDER, 30),
+            DemoRider("Dominik Kesselring", BELGIUM, CLIMBER, 23),
+            DemoRider("Erik Tofteland", SWEDEN, ALL_ROUNDER, 26),
         ),
     ),
     DemoTeam(
         "Silverline",
+        CZECHIA,
         (
-            DemoRider("Fabio Montereale", CLIMBER, 29),
-            DemoRider("Gregor Pintar", SPRINTER, 32),
-            DemoRider("Hugo Beauvallon", ALL_ROUNDER, 27),
-            DemoRider("Ivan Petrovar", ALL_ROUNDER, 24),
-            DemoRider("Jakub Wisnia", CLIMBER, 30),
-            DemoRider("Kristian Aabye", ALL_ROUNDER, 28),
-            DemoRider("Leo Winterbourne", SPRINTER, 22),
-            DemoRider("Marco Vitalone", CLIMBER, 31),
+            DemoRider("Fabio Montereale", ITALY, CLIMBER, 29),
+            DemoRider("Gregor Pintar", CZECHIA, SPRINTER, 32),
+            DemoRider("Hugo Beauvallon", BELGIUM, ALL_ROUNDER, 27),
+            DemoRider("Ivan Petrovar", CZECHIA, ALL_ROUNDER, 24),
+            DemoRider("Jakub Wisnia", CZECHIA, CLIMBER, 30),
+            DemoRider("Kristian Aabye", SWEDEN, ALL_ROUNDER, 28),
+            DemoRider("Leo Winterbourne", GREAT_BRITAIN, SPRINTER, 22),
+            DemoRider("Marco Vitalone", ITALY, CLIMBER, 31),
         ),
     ),
     DemoTeam(
         "Ironbridge",
+        GREAT_BRITAIN,
         (
-            DemoRider("Nicolas Arribal", CLIMBER, 26),
-            DemoRider("Otto Lindhagen", ALL_ROUNDER, 29),
-            DemoRider("Pedro Almansa", CLIMBER, 24),
-            DemoRider("Quentin Rousselet", CLIMBER, 30),
-            DemoRider("Rafael Montalvar", ALL_ROUNDER, 33),
-            DemoRider("Simon Haldane", ALL_ROUNDER, 21),
-            DemoRider("Tibor Kovarik", SPRINTER, 28),
-            DemoRider("Ulrik Sandmoen", SPRINTER, 35),
+            DemoRider("Nicolas Arribal", SPAIN, CLIMBER, 26),
+            DemoRider("Otto Lindhagen", SWEDEN, ALL_ROUNDER, 29),
+            DemoRider("Pedro Almansa", SPAIN, CLIMBER, 24),
+            DemoRider("Quentin Rousselet", BELGIUM, CLIMBER, 30),
+            DemoRider("Rafael Montalvar", SPAIN, ALL_ROUNDER, 33),
+            DemoRider("Simon Haldane", GREAT_BRITAIN, ALL_ROUNDER, 21),
+            DemoRider("Tibor Kovarik", CZECHIA, SPRINTER, 28),
+            DemoRider("Ulrik Sandmoen", SWEDEN, SPRINTER, 35),
         ),
     ),
     DemoTeam(
         "Meadowlark",
+        BELGIUM,
         (
-            DemoRider("Viktor Blomgren", SPRINTER, 27),
-            DemoRider("William Hartnoll", SPRINTER, 29),
-            DemoRider("Yannick Perrodin", ALL_ROUNDER, 25),
-            DemoRider("Zoran Miladin", CLIMBER, 31),
-            DemoRider("Aidan Kilbride", ALL_ROUNDER, 23),
-            DemoRider("Benoit Charlemont", ALL_ROUNDER, 30),
-            DemoRider("Cristian Dragosan", CLIMBER, 32),
-            DemoRider("David Eskelund", CLIMBER, 28),
+            DemoRider("Viktor Blomgren", SWEDEN, SPRINTER, 27),
+            DemoRider("William Hartnoll", GREAT_BRITAIN, SPRINTER, 29),
+            DemoRider("Yannick Perrodin", BELGIUM, ALL_ROUNDER, 25),
+            DemoRider("Zoran Miladin", CZECHIA, CLIMBER, 31),
+            DemoRider("Aidan Kilbride", GREAT_BRITAIN, ALL_ROUNDER, 23),
+            DemoRider("Benoit Charlemont", BELGIUM, ALL_ROUNDER, 30),
+            DemoRider("Cristian Dragosan", CZECHIA, CLIMBER, 32),
+            DemoRider("David Eskelund", SWEDEN, CLIMBER, 28),
         ),
     ),
 )

@@ -31,6 +31,7 @@ const RACE: RiderDetails["races"][number] = {
 const RIDER: RiderDetails = {
   id: 3,
   name: "Test Rider",
+  country: { name: "Belgium", flag: "/flags/be.svg" },
   birth_date: "1997-04-02",
   type: "all_rounder",
   team: TEAM,
@@ -64,6 +65,14 @@ it("shows who the rider is and what they did in a race", () => {
   expect(page).toContain("General classification after stage 2");
   expect(page).toContain("12th");
   expect(page).toContain("+0:12");
+});
+
+it("shows a picture and the flag of the country (DEMO-7)", () => {
+  const page = render();
+
+  expect(page).toContain('src="/placeholders/rider.svg"');
+  expect(page).toContain('src="/flags/be.svg"');
+  expect(page).toContain("Belgium</p>");
 });
 
 it("marks only the stage that the rider won", () => {

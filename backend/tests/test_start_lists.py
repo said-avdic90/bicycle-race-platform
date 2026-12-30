@@ -20,7 +20,7 @@ UNKNOWN_ID = 999_999
 
 
 def add_team(session: Session, name: str, *riders: str) -> Team:
-    team = Team(name=name)
+    team = Team(name=name, country_code="BE")
     session.add(team)
     session.flush()
     for rider in riders:
@@ -34,6 +34,7 @@ def add_rider(session: Session, name: str, team: Team | None) -> Rider:
         birth_date=date(1996, 1, 1),
         type=RiderType.CLIMBER,
         current_team_id=team.id if team else None,
+        country_code="CZ",
     )
     session.add(rider)
     session.flush()

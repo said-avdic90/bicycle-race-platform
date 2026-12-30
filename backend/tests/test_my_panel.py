@@ -27,7 +27,7 @@ def rider_named(edition: Edition, name: str) -> Rider:
 
 @pytest.fixture
 def team(session: Session) -> Team:
-    team = Team(name="Quiet Team")
+    team = Team(name="Quiet Team", country_code="BE")
     session.add(team)
     session.flush()
     return team
@@ -41,6 +41,7 @@ def rider(session: Session, team: Team) -> Rider:
         birth_date=date(1996, 1, 1),
         type=RiderType.CLIMBER,
         current_team_id=team.id,
+        country_code="CZ",
     )
     session.add(rider)
     session.flush()

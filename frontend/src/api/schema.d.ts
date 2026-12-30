@@ -640,6 +640,13 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CountrySummary */
+        CountrySummary: {
+            /** Name */
+            name: string;
+            /** Flag */
+            flag: string;
+        };
         /** CreatedEdition */
         CreatedEdition: {
             /** Id */
@@ -1180,6 +1187,7 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+            country: components["schemas"]["CountrySummary"];
             /**
              * Birth Date
              * Format: date
@@ -1407,8 +1415,9 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+            country: components["schemas"]["CountrySummary"];
             /** Riders */
-            riders: components["schemas"]["RiderSummary"][];
+            riders: components["schemas"]["TeamRiderSummary"][];
             /** Stage Wins */
             stage_wins: number;
             /** Best Stage Place */
@@ -1439,6 +1448,15 @@ export interface components {
             place: number | null;
             /** Gap Seconds */
             gap_seconds: number | null;
+        };
+        /** TeamRiderSummary */
+        TeamRiderSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            type: components["schemas"]["RiderType"];
+            country: components["schemas"]["CountrySummary"];
         };
         /** TeamRow */
         TeamRow: {

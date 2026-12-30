@@ -78,3 +78,7 @@ npm test
 3. **To production:** deploy the same images after a person approves it.
 
 More details are in [DESIGN.md](DESIGN.md), section 2.8.
+
+## Credits
+
+The flags come from [country-flag-icons](https://www.npmjs.com/package/country-flag-icons) and are used under its [MIT license](frontend/public/flags/LICENSE.txt). The logo and the placeholder pictures were drawn for this project.

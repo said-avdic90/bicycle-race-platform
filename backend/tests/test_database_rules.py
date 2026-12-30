@@ -72,7 +72,7 @@ def data(session: Session) -> RaceData:
             distance_km=140.5,
         ),
     )
-    team = add(session, Team(name="Test Team"))
+    team = add(session, Team(name="Test Team", country_code="BE"))
     first, second = (
         add(
             session,
@@ -94,6 +94,7 @@ def add_rider(session: Session, team: Team) -> Rider:
         birth_date=date(2000, 1, 1),
         type=RiderType.SPRINTER,
         current_team_id=team.id,
+        country_code="CZ",
     )
     return add(session, rider)
 
@@ -188,7 +189,7 @@ def test_RACE_8_bib_number_is_used_once(session: Session, data: RaceData) -> Non
 
 
 def test_RACE_9_transfer_does_not_change_the_start_list(session: Session, data: RaceData) -> None:
-    new_team = add(session, Team(name="New Team"))
+    new_team = add(session, Team(name="New Team", country_code="BE"))
     rider = session.get_one(Rider, data.first.rider_id)
 
     rider.current_team_id = new_team.id

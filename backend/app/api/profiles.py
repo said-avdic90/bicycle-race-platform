@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.api.dependencies import DatabaseSession, finish_stages, require
 from app.api.schemas import (
@@ -17,6 +17,14 @@ from app.domain.types import ResultStatus, RiderType
 from app.services.profiles import RiderRace, TeamRace, find_rider_profile, find_team_profile
 
 router = APIRouter(dependencies=[Depends(require(Permission.SEE_PROFILES)), Depends(finish_stages)])
+
+
+class CountrySummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    # The address of the picture.
+    flag: str
 
 
 class RiderStageRow(BaseModel):
@@ -41,6 +49,7 @@ class RiderRaceRow(BaseModel):
 class RiderDetails(BaseModel):
     id: int
     name: str
+    country: CountrySummary
     birth_date: date
     type: RiderType
     team: TeamSummary | None
@@ -60,10 +69,15 @@ class TeamRaceRow(BaseModel):
     best_rider_place: int | None
 
 
+class TeamRiderSummary(RiderSummary):
+    country: CountrySummary
+
+
 class TeamDetails(BaseModel):
     id: int
     name: str
-    riders: list[RiderSummary]
+    country: CountrySummary
+    riders: list[TeamRiderSummary]
     stage_wins: int
     best_stage_place: int | None
     races: list[TeamRaceRow]
@@ -75,6 +89,7 @@ def get_rider(rider_id: int, session: DatabaseSession) -> RiderDetails:
     return RiderDetails(
         id=profile.rider.id,
         name=profile.rider.name,
+        country=CountrySummary.model_validate(profile.rider.country),
         birth_date=profile.rider.birth_date,
         type=profile.rider.type,
         team=TeamSummary.model_validate(profile.team) if profile.team else None,
@@ -110,7 +125,8 @@ def get_team(team_id: int, session: DatabaseSession) -> TeamDetails:
     return TeamDetails(
         id=profile.team.id,
         name=profile.team.name,
-        riders=[RiderSummary.model_validate(rider) for rider in profile.riders],
+        country=CountrySummary.model_validate(profile.team.country),
+        riders=[TeamRiderSummary.model_validate(rider) for rider in profile.riders],
         stage_wins=profile.stage_statistics.wins,
         best_stage_place=profile.stage_statistics.best_place,
         races=[team_race_row(race) for race in profile.races],

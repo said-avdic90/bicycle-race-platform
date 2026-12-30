@@ -27,7 +27,8 @@ export function RiderPage() {
     <>
       <ProfileHeader
         name={name}
-        shape="round"
+        picture="rider"
+        country={rider.data.country}
         action={<FavouriteButton kind="rider" id={rider.data.id} />}
       >
         <p className="mt-1 font-medium">{team ? <TeamLink {...team} /> : "Without a team"}</p>

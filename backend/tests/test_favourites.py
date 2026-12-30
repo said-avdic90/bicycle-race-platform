@@ -138,7 +138,7 @@ def test_ACC_8_favourite_shows_the_active_race_first(
 
 
 def test_favourite_outside_every_race_has_no_standing(fan: TestClient, session: Session) -> None:
-    team = Team(name="Quiet Team")
+    team = Team(name="Quiet Team", country_code="BE")
     session.add(team)
     session.flush()
     fan.put(f"{URL}/team/{team.id}")

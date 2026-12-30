@@ -29,7 +29,7 @@ def classic(session: Session, tour: Edition) -> Edition:
 
 @pytest.fixture
 def new_team(session: Session) -> Team:
-    team = Team(name="New Team")
+    team = Team(name="New Team", country_code="BE")
     session.add(team)
     session.flush()
     return team
@@ -47,6 +47,17 @@ def test_ACC_1_guest_must_sign_in_to_see_profiles(client: TestClient, path: str)
 @pytest.mark.parametrize("path", ["/riders/1", "/teams/1"])
 def test_unknown_profile_does_not_exist(fan: TestClient, path: str) -> None:
     assert fan.get(f"/api/v1{path}").status_code == 404
+
+
+def test_DEMO_7_profiles_have_the_country_with_its_flag(fan: TestClient, tour: Edition) -> None:
+    rider = rider_named(tour, "A")
+    belgium = {"name": "Belgium", "flag": "/flags/be.svg"}
+    czechia = {"name": "Czechia", "flag": "/flags/cz.svg"}
+
+    assert fan.get(f"/api/v1/riders/{rider.id}").json()["country"] == czechia
+    team = fan.get(f"/api/v1/teams/{rider.current_team_id}").json()
+    assert team["country"] == belgium
+    assert [rider["country"] for rider in team["riders"]] == [czechia] * 3
 
 
 @pytest.mark.parametrize(

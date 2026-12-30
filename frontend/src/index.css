@@ -2,7 +2,7 @@
 
 /*
  * The whole palette, named by purpose, with the light and the dark theme next to each other. To
- * change it, change only these values, and the two in public/favicon.svg. The default colors of
+ * change it, change only these values, and those in the logo and placeholders in public. The default colors of
  * Tailwind are switched off, so nothing can bypass it. palette.test.ts checks the contrast.
  */
 @theme {

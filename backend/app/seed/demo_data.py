@@ -11,6 +11,7 @@ from app.models import (
     Account,
     AccountSession,
     Base,
+    Country,
     Edition,
     Entry,
     Favourite,
@@ -91,7 +92,9 @@ def delete_everything(session: Session) -> None:
     # The database never lets a single decision be deleted (COR-5), only the whole log.
     session.execute(text("TRUNCATE decision_log"))
     for table in reversed(Base.metadata.sorted_tables):
-        session.execute(delete(table))
+        # Countries come from the migrations and nobody can change them.
+        if table is not Country.__table__:
+            session.execute(delete(table))
     # The new rows get the same ids, so nothing old may stay in memory.
     session.expunge_all()
 
@@ -123,7 +126,7 @@ def restart_ids(session: Session) -> None:
 
 
 def create_people(session: Session, tour_year: int) -> People:
-    teams = [Team(name=team.name) for team in people.TEAMS]
+    teams = [Team(name=team.name, country_code=team.country) for team in people.TEAMS]
     session.add_all(teams)
     session.flush()
 
@@ -134,6 +137,7 @@ def create_people(session: Session, tour_year: int) -> People:
                 birth_date=birth_date(rider, tour_year),
                 type=rider.type,
                 current_team_id=team.id,
+                country_code=rider.country,
             )
             for rider in demo_team.riders
         ]

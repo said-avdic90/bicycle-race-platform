@@ -30,7 +30,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 ### 1.2 MVP Features
 
 - **Full depth:** home page, race list and race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
-- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, provisional results and decisions for media, sign-in, with a list of demo users that fills in the form, privacy policy and terms
+- **Simple:** rider and team profiles with the flag of the country, favourites, "My races" / "My team" panel, provisional results and decisions for media, sign-in, with a list of demo users that fills in the form, privacy policy and terms
 
 ### 1.3 Post-MVP Features
 
@@ -47,7 +47,8 @@ Only the commissaire can change results, so the people who run a race do not dec
 | Online appeals by teams | Needs its own process with deadlines |
 | Fantasy Zone: predictions, points and leagues | Needs registration and reliable official results |
 | Race photos | Do not improve results or tracking |
-| More rider data, such as nationality and earlier teams | Does not affect results and needs a reliable source |
+| Uploading team logos and pictures of riders | Needs file storage and checks of what is uploaded. Until then, profiles have placeholders |
+| More rider data, such as height and earlier teams | Does not affect results and needs a reliable source |
 | Multiple languages | English is enough for the MVP, and every text would need a translation |
 | Split times and CSV export for media | Every result can already be read on the pages |
 | Individual and team time trials | Riders start separately, which needs different live and timing logic |
@@ -100,7 +101,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 - **Every stage and live event has a version number,** so two commissaires cannot overwrite each other.
 - **Simulation speeds** are ×1, ×10, ×30 and ×60, and a stage starts at ×30. A 140 km stage takes about 7 minutes at that speed.
 
-**Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result`, `live_event` and `live_event_entry`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
+**Data model.** The tables follow the domain model: `race`, `edition`, `stage`, `waypoint`, `country`, `team`, `rider`, `entry`, `stage_result`, `waypoint_result`, `live_event` and `live_event_entry`. Around them are `account`, `session`, `favourite` and `decision_log`. Standings are never stored.
 
 **API.** REST with JSON. Frontend types are generated from its description, and the server checks access on every request.
 

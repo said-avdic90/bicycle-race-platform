@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { type TeamDetails, useTeam } from "../../api/profiles";
 import { Avatar } from "../../components/Avatar";
 import { FavouriteButton } from "../../components/FavouriteButton";
+import { Flag } from "../../components/Flag";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { ProfileHeader } from "../../components/ProfileHeader";
 import { ProfileRace } from "../../components/ProfileRace";
@@ -25,7 +26,8 @@ export function TeamPage() {
     <>
       <ProfileHeader
         name={name}
-        shape="square"
+        picture="team"
+        country={team.data.country}
         action={<FavouriteButton kind="team" id={team.data.id} />}
       >
         <p className="mt-1 text-white/75">Team · {countRiders(riders.length)}</p>
@@ -79,6 +81,9 @@ function TeamRider({ rider }: { rider: TeamDetails["riders"][number] }) {
         </Link>
         <p className="text-sm text-muted">{RIDER_TYPE_NAMES[rider.type]}</p>
       </div>
+      <span className="ml-auto">
+        <Flag country={rider.country} alt={rider.country.name} />
+      </span>
     </li>
   );
 }

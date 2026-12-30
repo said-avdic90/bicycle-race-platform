@@ -1,5 +1,5 @@
 from app.models.base import Base
-from app.models.people import Account, AccountSession, Favourite, Rider, Team
+from app.models.people import Account, AccountSession, Country, Favourite, Rider, Team
 from app.models.races import Edition, Entry, Race, Stage, Waypoint
 from app.models.results import (
     DecisionLog,
@@ -13,6 +13,7 @@ __all__ = [
     "Account",
     "AccountSession",
     "Base",
+    "Country",
     "DecisionLog",
     "Edition",
     "Entry",

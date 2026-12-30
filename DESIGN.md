@@ -46,7 +46,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 1 | **Home page** | Guest | Active and upcoming races, sketched profiles of the current stage and of upcoming races, live top 10. A fan also has a card for each favourite | Full |
 | 2 | **Race list and race page** | Fan | All published races, including finished ones, each with its profile and its leader or winner. The latest finished race comes first. A race has its stages, start list, results and five classifications: general, points, mountains, youth and team. A tour opens with all stages in one row and a jersey for each classification | Full |
 | 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, distance to each sprint and climb, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. The official result opens with the first three above the profile. Refreshes every 10 seconds | Full |
-| 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
+| 4 | **Rider and team profiles** | Fan | Basic details with the flag of the country, results and statistics. The picture of a rider and the logo of a team are placeholders | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
 | 6 | **Live event entry** | Commissaire | Records attacks, crashes, abandons and notes during a stage | Full |
 | 7 | **Result review** | Commissaire | Corrects a rider's status, time or position, or the order at a sprint or climb, with a reason, and previews the effect on the standings | Full |
@@ -77,7 +77,8 @@ Left out on purpose, so that the features above can be done well.
 | **Online appeals** | Team staff | A team contests a decision on a specific race. It needs its own process with deadlines, after the commissaire workflow is proven |
 | **Fantasy Zone** | Fan | Fans predict rider positions, earn points, create their own leagues and join global ones, similar to EPL Fantasy. Makes races more fun to follow, but needs registration and reliable official results to score against |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
-| **More rider data** | Fan, media | Nationality, height, weight, earlier teams and career highlights would make profiles richer. The MVP keeps only what a race needs: name, date of birth, rider type and team. The rest does not affect results and needs a reliable source |
+| **Team logos and pictures of riders** | Team staff, rider | Uploading their own instead of the placeholders. Needs file storage, checks of what is uploaded, and the consent of the person in the picture |
+| **More rider data** | Fan, media | Height, weight, earlier teams and career highlights would make profiles richer. The MVP keeps what a race needs, which is the name, date of birth, rider type and team, and the country for its flag. The rest does not affect results and needs a reliable source |
 | **Multiple languages** | Everyone | The MVP is only in English. Every text on the screens and every message from the server would need a translation, and each new feature would need it again |
 | **Split times and CSV export** | Media | Useful for detailed reports, but every result and standing can already be read on the pages |
 | **Individual and team time trials** | Organiser, commissaire | Riders start separately, so the live view, the simulator and the timing rules all need different logic |
@@ -92,6 +93,8 @@ erDiagram
   RIDER ||--o{ ENTRY : "rides as"
   TEAM ||--o{ ENTRY : "enters"
   TEAM |o--o{ RIDER : "current team"
+  COUNTRY ||--o{ RIDER : "comes from"
+  COUNTRY ||--o{ TEAM : "comes from"
   STAGE ||--o{ WAYPOINT : "has"
   STAGE ||--o{ STAGE_RESULT : "produces"
   ENTRY ||--o{ STAGE_RESULT : "achieves"
@@ -223,7 +226,8 @@ The tables follow the domain model in 1.4 and add accounts, sessions, favourites
 | `edition` | Race, year, organiser, published or draft |
 | `stage` | Edition, number, date, type, distance, state, version, clock (race time so far, last started at, speed) |
 | `waypoint` | Stage, kind (sprint or climb), category, kilometre |
-| `team`, `rider` | Name. A rider also has a birth date, a type (sprinter, climber or all-rounder) and a current team |
+| `country` | Code, name, address of the flag. The rows come from a migration, because every flag is a file in the frontend |
+| `team`, `rider` | Name, country. A rider also has a birth date, a type (sprinter, climber or all-rounder) and a current team |
 | `entry` | Edition, rider, team at that time, bib number |
 | `stage_result` | Stage, entry, status, position, time, whether the rider was out of the race before the stage was reopened |
 | `waypoint_result` | Waypoint, entry, position |

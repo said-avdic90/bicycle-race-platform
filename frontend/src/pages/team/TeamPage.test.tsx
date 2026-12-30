@@ -34,7 +34,15 @@ const RACE: TeamDetails["races"][number] = {
 const TEAM: TeamDetails = {
   id: 2,
   name: "Test Team",
-  riders: [{ id: 5, name: "Fast Rider", type: "sprinter" }],
+  country: { name: "Sweden", flag: "/flags/se.svg" },
+  riders: [
+    {
+      id: 5,
+      name: "Fast Rider",
+      type: "sprinter",
+      country: { name: "Spain", flag: "/flags/es.svg" },
+    },
+  ],
   stage_wins: 1,
   best_stage_place: 1,
   races: [RACE],
@@ -65,6 +73,15 @@ it("shows the riders and the place in every race", () => {
   expect(page).toContain("Team classification after stage 2");
   expect(page).toContain("4th");
   expect(page).toContain("Best Rider</a></span> · 11th");
+});
+
+it("shows a logo and the flags of the team and of each rider (DEMO-7)", () => {
+  const page = render();
+
+  expect(page).toContain('src="/placeholders/team.svg"');
+  expect(page).toContain('src="/flags/se.svg"');
+  expect(page).toContain("Sweden</p>");
+  expect(page).toContain('src="/flags/es.svg" alt="Spain"');
 });
 
 it("explains why a team has no place (CLS-8)", () => {

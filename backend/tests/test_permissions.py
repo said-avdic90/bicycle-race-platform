@@ -50,7 +50,7 @@ def test_table_covers_every_permission() -> None:
 
 
 def sign_in(client: TestClient, session: Session, role: Role) -> None:
-    team = Team(name="Test Team")
+    team = Team(name="Test Team", country_code="BE")
     session.add(team)
     session.flush()
     rider = Rider(
@@ -58,6 +58,7 @@ def sign_in(client: TestClient, session: Session, role: Role) -> None:
         birth_date=date(2000, 1, 1),
         type=RiderType.SPRINTER,
         current_team_id=team.id,
+        country_code="CZ",
     )
     session.add(rider)
     session.flush()

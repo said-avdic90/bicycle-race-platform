@@ -192,9 +192,10 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 - **DEMO-1** A script runs automatically on startup and creates the users, teams, riders and races below.
 - **DEMO-2** Running the script again does not create duplicates.
 - **DEMO-3** Users sign in with a username and password. There is no registration. To make the demo easier, all demo users are listed with one shared password, and choosing one fills in the sign-in form.
-- **DEMO-4** All names, teams and races are fictional.
+- **DEMO-4** All names, teams and races are fictional. Only the countries are real.
 - **DEMO-5** Dates count from the day of the first start or the last reset, so stage 5 of the tour is always on that day.
 - **DEMO-6** Any signed-in user can reset the database after confirming it. Everything goes back to the demo data of the first start, for all users, and everything added since then is deleted. Everyone stays signed in.
+- **DEMO-7** Every team and every rider has one country: Belgium, Czechia, Great Britain, Italy, Spain or Sweden. Their profiles show its flag. The picture of a rider and the logo of a team are placeholders, the same for everyone.
 
 ### Users
 
@@ -227,4 +228,4 @@ The tour includes riders who have abandoned and a close general classification, 
 
 ## 10. Not in the MVP
 
-Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, photos, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, race photos, uploading team logos and pictures of riders, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
