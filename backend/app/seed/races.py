@@ -28,6 +28,8 @@ class DemoStage:
     distance_km: float
     waypoints: tuple[DemoWaypoint, ...]
     events: tuple[DemoEvent, ...] = ()
+    # Only for a stage that is live at the first start: the race time since its start.
+    ridden_seconds: int | None = None
 
 
 @dataclass(frozen=True)
@@ -107,6 +109,22 @@ RACES = (
                     DemoWaypoint(84.0, 1),
                     DemoWaypoint(131.0, 1),
                 ),
+                (
+                    DemoEvent(
+                        LiveEventKind.ATTACK,
+                        7.0,
+                        ("Joris Daelmans", "Rasmus Lykke", "Jonas Lindqvist"),
+                        "Three riders leave the peloton",
+                    ),
+                    DemoEvent(
+                        LiveEventKind.CRASH,
+                        43.5,
+                        ("Tibor Kovarik", "Finn Achterberg"),
+                        "Both are back on their bikes",
+                    ),
+                    DemoEvent(LiveEventKind.NOTE, 58.0, note="Strong side wind in the valley"),
+                ),
+                ridden_seconds=100 * 60,
             ),
             DemoStage(FLAT, 118.0, (DemoWaypoint(55.0), DemoWaypoint(90.0))),
         ),

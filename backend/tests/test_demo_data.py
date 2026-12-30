@@ -1,11 +1,11 @@
 from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from conftest import CurrentTime
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from live_helpers import ONE_DAY
+from live_helpers import ONE_DAY, page_of
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.domain.classifications import (
     WaypointData,
     calculate_classifications,
 )
+from app.domain.live_race import kilometres_reached
 from app.domain.simulator import take_snapshot
 from app.domain.stage_results import StageResultData, check_finish_order
 from app.domain.types import LiveEventKind, RaceType, ResultStatus, RiderType, Role, StageState
@@ -43,12 +44,13 @@ from app.services.demo_users import DEMO_PASSWORD
 from app.services.simulation import find_starters, write_stage_script
 
 TODAY = date(2026, 6, 16)
-OFFICIAL, SCHEDULED = StageState.OFFICIAL, StageState.SCHEDULED
+NOW = datetime(2026, 6, 16, 12, 0, tzinfo=UTC)
+OFFICIAL, SCHEDULED, LIVE = StageState.OFFICIAL, StageState.SCHEDULED, StageState.LIVE
 
 
 @pytest.fixture
 def demo(session: Session) -> Session:
-    assert create_demo_data(session, TODAY)
+    assert create_demo_data(session, NOW)
     return session
 
 
@@ -165,7 +167,7 @@ def test_DEMO_1_rider_and_staff_accounts_belong_to_the_same_two_teams(demo: Sess
 @pytest.mark.parametrize(
     ("race_name", "first_day", "is_published", "states"),
     [
-        ("Tour of the Rivers", date(2026, 6, 12), True, [OFFICIAL] * 4 + [SCHEDULED] * 2),
+        ("Tour of the Rivers", date(2026, 6, 12), True, [OFFICIAL] * 4 + [LIVE, SCHEDULED]),
         ("Hill Classic", date(2026, 5, 26), True, [OFFICIAL]),
         ("Coast Classic", date(2026, 6, 30), True, [SCHEDULED]),
         ("Tour of the Lakes", date(2026, 8, 15), False, [SCHEDULED] * 4),
@@ -188,7 +190,7 @@ def test_DEMO_5_stage_5_is_on_the_day_of_the_first_start(demo: Session) -> None:
 def test_DEMO_2_second_run_changes_nothing(demo: Session) -> None:
     before = row_counts(demo)
 
-    assert not create_demo_data(demo, date(2026, 6, 17))
+    assert not create_demo_data(demo, NOW + timedelta(days=1))
 
     assert row_counts(demo) == before
     assert edition_of(demo, "Tour of the Rivers").stages[4].date == TODAY
@@ -205,7 +207,10 @@ def test_DEMO_3_every_demo_user_can_sign_in(demo: Session, client: TestClient) -
         assert (account["name"], account["role"]) == (user["name"], user["role"])
 
 
-def test_home_page_shows_the_tour_and_the_upcoming_race(demo: Session, client: TestClient) -> None:
+def test_home_page_shows_the_tour_and_the_upcoming_race(
+    demo: Session, client: TestClient, time: CurrentTime
+) -> None:
+    time.now = NOW
     home = client.get("/api/v1/home").json()
 
     assert [edition["name"] for edition in home["active"]] == ["Tour of the Rivers"]
@@ -247,7 +252,7 @@ def test_LIVE_6_riders_without_a_finish_have_an_abandon_event(demo: Session) -> 
     )
 
     assert set(abandoned.all()) == set(did_not_finish.all())
-    assert row_counts(demo)["live_event"] == 7
+    assert row_counts(demo)["live_event"] == 10
 
 
 def test_RACE_4_waypoints_lie_between_start_and_finish(demo: Session) -> None:
@@ -292,7 +297,7 @@ def test_results_do_not_depend_on_earlier_attempts(session: Session) -> None:
     # A failed start uses up ids, and the simulator depends on them.
     for table in ("rider", "stage", "entry"):
         session.execute(text(f"SELECT nextval('{table}_id_seq') FROM generate_series(1, 5)"))
-    create_demo_data(session, TODAY)
+    create_demo_data(session, NOW)
 
     leader = rider_of(session, tour_standings(session).general[0].entry_id)
     assert (leader.id, leader.name) == (12, "Luca Montefalco")
@@ -300,7 +305,7 @@ def test_results_do_not_depend_on_earlier_attempts(session: Session) -> None:
 
 @pytest.mark.parametrize("today", [date(2026, 12, 29), date(2027, 1, 2), date(2028, 2, 29)])
 def test_demo_data_can_be_created_on_any_day(session: Session, today: date) -> None:
-    assert create_demo_data(session, today)
+    assert create_demo_data(session, datetime.combine(today, NOW.timetz()))
 
     youth = tour_standings(session).youth
     assert rider_of(session, youth[0].entry_id).name == "Emil Strandvik"
@@ -325,7 +330,7 @@ def every_row(session: Session) -> dict[str, list[tuple]]:
 @pytest.fixture
 def visitor(demo: Session, app: FastAPI, time: CurrentTime) -> TestClient:
     """Someone who has signed in as a demo commissaire on the day of the first start."""
-    time.now = datetime.combine(TODAY, time.now.timetz())
+    time.now = NOW
     return demo_browser(app, "ingrid.sommer")
 
 
@@ -336,14 +341,50 @@ def demo_browser(app: FastAPI, username: str) -> TestClient:
     return browser
 
 
+def test_DEMO_5_stage_5_is_live_with_events_at_the_first_start(
+    demo: Session, visitor: TestClient
+) -> None:
+    page = page_of(visitor, edition_of(demo, "Tour of the Rivers").stages[4])
+
+    assert page["state"] == "live"
+    assert page["live"]["clock"] == {"speed": 10, "is_running": True}
+    assert [event["kind"] for event in page["events"]] == ["note", "crash", "attack"]
+
+
+def test_DEMO_5_stage_5_stays_live_for_a_quarter_of_an_hour(
+    demo: Session, visitor: TestClient, time: CurrentTime
+) -> None:
+    stage = edition_of(demo, "Tour of the Rivers").stages[4]
+
+    time.pass_seconds(15 * 60)
+    assert page_of(visitor, stage)["state"] == "live"
+
+    time.pass_seconds(5 * 60)
+    assert page_of(visitor, stage)["state"] == "provisional"
+
+
+def test_LIVE_3_events_of_stage_5_match_the_race(demo: Session) -> None:
+    stage = edition_of(demo, "Tour of the Rivers").stages[4]
+    snapshot = take_snapshot(write_stage_script(demo, stage), stage.clock_elapsed_seconds, {})
+    reached = kilometres_reached(snapshot.groups, {})
+
+    for event in stage.events:
+        riders = {entry.entry_id for entry in event.entries}
+        # Without riders, an event can be as far as the first one on the road.
+        assert event.kilometre <= min(
+            (reached[entry_id] for entry_id in riders), default=max(reached.values())
+        )
+        if event.kind is LiveEventKind.ATTACK:
+            assert riders == set(snapshot.groups[0].entry_ids)
+
+
 def test_DEMO_6_reset_brings_back_the_first_start(
     demo: Session, app: FastAPI, visitor: TestClient, time: CurrentTime
 ) -> None:
     first_start = every_row(demo)
     stage = edition_of(demo, "Tour of the Rivers").stages[4]
-    assert visitor.post(f"/api/v1/stages/{stage.id}/start").status_code == 204
     time.pass_seconds(ONE_DAY)
-    assert visitor.get(f"/api/v1/stages/{stage.id}").json()["state"] == "provisional"
+    assert page_of(visitor, stage)["state"] == "provisional"
     organiser, fan = demo_browser(app, "stefan.kolbe"), demo_browser(app, "sam.ellery")
     race = {"name": "New Race", "type": "one_day"}
     assert organiser.post("/api/v1/editions", json=race).status_code == 201
@@ -372,28 +413,30 @@ def test_DEMO_6_guest_cannot_reset(demo: Session, client: TestClient) -> None:
     assert every_row(demo) == before
 
 
-def test_DEMO_5_dates_count_from_the_day_of_the_reset(
+def test_DEMO_5_dates_and_stage_5_count_from_the_reset(
     demo: Session, visitor: TestClient, time: CurrentTime
 ) -> None:
     time.pass_seconds(3 * ONE_DAY)
 
     assert visitor.post("/api/v1/demo-data/reset").status_code == 204
 
-    assert edition_of(demo, "Tour of the Rivers").stages[4].date == TODAY + timedelta(days=3)
+    stage = edition_of(demo, "Tour of the Rivers").stages[4]
+    assert stage.date == TODAY + timedelta(days=3)
+    assert page_of(visitor, stage)["state"] == "live"
 
 
 def test_DEMO_6_change_that_meets_a_reset_is_refused(
     demo: Session, visitor: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    stage_id = edition_of(demo, "Tour of the Rivers").stages[4].id
+    stage = edition_of(demo, "Coast Classic").stages[0]
 
     def replace_the_stage(*_: object) -> None:
         # Plain SQL, so the session that the request shares with this test does not notice.
-        demo.execute(text(f"UPDATE stage SET version = version + 1 WHERE id = {stage_id}"))
+        demo.execute(text(f"UPDATE stage SET version = version + 1 WHERE id = {stage.id}"))
 
     monkeypatch.setattr(stage_control, "find_start_problem", replace_the_stage)
 
-    response = visitor.post(f"/api/v1/stages/{stage_id}/start")
+    response = visitor.post(f"/api/v1/stages/{stage.id}/start")
 
     assert response.status_code == 409
     assert "Someone else has just changed this" in response.json()["detail"]

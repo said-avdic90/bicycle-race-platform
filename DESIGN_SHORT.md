@@ -96,7 +96,7 @@ Wireframes for all four are in [docs/wireframes](docs/wireframes).
 
 ## 2. Technical Design
 
-**Architecture.** React and TypeScript in the browser → nginx → Python with FastAPI → PostgreSQL. Three containers start with one `docker compose up`, and the demo data is created automatically.
+**Architecture.** React and TypeScript in the browser → nginx → Python with FastAPI → PostgreSQL. Three containers start with one `docker compose up`, and the demo data is created automatically, with one stage already live.
 
 - **The classification engine and the simulator are plain Python functions,** tested directly against the business rules.
 - **The simulator is a calculation, not a background process.** The API works out the state of the race from the stage clock on each request, so a restart loses nothing.

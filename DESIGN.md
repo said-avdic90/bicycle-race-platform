@@ -211,7 +211,7 @@ flowchart LR
   S --> D[("db<br/>PostgreSQL")]
 ```
 
-- **Three containers** start with one `docker compose up`: `web`, `api` and `db`. On startup, the API prepares the database and creates the demo data.
+- **Three containers** start with one `docker compose up`: `web`, `api` and `db`. On startup, the API prepares the database and creates the demo data, with one stage already live.
 - **The classification engine and the simulator are plain Python functions.** They do not know about the database or the web framework, so they can be tested directly against the [business rules](ai-instructions/BUSINESS_RULES.md).
 
 **The simulator is a calculation, not a background process.** The database stores the race time so far, when the clock last started and the current speed. On each request, the API works out where every rider is at that moment. A restart loses nothing, and the same stage always plays out the same way.

@@ -11,4 +11,4 @@ router = APIRouter(dependencies=[Depends(require(Permission.RESET_DEMO_DATA))])
 
 @router.post("/demo-data/reset", status_code=HTTPStatus.NO_CONTENT)
 def post_reset(session: DatabaseSession, now: CurrentTime) -> None:
-    reset_demo_data(session, now.date())
+    reset_demo_data(session, now)

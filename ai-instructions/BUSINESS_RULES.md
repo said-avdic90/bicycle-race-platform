@@ -194,7 +194,7 @@ Riders A and B finish in the same group and C five seconds later. There were no 
 - **DEMO-2** Running the script again does not create duplicates.
 - **DEMO-3** Users sign in with a username and password. There is no registration. To make the demo easier, all demo users are listed with one shared password, and choosing one fills in the sign-in form.
 - **DEMO-4** All names, teams and races are fictional. Only the countries are real.
-- **DEMO-5** Dates count from the day of the first start or the last reset, so stage 5 of the tour is always on that day.
+- **DEMO-5** Dates count from the day of the first start or the last reset, so stage 5 of the tour is always on that day. It is already live at that moment: 1 hour and 40 minutes of it have been ridden, with three recorded events. It runs at ×10 instead of ×30 (LIVE-10), so it can be followed for about 17 more minutes.
 - **DEMO-6** Any signed-in user can reset the database after confirming it. Everything goes back to the demo data of the first start, for all users, and everything added since then is deleted. Everyone stays signed in.
 - **DEMO-7** Every team and every rider has one country: Belgium, Czechia, Great Britain, Italy, Spain or Sweden. Their profiles show its flag. The picture of a rider and the logo of a team are placeholders, the same for everyone.
 
@@ -220,7 +220,7 @@ There are 8 teams with 8 riders each, 64 riders in total. Riders without an acco
 
 | Race | State | What it shows |
 |---|---|---|
-| Tour of the Rivers, six stages | In progress | Stages 1–4 are official, stage 5 is ready to start, stage 6 is scheduled |
+| Tour of the Rivers, six stages | In progress | Stages 1–4 are official, stage 5 is live with three events, stage 6 is scheduled |
 | Hill Classic, one-day | Finished | An official result without classifications |
 | Coast Classic, one-day | Upcoming | Published, visible on the home page |
 | Tour of the Lakes, four stages | Draft | Visible only to its organiser, ready to publish |

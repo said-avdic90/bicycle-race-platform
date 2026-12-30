@@ -9,5 +9,5 @@ from app.seed.demo_data import create_demo_data
 
 if __name__ == "__main__":
     with Session(create_database_engine(database_url())) as session:
-        created = create_demo_data(session, today=datetime.now(UTC).date())
+        created = create_demo_data(session, now=datetime.now(UTC))
     print("Demo data created." if created else "Demo data already exists.")

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 from factories import FOUR_HOURS, add_edition, add_entries, add_results, entry_id
@@ -275,7 +275,7 @@ def test_stage_shows_the_places_that_earn_points(
 
 
 def test_demo_tour_shows_who_leads_and_by_how_much(client: TestClient, session: Session) -> None:
-    create_demo_data(session, date(2026, 6, 16))
+    create_demo_data(session, datetime(2026, 6, 16, tzinfo=UTC))
     credentials = {"username": "sam.ellery", "password": DEMO_PASSWORD}
     assert client.post("/api/v1/session", json=credentials).status_code == 204
     [tour] = client.get("/api/v1/editions").json()["active"]

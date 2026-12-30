@@ -6,7 +6,8 @@ from sqlalchemy import Row, Table, delete, select, text
 from sqlalchemy.orm import Session
 
 from app.domain.bib_numbers import numbers_in
-from app.domain.types import Role, StageState, WaypointKind
+from app.domain.stage_clock import StageClock
+from app.domain.types import ClockSpeed, Role, StageState, WaypointKind
 from app.models import (
     Account,
     AccountSession,
@@ -30,9 +31,12 @@ from app.services.decisions import Decision, change_state
 from app.services.demo_users import DEMO_PASSWORD
 from app.services.passwords import hash_password
 from app.services.simulation import finish_stage
+from app.services.stage_control import set_clock
 
 # After every stage of the demo has finished.
 CONFIRMATION_TIME = time(18, 0)
+# Slower than usual, so that the stage is still live when someone opens the app a little later.
+LIVE_STAGE_SPEED = ClockSpeed.X10
 
 
 @dataclass(frozen=True)
@@ -47,17 +51,17 @@ class People:
         return {rider.name: rider for squad in self.squads for rider in squad}
 
 
-def create_demo_data(session: Session, today: date) -> bool:
+def create_demo_data(session: Session, now: datetime) -> bool:
     """Create everything at once, or nothing if there are already users (DEMO-2)."""
     if session.scalar(select(Account.id).limit(1)):
         return False
 
-    add_everything(session, today)
+    add_everything(session, now)
     session.commit()
     return True
 
 
-def reset_demo_data(session: Session, today: date) -> None:
+def reset_demo_data(session: Session, now: datetime) -> None:
     """Go back to the first start, all at once or not at all (DEMO-6)."""
     lock_everything(session)
     signed_in = session.execute(
@@ -66,7 +70,7 @@ def reset_demo_data(session: Session, today: date) -> None:
         )
     ).all()
     delete_everything(session)
-    add_everything(session, today)
+    add_everything(session, now)
     keep_signed_in(session, signed_in)
     session.commit()
 
@@ -109,11 +113,11 @@ def keep_signed_in(session: Session, signed_in: Iterable[Row[tuple[str, str, dat
     )
 
 
-def add_everything(session: Session, today: date) -> None:
+def add_everything(session: Session, now: datetime) -> None:
     restart_ids(session)
-    everyone = create_people(session, tour_year=first_day(RACES[0], today).year)
+    everyone = create_people(session, tour_year=first_day(RACES[0], now.date()).year)
     for race in RACES:
-        create_race(session, race, everyone, today)
+        create_race(session, race, everyone, now)
     save_favourites(session, everyone)
     session.flush()
 
@@ -191,8 +195,8 @@ def create_accounts(teams: Sequence[Team], squads: Sequence[Sequence[Rider]]) ->
     ]
 
 
-def create_race(session: Session, demo_race: DemoRace, everyone: People, today: date) -> None:
-    start = first_day(demo_race, today)
+def create_race(session: Session, demo_race: DemoRace, everyone: People, now: datetime) -> None:
+    start = first_day(demo_race, now.date())
     race = Race(name=demo_race.name, type=demo_race.type)
     session.add(race)
     session.flush()
@@ -213,6 +217,9 @@ def create_race(session: Session, demo_race: DemoRace, everyone: People, today: 
         if number <= demo_race.official_stages:
             ride_stage(session, stage, demo_stage)
             confirm_result(session, stage, everyone)
+        elif demo_stage.ridden_seconds is not None:
+            clock = StageClock(demo_stage.ridden_seconds, speed=LIVE_STAGE_SPEED).start(now)
+            put_on_the_road(session, stage, demo_stage, clock)
 
 
 def first_day(demo_race: DemoRace, today: date) -> date:
@@ -266,6 +273,16 @@ def ride_stage(session: Session, stage: Stage, demo_stage: DemoStage) -> None:
     record_events(session, stage, demo_stage)
     finish_stage(session, stage)
     stage.state = StageState.PROVISIONAL
+    session.flush()
+
+
+def put_on_the_road(
+    session: Session, stage: Stage, demo_stage: DemoStage, clock: StageClock
+) -> None:
+    """Make the stage live, as if it had started a while ago."""
+    record_events(session, stage, demo_stage)
+    set_clock(stage, clock)
+    stage.state = StageState.LIVE
     session.flush()
 
 
