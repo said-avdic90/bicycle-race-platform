@@ -22,7 +22,7 @@ interface LiveProgressProps {
 
 export function LiveProgress({ stage, live, updatedAt }: LiveProgressProps) {
   return (
-    <div className="mb-6 rounded-lg border border-line bg-surface p-4">
+    <div className="card mb-6 p-4">
       <RaceProgress
         progress={live.progress}
         distanceKm={stage.distance_km}
@@ -39,7 +39,7 @@ export function LiveStage({ stage, live }: { stage: StageDetails; live: LiveDeta
     <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
       <section aria-label="On the road">
         <h2 className="mb-3 text-xl font-semibold">On the road</h2>
-        <ol className="rounded-lg bg-surface">
+        <ol className="card-rows">
           {live.groups.map((group, index) => (
             <GroupItem key={index} group={group} distanceKm={stage.distance_km} />
           ))}
@@ -94,7 +94,7 @@ function VirtualGeneral({ rows }: { rows: LiveDetails["virtual_general"] }) {
           key: row.entry.id,
           position: row.position,
           name: (
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <RiderName entry={row.entry} />
               </div>

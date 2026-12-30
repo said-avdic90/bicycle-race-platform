@@ -5,6 +5,7 @@ import {
   useFavourites,
   useIsFan,
 } from "../api/favourites";
+import { Icon } from "./Icon";
 
 interface FavouriteButtonProps {
   kind: FavouriteKind;
@@ -32,7 +33,7 @@ function FullButton({ kind, id }: FavouriteButtonProps) {
         disabled={change.isPending}
         onClick={() => change.mutate(!isSaved)}
       >
-        <Star isSaved={isSaved} />{" "}
+        <Star isSaved={isSaved} />
         {isSaved ? `Remove ${kind} from favourites` : `Add ${kind} to favourites`}
       </button>
       <SaveProblem error={change.error} />
@@ -62,7 +63,7 @@ function StarButton({ riderId, name }: FavouriteStarProps) {
     <div className="text-right">
       <button
         type="button"
-        className="cursor-pointer px-2 text-xl leading-6 disabled:cursor-wait disabled:opacity-60"
+        className="cursor-pointer rounded-lg px-2 py-0.5 align-middle hover:bg-primary-soft disabled:cursor-wait disabled:opacity-60"
         aria-label={`${name}, favourite`}
         aria-pressed={isSaved}
         disabled={change.isPending}
@@ -87,8 +88,8 @@ function SaveProblem({ error }: { error: Error | null }) {
 
 export function Star({ isSaved }: { isSaved: boolean }) {
   return (
-    <span aria-hidden="true" className={isSaved ? "text-primary" : undefined}>
-      {isSaved ? "★" : "☆"}
+    <span className={isSaved ? "text-primary" : "text-control"}>
+      <Icon name="star" isFilled={isSaved} />
     </span>
   );
 }

@@ -14,7 +14,7 @@ export function RaceAndStages() {
       {edition.can_edit && <NameAndType edition={edition} />}
       <StageSetup edition={edition} />
       {!edition.is_published && edition.stages.length > 0 && (
-        <Link to="start-list" className="button-primary inline-block">
+        <Link to="start-list" className="button-primary">
           Next: start list
         </Link>
       )}

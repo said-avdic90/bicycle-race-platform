@@ -179,12 +179,13 @@ The logo is a bicycle. Its frame is the profile of a mountain stage, and the fro
 |---|---|---|
 | **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
 | **Dark petrol** | `#0F2A33` | Header and text |
-| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, highlighted cards |
+| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button on a dark background, highlighted cards |
 | **Red** | `#B91824` | Live, and errors |
 | **Brown** | `#8A4B00` | Unofficial |
 | **Green** | `#17653A` | Official |
 
 - Petrol is the main color because it cannot be confused with red, brown and green, which show the state of a stage.
+- The state of a stage is a badge: its word on a soft tone of its color. Live also has a dot.
 - Text has a contrast of at least 4.5:1 with its background, and a color never stands without a word or a symbol.
 - Every color has a name by purpose and is defined in one place, so the palette can change without touching the screens.
 

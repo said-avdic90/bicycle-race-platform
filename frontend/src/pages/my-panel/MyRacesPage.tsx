@@ -5,7 +5,7 @@ import { describeRiderRace } from "../../components/describeRiderRace";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
-import { ResultTable } from "../../components/ResultTable";
+import { ResultTable, RowName } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { formatGap, RESULT_STATUS_NAMES, STAGE_TYPE_NAMES } from "../../format";
 import { CurrentRace, OtherRaces } from "./MyPanel";
@@ -94,14 +94,14 @@ function MyStages({ race }: { race: MyCurrentRace }) {
           key: stage.stage_id,
           position: stage.position ?? "–",
           name: (
-            <>
-              <Link to={`/stages/${stage.stage_id}`} className="profile-link">
-                Stage {stage.stage_number}
-              </Link>
-              <span className="block text-sm text-muted">
-                {STAGE_TYPE_NAMES[stage.stage_type]}
-              </span>
-            </>
+            <RowName
+              name={
+                <Link to={`/stages/${stage.stage_id}`} className="profile-link">
+                  Stage {stage.stage_number}
+                </Link>
+              }
+              detail={STAGE_TYPE_NAMES[stage.stage_type]}
+            />
           ),
           values: [
             stage.gap_seconds === null

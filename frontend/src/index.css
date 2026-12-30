@@ -12,11 +12,14 @@
   --color-surface: #ffffff;
   --color-ink: #0f2a33;
   --color-muted: #4a6067;
-  --color-line: #c9d6d9;
+  --color-line: #dbe4e6;
+  /* A soft background for what is not important yet. */
+  --color-quiet: #e8eef0;
   /* The border of buttons and fields, darker because it shows where they are. */
   --color-control: #71868d;
 
   --color-header: #0f2a33;
+  --color-header-soft: #1f414c;
   --color-primary: #0b5566;
   --color-primary-hover: #083e4b;
   --color-primary-soft: #e2eff2;
@@ -24,6 +27,7 @@
 
   /* The leader's yellow. Too light for text or symbols on a white background. */
   --color-accent: #ffc72c;
+  --color-accent-hover: #ffd766;
   --color-accent-soft: #fff7e0;
 
   /* States: errors and live, unofficial, official. Always next to a word or a symbol. */
@@ -31,7 +35,9 @@
   --color-danger-soft: #fdebec;
   --color-danger-line: #efb4b9;
   --color-warning: #8a4b00;
+  --color-warning-soft: #fff1da;
   --color-success: #17653a;
+  --color-success-soft: #e5f3ea;
 }
 
 @layer base {
@@ -49,12 +55,22 @@
   }
 }
 
-@utility button-secondary {
-  @apply cursor-pointer rounded-md border border-control bg-surface px-4 py-2 text-ink hover:bg-primary-soft disabled:cursor-wait disabled:opacity-60;
+/* What every button shares. An icon and its text stand in one line. */
+@utility button {
+  @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors disabled:cursor-wait disabled:opacity-60;
 }
 
 @utility button-primary {
-  @apply cursor-pointer rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60;
+  @apply button bg-primary text-white hover:bg-primary-hover;
+}
+
+@utility button-secondary {
+  @apply button border border-control bg-surface text-ink hover:bg-primary-soft;
+}
+
+/* The main action on a dark background. */
+@utility button-accent {
+  @apply button bg-accent text-header hover:bg-accent-hover;
 }
 
 /* A small button inside a table. */
@@ -68,14 +84,33 @@
 }
 
 @utility text-field {
-  @apply rounded-md border border-control bg-surface px-3 py-2 font-normal;
+  @apply min-h-10 rounded-lg border border-control bg-surface px-3 py-2 font-normal;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+
+/* A table or a list with rows up to the edge. Inside a card it needs no second border. */
+@utility card-rows {
+  @apply overflow-hidden rounded-xl border border-line bg-surface in-[.card]:rounded-none in-[.card]:border-0;
+}
+
+/* A state or another short fact, on a soft color of its own. */
+@utility badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap;
+}
+
+/* In the dark header. */
+@utility menu-item {
+  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 whitespace-nowrap decoration-accent decoration-2 underline-offset-6 transition-colors hover:bg-header-soft aria-[current]:bg-header-soft aria-[current]:underline;
 }
 
 @utility tab {
-  @apply -mb-px border-b-2 border-transparent pb-2 text-muted hover:text-ink aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-ink;
+  @apply -mb-px border-b-3 border-transparent pb-3 text-muted hover:text-ink aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-ink;
 }
 
 /* "relative" keeps the link above a card that is a link itself. */
 @utility profile-link {
-  @apply relative underline decoration-line underline-offset-4 hover:decoration-current;
+  @apply relative underline decoration-primary-line underline-offset-4 hover:decoration-current;
 }

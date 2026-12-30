@@ -23,7 +23,7 @@ export function StartListSetup() {
       {edition.can_edit && <AddRiders edition={edition} />}
       <StartList edition={edition} />
       {!edition.is_published && (
-        <Link to="../publish" relative="path" className="button-primary mt-6 inline-block">
+        <Link to="../publish" relative="path" className="button-primary mt-6">
           Next: review and publish
         </Link>
       )}
@@ -109,7 +109,7 @@ function AddButton({ name, details, isAdding, onClick }: AddButtonProps) {
   return (
     <button
       type="button"
-      className="button-secondary flex w-full justify-between gap-3 text-left"
+      className="button-secondary w-full justify-between gap-3 text-left"
       disabled={isAdding}
       onClick={onClick}
     >
@@ -138,7 +138,7 @@ function StartList({ edition }: { edition: OwnEditionDetails }) {
       <ControlProblem error={remove.error} />
       <ul className="grid gap-4 sm:grid-cols-2">
         {[...teams].map(([teamId, entries]) => (
-          <li key={teamId} className="rounded-lg border border-line bg-surface p-4">
+          <li key={teamId} className="card p-4">
             <h3 className="mb-2 flex justify-between gap-3 font-semibold">
               {entries[0]?.team_name}
               <span className="font-normal text-muted">{countRiders(entries.length)}</span>

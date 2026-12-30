@@ -1,7 +1,8 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
-import { ROLE_NAMES } from "../format";
+import { formatInitials, ROLE_NAMES } from "../format";
+import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
 import { ResetDatabase } from "./ResetDatabase";
@@ -10,8 +11,8 @@ export function Layout() {
   return (
     <>
       <header className="bg-header text-white">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-          <Link to="/" className="flex items-center gap-3 text-lg font-semibold">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-6">
+          <Link to="/" className="flex items-center gap-3 font-semibold sm:text-lg">
             <Logo />
             Bicycle Race Platform
           </Link>
@@ -19,7 +20,7 @@ export function Layout() {
           <AccountMenu />
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <RefreshProblem />
         <Outlet />
       </main>
@@ -36,7 +37,11 @@ function Navigation() {
     return null;
   }
   return (
-    <nav aria-label="Main" className="mr-auto flex gap-4">
+    <nav
+      aria-label="Main"
+      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-3 max-lg:w-full max-sm:text-sm"
+    >
+      <NavigationLink to="/">Home</NavigationLink>
       <NavigationLink to="/races">All races</NavigationLink>
       {session.data.account.role === "organiser" && (
         <NavigationLink to="/setup">Race setup</NavigationLink>
@@ -54,10 +59,7 @@ function Navigation() {
 
 function NavigationLink({ to, children }: { to: string; children: string }) {
   return (
-    <NavLink
-      to={to}
-      className="decoration-accent decoration-2 underline-offset-6 hover:underline aria-[current]:underline"
-    >
+    <NavLink to={to} className="menu-item">
       {children}
     </NavLink>
   );
@@ -73,23 +75,32 @@ function AccountMenu() {
   const { account } = session.data;
   if (!account) {
     return (
-      <Link to="/demo-users" className="underline underline-offset-4">
+      <Link to="/demo-users" className="button-accent ml-auto">
         Sign in
       </Link>
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span>
-        {account.name} <span className="text-white/75">({ROLE_NAMES[account.role]})</span>
+    <div className="ml-auto flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        className="flex size-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-header"
+      >
+        {formatInitials(account.name)}
       </span>
+      {/* A phone has room only for the initials. The full name is still read aloud. */}
+      <p className="text-sm leading-tight max-sm:sr-only">
+        <span className="block font-medium">{account.name}</span>
+        <span className="block text-white/75">{ROLE_NAMES[account.role]}</span>
+      </p>
       <button
         type="button"
-        className="cursor-pointer underline underline-offset-4"
+        className="menu-item"
         disabled={signOut.isPending}
         onClick={() => signOut.mutate()}
       >
-        Sign out
+        <Icon name="sign-out" />
+        <span className="max-sm:sr-only">Sign out</span>
       </button>
       {signOut.isError && <span role="alert">{signOut.error.message}</span>}
     </div>

@@ -128,13 +128,17 @@ function FullResult({ results, action, details }: FullResultProps) {
         key: row.entry.id,
         position: row.position ?? "–",
         name: (
-          <>
-            <RiderName entry={row.entry} />
-            {row.status !== "FINISHED" && (
-              <span className="block text-sm font-medium">{RESULT_STATUS_NAMES[row.status]}</span>
-            )}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <div>
+              <RiderName entry={row.entry} />
+              {row.status !== "FINISHED" && (
+                <span className="badge bg-quiet text-muted @md:ml-2">
+                  {RESULT_STATUS_NAMES[row.status]}
+                </span>
+              )}
+            </div>
             {action?.(row)}
-          </>
+          </div>
         ),
         values: [
           row.time_seconds === null ? "" : formatTime(row.time_seconds),

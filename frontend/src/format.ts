@@ -153,6 +153,12 @@ export function formatGap(seconds: number): string {
     : `+${formatTime(seconds)}`;
 }
 
+/** The first letters of the first and the last name. */
+export function formatInitials(name: string): string {
+  const parts = name.split(" ");
+  return parts.length > 1 ? `${parts.at(0)?.at(0)}${parts.at(-1)?.at(0)}` : name.slice(0, 1);
+}
+
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
 }

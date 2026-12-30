@@ -20,7 +20,7 @@ export function SignedInOnly() {
         <p className="mt-2 text-muted">
           Races, results, standings and profiles are for signed-in users.
         </p>
-        <Link to="/demo-users" className="button-primary mt-6 inline-block">
+        <Link to="/demo-users" className="button-primary mt-6">
           Sign in
         </Link>
       </>

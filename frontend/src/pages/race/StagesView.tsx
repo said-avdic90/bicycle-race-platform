@@ -26,7 +26,7 @@ export function StagesView() {
 
 function StageItem({ stage }: { stage: EditionDetails["stages"][number] }) {
   return (
-    <li className="relative grid gap-x-6 rounded-lg border border-line bg-surface p-4 hover:border-control sm:grid-cols-2">
+    <li className="card relative grid gap-x-6 p-4 transition-colors hover:border-control sm:grid-cols-2">
       <div>
         <h2 className="font-semibold">
           <Link to={`/stages/${stage.id}`} className="after:absolute after:inset-0">

@@ -2,7 +2,7 @@ import { type MyTeam, useMyTeam } from "../../api/myPanel";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
-import { ResultTable } from "../../components/ResultTable";
+import { ResultTable, RowName } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { TeamResult } from "../../components/TeamResult";
 import { formatExit, formatGap } from "../../format";
@@ -108,13 +108,12 @@ interface TeamRiderNameProps {
 
 function TeamRiderName({ rider, raceType }: TeamRiderNameProps) {
   return (
-    <>
-      <RiderLink id={rider.entry.rider_id} name={rider.entry.rider_name} />
-      {rider.left_with_status && (
-        <span className="block text-sm font-medium text-muted">
-          {formatExit(raceType, rider.left_with_status, rider.left_on_stage)}
-        </span>
-      )}
-    </>
+    <RowName
+      name={<RiderLink id={rider.entry.rider_id} name={rider.entry.rider_name} />}
+      detail={
+        rider.left_with_status &&
+        formatExit(raceType, rider.left_with_status, rider.left_on_stage)
+      }
+    />
   );
 }

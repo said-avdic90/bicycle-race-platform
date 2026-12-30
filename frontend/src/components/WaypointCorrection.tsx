@@ -54,7 +54,7 @@ function CorrectionForm(props: WaypointCorrectionProps & { onClose: () => void }
   return (
     <form
       onSubmit={submit}
-      className="mt-4 grid gap-4 rounded-md border border-primary-line bg-primary-soft p-4"
+      className="mt-4 grid gap-4 rounded-lg border border-primary-line bg-primary-soft p-4"
     >
       <RiderPicker
         label="Rider"

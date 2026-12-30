@@ -26,7 +26,7 @@ function Decisions({ stage }: { stage: StageDetails }) {
     return <EmptyMessage>There are no decisions about this stage.</EmptyMessage>;
   }
   return (
-    <ol className="rounded-lg bg-surface">
+    <ol className="card-rows">
       {decisions.data.map((decision) => (
         <li key={decision.id} className="border-b border-line px-3 py-2 last:border-0">
           <p className="font-medium">{decisionText(decision)}</p>

@@ -11,7 +11,7 @@ export function EventList({ events }: { events: LiveEvent[] }) {
       {events.length === 0 ? (
         <EmptyMessage>Nothing has been recorded.</EmptyMessage>
       ) : (
-        <ul className="rounded-lg bg-surface">
+        <ul className="card-rows">
           {events.map((event) => (
             <li key={event.id} className="border-b border-line px-3 py-2 last:border-0">
               <EventText event={event} />

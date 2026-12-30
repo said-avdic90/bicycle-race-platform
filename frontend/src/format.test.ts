@@ -7,6 +7,7 @@ import {
   formatDateTime,
   formatExit,
   formatGap,
+  formatInitials,
   formatProgress,
   formatStage,
   formatTime,
@@ -107,6 +108,16 @@ describe("formatProgress", () => {
     [138.5, "138.5", "0.0"],
   ])("after %f of 138.5 km shows %s ridden and %s left", (kilometre, ridden, left) => {
     expect(formatProgress(kilometre, 138.5)).toEqual({ ridden, left });
+  });
+});
+
+describe("formatInitials", () => {
+  it.each([
+    ["Sam Ellery", "SE"],
+    ["Anna van Holt", "AH"],
+    ["Ingrid", "I"],
+  ])("shortens %s to %s", (name, expected) => {
+    expect(formatInitials(name)).toBe(expected);
   });
 });
 

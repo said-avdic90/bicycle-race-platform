@@ -63,9 +63,10 @@ function FavouriteCards() {
 
 function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <li className="rounded-lg border border-accent bg-accent-soft p-4">
-      <h3 className="text-lg font-semibold">
-        <Star isSaved /> {title}
+    <li className="rounded-xl border border-accent bg-accent-soft p-4">
+      <h3 className="flex items-center gap-2 text-lg font-semibold">
+        <Star isSaved />
+        <span>{title}</span>
       </h3>
       {children}
     </li>

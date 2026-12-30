@@ -4,7 +4,7 @@ import type { ActiveEdition } from "../../api/home";
 import type { StageSummary } from "../../api/races";
 import { useSession } from "../../api/session";
 import { RaceProgress } from "../../components/RaceProgress";
-import { ResultTable } from "../../components/ResultTable";
+import { ResultTable, RowName } from "../../components/ResultTable";
 import { StageState } from "../../components/StageState";
 import { formatGap } from "../../format";
 
@@ -23,7 +23,7 @@ export function TopTenCard({ edition, stage, updatedAt }: TopTenCardProps) {
   return (
     <section
       aria-label={title}
-      className="mt-6 rounded-lg border border-line bg-surface p-4 shadow-sm"
+      className="card mt-6 p-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 className="text-xl font-semibold">
@@ -48,18 +48,13 @@ export function TopTenCard({ edition, stage, updatedAt }: TopTenCardProps) {
         {(row) => ({
           key: row.entry.id,
           position: row.position,
-          name: (
-            <>
-              <span className="font-medium">{row.entry.rider_name}</span>
-              <span className="block text-sm text-muted">{row.entry.team_name}</span>
-            </>
-          ),
+          name: <RowName name={row.entry.rider_name} detail={row.entry.team_name} />,
           values: [formatGap(row.gap_seconds)],
         })}
       </ResultTable>
       <Link
         to={isGuest ? "/demo-users" : `/stages/${stage.id}`}
-        className="button-primary mt-4 inline-block"
+        className="button-primary mt-4"
       >
         {isGuest ? "Sign in to follow the full race" : "Follow the full race"}
       </Link>

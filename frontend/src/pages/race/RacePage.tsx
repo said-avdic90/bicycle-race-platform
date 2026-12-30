@@ -54,7 +54,7 @@ function Leader({ edition }: { edition: EditionDetails }) {
     return null;
   }
   return (
-    <p className="mt-4 rounded-lg border border-accent bg-accent-soft p-4">
+    <p className="mt-4 rounded-xl border border-accent bg-accent-soft p-4">
       <strong className="font-semibold">
         <RiderLink id={first.entry.rider_id} name={first.entry.rider_name} />
       </strong>{" "}

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useNavigate } from "react-router";
 
 import { useResetDemoData } from "../api/demoData";
+import { Icon } from "./Icon";
 
 /** For trying things out: every change can be undone at once. */
 export function ResetDatabase() {
@@ -18,7 +19,7 @@ export function ResetDatabase() {
     <>
       <button
         type="button"
-        className="cursor-pointer underline-offset-4 hover:underline"
+        className="menu-item"
         onClick={() => {
           reset.reset();
           dialog.current?.showModal();
@@ -26,12 +27,15 @@ export function ResetDatabase() {
           cancelButton.current?.focus();
         }}
       >
+        <span className="max-sm:hidden">
+          <Icon name="reset" />
+        </span>
         Reset DB
       </button>
       <dialog
         ref={dialog}
         aria-labelledby="reset-title"
-        className="m-auto max-w-md rounded-lg p-6 text-ink backdrop:bg-header/60"
+        className="m-auto max-w-md rounded-xl p-6 text-ink backdrop:bg-header/60"
       >
         <h2 id="reset-title" className="text-xl font-semibold">
           Reset the database?

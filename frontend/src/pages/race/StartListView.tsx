@@ -17,7 +17,7 @@ export function StartListView() {
       </p>
       <ul className="grid gap-4 sm:grid-cols-2">
         {[...teams].map(([teamId, rows]) => (
-          <li key={teamId} className="rounded-lg border border-line bg-surface p-4">
+          <li key={teamId} className="card p-4">
             <h2 className="mb-2 font-semibold">
               <TeamLink id={teamId} name={rows[0]?.entry.team_name ?? ""} />
             </h2>

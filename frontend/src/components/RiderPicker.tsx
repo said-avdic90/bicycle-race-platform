@@ -52,7 +52,7 @@ export function RiderPicker(props: RiderPickerProps) {
         onKeyDown={chooseFirst}
       />
       {text.trim() !== "" && (
-        <ul aria-label="Suggestions" className="mt-1 rounded-md border border-line bg-surface">
+        <ul aria-label="Suggestions" className="mt-1 rounded-lg border border-line bg-surface">
           {suggestions.map((rider) => (
             <li key={rider.id} className="border-b border-line last:border-0">
               <button

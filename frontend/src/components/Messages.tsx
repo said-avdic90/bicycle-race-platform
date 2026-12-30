@@ -15,7 +15,7 @@ export function ErrorMessage({ error }: { error: Error }) {
   const queryClient = useQueryClient();
 
   return (
-    <div role="alert" className="rounded-lg border border-danger-line bg-danger-soft p-4 text-danger">
+    <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-4 text-danger">
       <p>{error.message}</p>
       <button
         type="button"
@@ -49,7 +49,7 @@ export function RefreshProblem() {
 
 export function EmptyMessage({ children }: { children: string }) {
   return (
-    <p className="rounded-lg border border-dashed border-line p-4 text-muted">
+    <p className="rounded-xl border border-dashed border-control p-4 text-muted">
       {children}
     </p>
   );

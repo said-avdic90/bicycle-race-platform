@@ -5,7 +5,7 @@ export function ControlPanel({ title, children }: { title: string; children: Rea
   return (
     <section
       aria-label={title}
-      className="mb-6 rounded-lg border border-primary-line bg-primary-soft p-4"
+      className="mb-6 rounded-xl border border-primary-line bg-primary-soft p-4"
     >
       <h2 className="mb-3 font-semibold">{title}</h2>
       {children}

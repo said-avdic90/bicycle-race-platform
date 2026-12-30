@@ -47,7 +47,7 @@ function RoleUsers({ role, users }: { role: Role; users: DemoUser[] }) {
           <li key={user.username}>
             <Link
               to={`/sign-in?${new URLSearchParams({ user: user.username })}`}
-              className="button-secondary block"
+              className="button-secondary w-full"
             >
               {user.name}
             </Link>

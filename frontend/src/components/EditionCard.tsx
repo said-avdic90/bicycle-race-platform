@@ -6,7 +6,7 @@ import { StageState } from "./StageState";
 
 export function EditionCard({ edition }: { edition: EditionSummary }) {
   return (
-    <li className="relative rounded-lg border border-line bg-surface p-4 shadow-sm hover:border-control">
+    <li className="card relative p-4 transition-colors hover:border-control">
       <h3 className="text-lg font-semibold">
         {/* The link covers the whole card. */}
         <Link to={`/races/${edition.id}`} className="after:absolute after:inset-0">
