@@ -62,12 +62,15 @@ interface SmallStageProfileProps {
   stage: Pick<StageSummary, "type" | "distance_km">;
   waypoints: WaypointSummary[];
   color: string;
+  height?: string;
 }
 
 /** Only the shape, for a small card. */
-export function SmallStageProfile({ stage, waypoints, color }: SmallStageProfileProps) {
+export function SmallStageProfile(props: SmallStageProfileProps) {
+  const { stage, waypoints, color, height = "h-9" } = props;
+
   return (
-    <div className="relative h-9">
+    <div className={`relative ${height}`}>
       <Terrain
         path={sketchProfile(stage.type, stage.distance_km, waypoints).path}
         color={color}

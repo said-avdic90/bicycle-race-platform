@@ -34,12 +34,14 @@ class EditionOverview:
     withdrawals: Mapping[int, Withdrawal]
 
 
-def find_published_editions(session: Session) -> dict[EditionStatus, list[Edition]]:
+def find_published_editions(
+    session: Session, *more_to_load: ORMOption
+) -> dict[EditionStatus, list[Edition]]:
     """Published editions by status, the earliest first."""
     editions = session.scalars(
         select(Edition)
         .where(Edition.is_published)
-        .options(joinedload(Edition.race), selectinload(Edition.stages))
+        .options(joinedload(Edition.race), selectinload(Edition.stages), *more_to_load)
     ).all()
 
     by_status: dict[EditionStatus, list[Edition]] = {status: [] for status in EditionStatus}

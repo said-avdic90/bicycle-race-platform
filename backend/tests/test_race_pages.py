@@ -1,7 +1,7 @@
 from datetime import date
 
 import pytest
-from factories import FOUR_HOURS, add_edition, add_entries, entry_id
+from factories import FOUR_HOURS, add_edition, add_entries, add_results, entry_id
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,60 @@ def test_list_has_every_published_race_by_status(fan: TestClient, session: Sessi
     assert editions["finished"][0]["next_stage"] is None
 
 
+def test_list_starts_with_the_next_race_and_the_last_finished_one(
+    fan: TestClient, session: Session
+) -> None:
+    for month in (4, 6, 5):
+        add_edition(session, f"Finished in month {month}", [OFFICIAL], start=date(2026, month, 1))
+        add_edition(session, f"Starts in month {month}", [SCHEDULED], start=date(2027, month, 1))
+
+    editions = fan.get("/api/v1/editions").json()
+
+    assert [edition["start_date"] for edition in editions["finished"]] == [
+        "2026-06-01",
+        "2026-05-01",
+        "2026-04-01",
+    ]
+    assert [edition["start_date"] for edition in editions["upcoming"]] == [
+        "2027-04-01",
+        "2027-05-01",
+        "2027-06-01",
+    ]
+
+
+def test_list_shows_who_leads_or_won_every_race(
+    fan: TestClient, session: Session, tour: Edition
+) -> None:
+    classic = add_edition(session, "Classic", [OFFICIAL])
+    add_entries(session, classic, "D", "E")
+    add_results(session, classic, 1, ("E", FOUR_HOURS), ("D", FOUR_HOURS + 5))
+    add_edition(session, "Upcoming", [SCHEDULED])
+
+    editions = fan.get("/api/v1/editions").json()
+
+    leaders = {
+        edition["name"]: edition["leader"]
+        and (edition["leader"]["entry"]["rider_name"], edition["leader"]["after_stage"])
+        for status in editions
+        for edition in editions[status]
+    }
+    # On the tour, B is 20 seconds ahead of A after stage 2, worked out below.
+    assert leaders == {tour.race.name: ("B", 2), "Classic": ("E", 1), "Upcoming": None}
+
+
+def test_STG_4_list_shows_the_leader_before_the_reopened_stage(
+    fan: TestClient, session: Session, tour: Edition
+) -> None:
+    tour.stages[1].state = PROVISIONAL
+    session.flush()
+    leader = fan.get("/api/v1/editions").json()["active"][0]["leader"]
+    assert (leader["entry"]["rider_name"], leader["after_stage"]) == ("A", 1)
+
+    tour.stages[0].state = PROVISIONAL
+    session.flush()
+    assert fan.get("/api/v1/editions").json()["active"][0]["leader"] is None
+
+
 def test_RACE_1_draft_does_not_exist_for_a_fan(fan: TestClient, session: Session) -> None:
     draft = add_edition(session, "Draft", [SCHEDULED, SCHEDULED], is_published=False)
 
@@ -65,7 +119,7 @@ def test_race_page_shows_winners_and_who_left(fan: TestClient, tour: Edition) ->
     assert start_list == [("A", None, None), ("B", None, None), ("C", 2, "DNF")]
 
 
-def test_race_page_shows_the_sprints_and_climbs_of_every_stage(
+def test_race_page_and_list_show_the_sprints_and_climbs_of_every_stage(
     fan: TestClient, session: Session, tour: Edition
 ) -> None:
     first, _, third = tour.stages
@@ -78,17 +132,19 @@ def test_race_page_shows_the_sprints_and_climbs_of_every_stage(
     )
     session.flush()
 
-    stages = fan.get(f"/api/v1/editions/{tour.id}").json()["stages"]
+    race_page = fan.get(f"/api/v1/editions/{tour.id}").json()
+    [listed_race] = fan.get("/api/v1/editions").json()["active"]
 
-    waypoints = [
-        [(row["kind"], row["category"], row["kilometre"]) for row in stage["waypoints"]]
-        for stage in stages
-    ]
-    assert waypoints == [
-        [("sprint", None, 30.5), ("climb", 2, 80.0)],
-        [],
-        [("climb", 1, 120.0)],
-    ]
+    for race in (race_page, listed_race):
+        waypoints = [
+            [(row["kind"], row["category"], row["kilometre"]) for row in stage["waypoints"]]
+            for stage in race["stages"]
+        ]
+        assert waypoints == [
+            [("sprint", None, 30.5), ("climb", 2, 80.0)],
+            [],
+            [("climb", 1, 120.0)],
+        ]
 
 
 def test_CLS_1_standings_after_the_first_stage(fan: TestClient, tour: Edition) -> None:

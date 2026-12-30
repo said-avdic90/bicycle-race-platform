@@ -749,11 +749,11 @@ export interface components {
         /** Editions */
         Editions: {
             /** Active */
-            active: components["schemas"]["EditionSummary"][];
+            active: components["schemas"]["ListedEditionSummary"][];
             /** Upcoming */
-            upcoming: components["schemas"]["EditionSummary"][];
+            upcoming: components["schemas"]["ListedEditionSummary"][];
             /** Finished */
-            finished: components["schemas"]["EditionSummary"][];
+            finished: components["schemas"]["ListedEditionSummary"][];
         };
         /**
          * EntrySummary
@@ -883,6 +883,35 @@ export interface components {
             entry: components["schemas"]["EntrySummary"];
             /** Old Position */
             old_position: number;
+        };
+        /** ListedEditionSummary */
+        ListedEditionSummary: {
+            /** Id */
+            id: number;
+            /** Race Id */
+            race_id: number;
+            /** Name */
+            name: string;
+            /** Year */
+            year: number;
+            type: components["schemas"]["RaceType"];
+            status: components["schemas"]["EditionStatus"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Stage Count */
+            stage_count: number;
+            next_stage: components["schemas"]["StageSummary"] | null;
+            /** Stages */
+            stages: components["schemas"]["StageOutline"][];
+            leader: components["schemas"]["RaceLeaderSummary"] | null;
         };
         /** LiveDetails */
         LiveDetails: {
@@ -1077,6 +1106,12 @@ export interface components {
             name: string;
             type: components["schemas"]["RaceType"];
         };
+        /** RaceLeaderSummary */
+        RaceLeaderSummary: {
+            entry: components["schemas"]["EntrySummary"];
+            /** After Stage */
+            after_stage: number;
+        };
         /**
          * RaceProgress
          * @description Where the first rider is. The page moves them on at this speed until the next answer.
@@ -1249,6 +1284,27 @@ export interface components {
             distance_km: number;
             /** Waypoints */
             waypoints: components["schemas"]["WaypointForm"][];
+        };
+        /**
+         * StageOutline
+         * @description What the profile of a stage is sketched from (RACE-11).
+         */
+        StageOutline: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            type: components["schemas"]["StageType"];
+            /** Distance Km */
+            distance_km: number;
+            state: components["schemas"]["StageState"];
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointSummary"][];
         };
         /** StageRow */
         StageRow: {

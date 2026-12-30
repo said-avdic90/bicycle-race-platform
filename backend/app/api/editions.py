@@ -18,20 +18,37 @@ from app.domain.edition_status import EditionStatus
 from app.domain.permissions import Permission
 from app.domain.types import ResultStatus
 from app.models import Entry, Stage
-from app.services.editions import Withdrawal, find_edition_overview, find_published_editions
+from app.services.editions import Withdrawal, find_edition_overview
+from app.services.race_list import ListedEdition, find_race_list
 from app.services.standings import find_standings
 
 router = APIRouter(dependencies=[Depends(require(Permission.SEE_RACES)), Depends(finish_stages)])
 
 
-class Editions(BaseModel):
-    active: list[EditionSummary]
-    upcoming: list[EditionSummary]
-    finished: list[EditionSummary]
+class StageOutline(StageSummary):
+    """What the profile of a stage is sketched from (RACE-11)."""
 
-
-class StageRow(StageSummary):
     waypoints: list[WaypointSummary]
+
+
+class RaceLeaderSummary(BaseModel):
+    entry: EntrySummary
+    after_stage: int
+
+
+class ListedEditionSummary(EditionSummary):
+    stages: list[StageOutline]
+    # The winner when the race is finished. Empty before the first official result.
+    leader: RaceLeaderSummary | None
+
+
+class Editions(BaseModel):
+    active: list[ListedEditionSummary]
+    upcoming: list[ListedEditionSummary]
+    finished: list[ListedEditionSummary]
+
+
+class StageRow(StageOutline):
     # Empty until the result is official.
     winner: EntrySummary | None
 
@@ -81,11 +98,24 @@ class Standings(BaseModel):
 
 @router.get("/editions")
 def get_editions(session: DatabaseSession) -> Editions:
-    editions = find_published_editions(session)
+    race_list = find_race_list(session)
     return Editions(
-        active=[summarise_edition(edition) for edition in editions[EditionStatus.ACTIVE]],
-        upcoming=[summarise_edition(edition) for edition in editions[EditionStatus.UPCOMING]],
-        finished=[summarise_edition(edition) for edition in editions[EditionStatus.FINISHED]],
+        active=[summarise_listed(listed) for listed in race_list[EditionStatus.ACTIVE]],
+        upcoming=[summarise_listed(listed) for listed in race_list[EditionStatus.UPCOMING]],
+        finished=[summarise_listed(listed) for listed in race_list[EditionStatus.FINISHED]],
+    )
+
+
+def summarise_listed(listed: ListedEdition) -> ListedEditionSummary:
+    leader = listed.leader
+    return ListedEditionSummary(
+        **summarise_edition(listed.edition).model_dump(),
+        stages=[stage_outline(stage) for stage in listed.edition.stages],
+        leader=RaceLeaderSummary(
+            entry=summarise_entry(leader.entry), after_stage=leader.after_stage
+        )
+        if leader
+        else None,
     )
 
 
@@ -102,10 +132,16 @@ def get_edition(edition_id: int, session: DatabaseSession) -> EditionDetails:
     )
 
 
-def stage_row(stage: Stage, winner: Entry | None) -> StageRow:
-    return StageRow(
+def stage_outline(stage: Stage) -> StageOutline:
+    return StageOutline(
         **StageSummary.model_validate(stage).model_dump(),
         waypoints=[WaypointSummary.model_validate(waypoint) for waypoint in stage.waypoints],
+    )
+
+
+def stage_row(stage: Stage, winner: Entry | None) -> StageRow:
+    return StageRow(
+        **stage_outline(stage).model_dump(),
         winner=summarise_entry(winner) if winner else None,
     )
 

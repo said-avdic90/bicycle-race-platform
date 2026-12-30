@@ -1,34 +1,62 @@
-import { useEditions } from "../../api/races";
-import { EditionList } from "../../components/EditionList";
-import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { type ListedEdition, useEditions } from "../../api/races";
+import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { CurrentRace } from "./CurrentRace";
+import { RaceCard } from "./RaceCard";
 
 export function RacesPage() {
   const editions = useEditions();
 
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold">All races</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">All races</h1>
+      <p className="mt-1 mb-6 text-muted">Stage profiles are schematic.</p>
       {editions.isPending && <LoadingMessage>Loading races…</LoadingMessage>}
       {editions.isLoadingError && <ErrorMessage error={editions.error} />}
       {editions.data && (
-        <>
-          <EditionList
-            title="Active"
-            editions={editions.data.active}
-            emptyText="No race is running at the moment."
-          />
-          <EditionList
+        <div className="grid gap-8">
+          <section aria-label="Active" className="grid gap-4">
+            {editions.data.active.length === 0 && (
+              <EmptyMessage>No race is running at the moment.</EmptyMessage>
+            )}
+            {editions.data.active.map((edition) => (
+              <CurrentRace key={edition.id} edition={edition} />
+            ))}
+          </section>
+          <RaceCards
             title="Upcoming"
             editions={editions.data.upcoming}
             emptyText="No races are planned yet."
           />
-          <EditionList
+          <RaceCards
             title="Finished"
             editions={editions.data.finished}
             emptyText="No race has finished yet."
           />
-        </>
+        </div>
       )}
     </>
+  );
+}
+
+interface RaceCardsProps {
+  title: string;
+  editions: ListedEdition[];
+  emptyText: string;
+}
+
+function RaceCards({ title, editions, emptyText }: RaceCardsProps) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-3 text-xl font-semibold">{title}</h2>
+      {editions.length === 0 ? (
+        <EmptyMessage>{emptyText}</EmptyMessage>
+      ) : (
+        <ul className="grid gap-3">
+          {editions.map((edition) => (
+            <RaceCard key={edition.id} edition={edition} />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
