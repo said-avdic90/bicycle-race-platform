@@ -1,10 +1,8 @@
-interface StatisticsProps {
-  /** A title and its value. An empty value is shown as a dash. */
-  items: [title: string, value: number | string | null][];
-}
+/** An empty value is shown as a dash. */
+export type Statistic = [title: string, value: number | string | null];
 
 /** Two or three numbers next to each other, which say the most about a rider or a team. */
-export function Statistics({ items }: StatisticsProps) {
+export function Statistics({ items }: { items: Statistic[] }) {
   return (
     <dl className="card mt-4 grid auto-cols-fr grid-flow-col divide-x divide-line">
       {items.map(([title, value]) => (
