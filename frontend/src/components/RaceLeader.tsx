@@ -1,5 +1,5 @@
 import type { ListedEdition } from "../api/races";
-import { Avatar } from "./Avatar";
+import { Picture } from "./Picture";
 import { RiderLink } from "./ProfileLinks";
 
 interface RaceLeaderProps {
@@ -15,10 +15,7 @@ export function RaceLeader({ leader, text, mutedText }: RaceLeaderProps) {
 
   return (
     <div className="flex items-center gap-3">
-      <Avatar
-        name={entry.rider_name}
-        className="size-10 rounded-full bg-accent text-sm text-on-accent"
-      />
+      <Picture kind="rider" size="size-10" isFirst />
       <p className="leading-tight">
         <span className={`block text-sm ${mutedText}`}>{text}</span>
         <span className="font-semibold">

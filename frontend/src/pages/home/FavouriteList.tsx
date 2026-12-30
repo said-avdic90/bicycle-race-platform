@@ -8,9 +8,9 @@ import {
 } from "../../api/favourites";
 import type { EditionSummary } from "../../api/races";
 import { REFRESH_MS } from "../../api/refresh";
-import { Avatar } from "../../components/Avatar";
 import { DateTile } from "../../components/DateTile";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { Picture } from "../../components/Picture";
 import { RaceLink } from "../../components/ProfileLinks";
 import { StageState } from "../../components/StageState";
 import {
@@ -58,7 +58,7 @@ function FavouriteCards() {
           key={`rider-${rider.id}`}
           to={`/riders/${rider.id}`}
           name={rider.name}
-          sign={<Initials name={rider.name} shape="rounded-full" place={standing?.place} />}
+          sign={<Picture kind="rider" size="size-13" isFirst={standing?.place === 1} />}
           detail={team?.name}
           {...describeStanding(standing, "General classification")}
         />
@@ -68,7 +68,7 @@ function FavouriteCards() {
           key={`team-${team.id}`}
           to={`/teams/${team.id}`}
           name={team.name}
-          sign={<Initials name={team.name} shape="rounded-xl" place={standing?.place} />}
+          sign={<Picture kind="team" size="size-13" isFirst={standing?.place === 1} />}
           detail="Team"
           {...describeStanding(standing, "Team classification")}
         />
@@ -90,7 +90,7 @@ function FavouriteCards() {
 interface FavouriteProps {
   to: string;
   name: string;
-  /** Stands before the name: the initials, or the date of a race. */
+  /** Stands before the name: the picture, or the date of a race. */
   sign: ReactNode;
   detail?: string;
   place?: number | null;
@@ -116,19 +116,6 @@ function Favourite({ to, name, sign, detail, place, text }: FavouriteProps) {
       <div className="grow border-t border-line px-4 py-3 text-sm text-muted">{text}</div>
     </li>
   );
-}
-
-interface InitialsProps {
-  name: string;
-  shape: string;
-  place: number | null | undefined;
-}
-
-/** In yellow for whoever is first, like everywhere else. */
-function Initials({ name, shape, place }: InitialsProps) {
-  const color = place === 1 ? "bg-accent text-on-accent" : "bg-primary-soft text-primary";
-
-  return <Avatar name={name} className={`size-13 ${shape} ${color}`} />;
 }
 
 function RaceState({ edition }: { edition: EditionSummary }) {

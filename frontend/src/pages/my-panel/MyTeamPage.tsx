@@ -24,7 +24,7 @@ export function MyTeamPage() {
   const { team, current, other_races: otherRaces } = panel.data;
   return (
     <>
-      <PanelHeader title="My team" name={team.name} shape="rounded-2xl">
+      <PanelHeader title="My team" picture="team">
         <TeamLink {...team} />
       </PanelHeader>
       {current ? (

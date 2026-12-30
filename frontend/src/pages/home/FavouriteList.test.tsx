@@ -85,9 +85,9 @@ it("takes a fan from each card to the page of the favourite", () => {
   }
 });
 
-it("has yellow initials only for a favourite in first place", () => {
-  expect(render(<FavouriteList />, withStanding({ place: 1 }))).toContain("bg-accent");
-  expect(render(<FavouriteList />, withStanding({ place: 2 }))).not.toContain("bg-accent");
+it("has a yellow ring only for a favourite in first place", () => {
+  expect(render(<FavouriteList />, withStanding({ place: 1 }))).toContain("ring-accent");
+  expect(render(<FavouriteList />, withStanding({ place: 2 }))).not.toContain("ring-accent");
 });
 
 it("explains why a rider has no place", () => {

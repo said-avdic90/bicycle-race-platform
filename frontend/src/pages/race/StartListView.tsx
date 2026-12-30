@@ -1,6 +1,6 @@
 import type { EditionDetails } from "../../api/races";
-import { Avatar } from "../../components/Avatar";
 import { EmptyMessage } from "../../components/Messages";
+import { Picture } from "../../components/Picture";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { type Statistic, Statistics } from "../../components/Statistics";
 import { countRiders, formatExit } from "../../format";
@@ -48,7 +48,7 @@ function TeamCard({ teamId, rows, raceType }: TeamCardProps) {
   return (
     <li className="card">
       <div className="flex items-center gap-3 border-b border-line p-4">
-        <Avatar name={name} className="size-11 rounded-xl bg-primary-soft text-primary" />
+        <Picture kind="team" size="size-11" />
         <div className="leading-tight">
           <h2 className="font-semibold">
             <TeamLink id={teamId} name={name} />

@@ -1,6 +1,6 @@
 import type { ResultRow, StageDetails } from "../api/races";
 import { formatGap, formatTime } from "../format";
-import { Avatar } from "./Avatar";
+import { Picture } from "./Picture";
 import { RiderLink, TeamLink } from "./ProfileLinks";
 import { StageCourse } from "./StageCourse";
 
@@ -48,10 +48,7 @@ function Winner({ row }: { row: ResultRow }) {
 
   return (
     <li className="flex items-center gap-4 max-md:mb-2 md:row-span-2">
-      <Avatar
-        name={entry.rider_name}
-        className="size-14 rounded-full bg-accent text-xl text-on-accent sm:size-20 sm:text-2xl"
-      />
+      <Picture kind="rider" size="size-14 sm:size-20" isFirst />
       <div>
         <p className="text-sm text-white/75">Won by</p>
         <p className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
@@ -72,7 +69,7 @@ function NextRider({ row }: { row: ResultRow }) {
   return (
     <li className="flex items-center gap-3 rounded-xl bg-header-soft px-4 py-2.5">
       <span className="font-semibold tabular-nums">{position}</span>
-      <Avatar name={entry.rider_name} className="size-9 rounded-full bg-header text-sm" />
+      <Picture kind="rider" size="size-9" />
       <p className="min-w-0 grow leading-tight">
         <span className="font-semibold">
           <RiderLink id={entry.rider_id} name={entry.rider_name} />

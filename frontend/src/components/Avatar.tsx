@@ -6,7 +6,7 @@ interface AvatarProps {
   className: string;
 }
 
-/** The initials of a person or a team, always next to the full name. */
+/** The initials of a user, always next to the full name. */
 export function Avatar({ name, className }: AvatarProps) {
   return (
     <span

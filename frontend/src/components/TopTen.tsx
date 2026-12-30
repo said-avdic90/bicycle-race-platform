@@ -1,6 +1,6 @@
 import type { EntrySummary, GapRow } from "../api/races";
 import { formatGap } from "../format";
-import { Avatar } from "./Avatar";
+import { Picture } from "./Picture";
 import { RiderLink, TeamLink } from "./ProfileLinks";
 
 /** How many stand out as large tiles. */
@@ -56,13 +56,10 @@ function PodiumTile({ row, hasLinks }: { row: GapRow; hasLinks: boolean }) {
       >
         {position}
       </span>
-      <Avatar
-        name={entry.rider_name}
-        className={`rounded-full ${
-          isFirst
-            ? "size-11 bg-accent text-on-accent @md:size-14 @md:text-lg"
-            : "size-9 bg-primary-soft text-sm text-primary @md:size-11 @md:text-base"
-        }`}
+      <Picture
+        kind="rider"
+        size={isFirst ? "size-11 @md:size-14" : "size-9 @md:size-11"}
+        isFirst={isFirst}
       />
       <div className="min-w-0 grow">
         <p
@@ -94,10 +91,7 @@ function OtherRider({ row, hasSameGap, hasLinks }: OtherRiderProps) {
   return (
     <li className="flex items-center gap-3 border-b border-line py-2 last:border-0">
       <span className="w-5 text-right text-muted tabular-nums">{position}</span>
-      <Avatar
-        name={entry.rider_name}
-        className="size-8 rounded-full bg-quiet text-xs text-ink"
-      />
+      <Picture kind="rider" size="size-8" />
       <p className="min-w-0 grow leading-tight">
         <span className="font-medium">
           <RiderText entry={entry} hasLinks={hasLinks} />

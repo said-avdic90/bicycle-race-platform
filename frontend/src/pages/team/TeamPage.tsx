@@ -1,10 +1,10 @@
 import { Link, useParams } from "react-router";
 
 import { type TeamDetails, useTeam } from "../../api/profiles";
-import { Avatar } from "../../components/Avatar";
 import { FavouriteButton } from "../../components/FavouriteButton";
 import { Flag } from "../../components/Flag";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { Picture } from "../../components/Picture";
 import { ProfileHeader } from "../../components/ProfileHeader";
 import { ProfileRace } from "../../components/ProfileRace";
 import { Statistics } from "../../components/Statistics";
@@ -70,10 +70,7 @@ export function TeamPage() {
 function TeamRider({ rider }: { rider: TeamDetails["riders"][number] }) {
   return (
     <li className="card relative flex items-center gap-3 p-3 transition-colors hover:border-control">
-      <Avatar
-        name={rider.name}
-        className="size-10 rounded-full bg-primary-soft text-sm text-primary"
-      />
+      <Picture kind="rider" size="size-10" />
       <div className="leading-tight">
         {/* The link covers the whole card. */}
         <Link to={`/riders/${rider.id}`} className="font-medium after:absolute after:inset-0">

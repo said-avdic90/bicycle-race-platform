@@ -22,7 +22,7 @@ export function MyRacesPage() {
   const { rider, current, other_races: otherRaces } = panel.data;
   return (
     <>
-      <PanelHeader title="My races" name={rider.name} shape="rounded-full">
+      <PanelHeader title="My races" picture="rider">
         <RiderLink id={rider.id} name={rider.name} />
         <span className="font-normal text-muted"> · {RIDER_TYPE_NAMES[rider.type]}</span>
       </PanelHeader>

@@ -31,7 +31,7 @@ function render(rows: GapRow[], hasLinks: boolean): string {
 
 function listItems(html: string): string[] {
   return html
-    .split("<li")
+    .split(/<li(?= |>)/)
     .slice(1)
     .map((item) => item.slice(item.indexOf(">") + 1).replaceAll(/<[^>]*>/g, "|"));
 }
@@ -45,6 +45,13 @@ it("shows ten riders in their order, each with a gap", () => {
     expect(item).toContain(`|Rider Number${index + 1}|`);
     expect(item).toContain(index < 3 ? "|0:00|" : "|+1:37|");
   });
+});
+
+it("shows a picture of every rider, with a yellow ring only for the first", () => {
+  const html = render(firstRiders(10), true);
+
+  expect(html.match(/src="\/placeholders\/rider\.svg"/g)).toHaveLength(10);
+  expect(html.match(/ring-accent/g)).toHaveLength(1);
 });
 
 it("numbers the second list from the fourth place", () => {
@@ -61,5 +68,5 @@ it("has no empty second list for three riders", () => {
 it("has links to riders and teams only for those who can open them", () => {
   expect(render(firstRiders(4), true)).toContain('href="/riders/33"');
   expect(render(firstRiders(4), true)).toContain('href="/teams/2"');
-  expect(render(firstRiders(4), false)).not.toContain("href=");
+  expect(render(firstRiders(4), false)).not.toContain("<a ");
 });

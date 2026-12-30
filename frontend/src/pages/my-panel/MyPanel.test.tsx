@@ -146,12 +146,12 @@ it("says that a race has not started instead of missing a result", () => {
 
 it("opens each panel with whose it is", () => {
   const races = renderMyRaces(MY_RACE);
-  expect(races).toContain(">TR<");
+  expect(races).toContain("/placeholders/rider.svg");
   expect(races).toContain('href="/riders/3"');
   expect(races).toContain("Climber");
 
   const team = renderMyTeam(TEAM_RACE);
-  expect(team).toContain(">TT<");
+  expect(team).toContain("/placeholders/team.svg");
   expect(team).toContain('href="/teams/2"');
 });
 
