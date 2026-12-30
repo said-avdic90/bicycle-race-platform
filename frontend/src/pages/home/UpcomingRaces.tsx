@@ -15,7 +15,12 @@ export function UpcomingRaces({ editions }: { editions: EditionOutline[] }) {
           <p className="mb-3 text-sm text-muted">Stage profiles are schematic.</p>
           <ul className="grid gap-3">
             {editions.map((edition) => (
-              <RaceCard key={edition.id} edition={edition} winner={null} />
+              <RaceCard
+                key={edition.id}
+                edition={edition}
+                to={`/races/${edition.id}`}
+                hasStarted={false}
+              />
             ))}
           </ul>
         </>

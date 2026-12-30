@@ -1,10 +1,9 @@
 import { Link } from "react-router";
 
 import { type OwnEdition, useOwnEditions } from "../../api/raceSetup";
-import { DateTile } from "../../components/DateTile";
 import { Icon } from "../../components/Icon";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { countStages, formatDateRange, RACE_TYPE_NAMES } from "../../format";
+import { RaceCard } from "../../components/RaceCard";
 
 /** The workspace of an organiser: their own races, drafts included. */
 export function OwnRacesPage() {
@@ -13,7 +12,10 @@ export function OwnRacesPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">Race setup</h1>
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Race setup</h1>
+          <p className="mt-1 text-muted">Stage profiles are schematic.</p>
+        </div>
         <Link to="/setup/new" className="button-primary">
           <Icon name="plus" />
           New race
@@ -56,9 +58,16 @@ function OwnRaces({ title, editions, emptyText }: OwnRacesProps) {
       {editions.length === 0 ? (
         <EmptyMessage>{emptyText}</EmptyMessage>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3">
           {editions.map((edition) => (
-            <OwnRaceCard key={edition.id} edition={edition} />
+            <RaceCard
+              key={edition.id}
+              edition={edition}
+              to={`/setup/${edition.id}`}
+              hasStarted={!edition.can_edit}
+            >
+              {edition.is_published && <Changes canEdit={edition.can_edit} />}
+            </RaceCard>
           ))}
         </ul>
       )}
@@ -66,35 +75,9 @@ function OwnRaces({ title, editions, emptyText }: OwnRacesProps) {
   );
 }
 
-function OwnRaceCard({ edition }: { edition: OwnEdition }) {
-  const { start_date: start, end_date: end } = edition;
-
-  return (
-    <li className="card relative flex gap-4 p-4 transition-colors hover:border-control">
-      <DateTile date={start} />
-      <div>
-        <h3 className="text-lg font-semibold">
-          {/* The link covers the whole card. */}
-          <Link to={`/setup/${edition.id}`} className="after:absolute after:inset-0">
-            {edition.name} {edition.year}
-          </Link>
-        </h3>
-        <p className="text-sm text-muted">
-          {start && end ? formatDateRange(start, end) : "No dates yet"}
-        </p>
-        <p className="text-sm text-muted">
-          {RACE_TYPE_NAMES[edition.type]}
-          {edition.type === "multi_stage" && ` · ${countStages(edition.stage_count)}`}
-        </p>
-        {edition.is_published && <Changes canEdit={edition.can_edit} />}
-      </div>
-    </li>
-  );
-}
-
 function Changes({ canEdit }: { canEdit: boolean }) {
   return (
-    <p className="mt-2 flex items-center gap-1.5 text-sm">
+    <p className="mt-3 flex items-center gap-1.5 text-sm">
       <Icon name={canEdit ? "pencil" : "lock"} />
       {canEdit ? "Can change until its first stage starts" : "Locked, because it has started"}
     </p>

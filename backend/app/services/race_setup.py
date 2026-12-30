@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import Session, joinedload
 
 from app.domain.edition_status import EditionStatus
 from app.domain.limits import MAX_STAGE_KM
@@ -52,7 +52,7 @@ def find_own_editions(session: Session, organiser_id: int) -> list[Edition]:
     editions = session.scalars(
         select(Edition)
         .where(Edition.organiser_id == organiser_id)
-        .options(joinedload(Edition.race), selectinload(Edition.stages))
+        .options(joinedload(Edition.race), WITH_WAYPOINTS)
     )
     return sorted(
         editions,

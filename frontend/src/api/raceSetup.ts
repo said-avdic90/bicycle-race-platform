@@ -7,7 +7,7 @@ import type { components } from "./schema";
 type Schemas = components["schemas"];
 export type OwnEdition = Schemas["OwnEdition"];
 export type OwnEditionDetails = Schemas["OwnEditionDetails"];
-export type OwnStage = Schemas["OwnStage"];
+export type OwnStage = Schemas["StageOutline"];
 export type RaceData = Schemas["RaceForm"];
 export type StageData = Schemas["StageForm"];
 export type WaypointData = Schemas["WaypointForm"];

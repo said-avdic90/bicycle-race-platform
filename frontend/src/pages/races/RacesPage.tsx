@@ -1,6 +1,7 @@
 import { type ListedEdition, useEditions } from "../../api/races";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RaceCard } from "../../components/RaceCard";
+import { RaceLeader } from "../../components/RaceLeader";
 import { CurrentRace } from "./CurrentRace";
 
 export function RacesPage() {
@@ -53,7 +54,19 @@ function RaceCards({ title, editions, emptyText }: RaceCardsProps) {
       ) : (
         <ul className="grid gap-3">
           {editions.map((edition) => (
-            <RaceCard key={edition.id} edition={edition} winner={edition.leader} />
+            <RaceCard
+              key={edition.id}
+              edition={edition}
+              to={`/races/${edition.id}`}
+              hasStarted={edition.status === "finished"}
+            >
+              {edition.leader && (
+                // Above the link of the card, because the rider has a link of their own.
+                <div className="relative z-10 mt-4 w-fit">
+                  <RaceLeader leader={edition.leader} text="Won by" mutedText="text-muted" />
+                </div>
+              )}
+            </RaceCard>
           ))}
         </ul>
       )}

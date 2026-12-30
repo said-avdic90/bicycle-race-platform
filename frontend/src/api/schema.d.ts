@@ -1047,6 +1047,8 @@ export interface components {
             is_published: boolean;
             /** Can Edit */
             can_edit: boolean;
+            /** Stages */
+            stages: components["schemas"]["StageOutline"][];
         };
         /** OwnEditionDetails */
         OwnEditionDetails: {
@@ -1068,27 +1070,9 @@ export interface components {
             /** Can Edit */
             can_edit: boolean;
             /** Stages */
-            stages: components["schemas"]["OwnStage"][];
+            stages: components["schemas"]["StageOutline"][];
             /** Start List */
             start_list: components["schemas"]["EntrySummary"][];
-        };
-        /** OwnStage */
-        OwnStage: {
-            /** Id */
-            id: number;
-            /** Number */
-            number: number;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            type: components["schemas"]["StageType"];
-            /** Distance Km */
-            distance_km: number;
-            state: components["schemas"]["StageState"];
-            /** Waypoints */
-            waypoints: components["schemas"]["WaypointSummary"][];
         };
         /** PointsRow */
         PointsRow: {

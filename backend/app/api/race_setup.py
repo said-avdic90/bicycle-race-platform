@@ -12,11 +12,11 @@ from app.api.dependencies import (
     finish_stages,
     require,
 )
-from app.api.schemas import EntrySummary, StageSummary, WaypointSummary, summarise_entry
+from app.api.schemas import EntrySummary, StageOutline, outline_stage, summarise_entry
 from app.domain.limits import MAX_NAME_LENGTH
 from app.domain.permissions import Permission
 from app.domain.types import RaceType, StageType, WaypointKind
-from app.models import Edition, Stage
+from app.models import Edition
 from app.services.race_setup import (
     RaceSetup,
     StageSetup,
@@ -56,14 +56,10 @@ class OwnEdition(BaseModel):
     is_published: bool
     # False once the first stage has started.
     can_edit: bool
-
-
-class OwnStage(StageSummary):
-    waypoints: list[WaypointSummary]
+    stages: list[StageOutline]
 
 
 class OwnEditionDetails(OwnEdition):
-    stages: list[OwnStage]
     start_list: list[EntrySummary]
 
 
@@ -112,7 +108,6 @@ def get_own_edition(
     edition = find_own_edition(session, account.id, edition_id)
     return OwnEditionDetails(
         **own_edition(edition).model_dump(),
-        stages=[own_stage(stage) for stage in edition.stages],
         start_list=[summarise_entry(entry) for entry in edition.entries],
     )
 
@@ -168,11 +163,5 @@ def own_edition(edition: Edition) -> OwnEdition:
         stage_count=len(edition.stages),
         is_published=edition.is_published,
         can_edit=can_edit(edition),
-    )
-
-
-def own_stage(stage: Stage) -> OwnStage:
-    return OwnStage(
-        **StageSummary.model_validate(stage).model_dump(),
-        waypoints=[WaypointSummary.model_validate(waypoint) for waypoint in stage.waypoints],
+        stages=[outline_stage(stage) for stage in edition.stages],
     )

@@ -124,9 +124,13 @@ def test_own_races_are_listed_from_the_latest(organiser: TestClient) -> None:
     august = create_tour(organiser, "2026-08-20")
     without_stages = create_race(organiser)
 
-    listed = [race["id"] for race in organiser.get("/api/v1/me/editions").json()]
+    listed = organiser.get("/api/v1/me/editions").json()
 
-    assert listed == [without_stages, august, june]
+    assert [race["id"] for race in listed] == [without_stages, august, june]
+    # The list draws the profile of every stage.
+    assert [race["stages"] for race in listed] == [
+        own_race(organiser, edition_id)["stages"] for edition_id in (without_stages, august, june)
+    ]
 
 
 def test_unknown_race_or_stage(organiser: TestClient) -> None:

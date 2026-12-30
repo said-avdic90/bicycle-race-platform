@@ -3,8 +3,20 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 
-import type { OwnEdition } from "../../api/raceSetup";
+import type { OwnEdition, OwnStage } from "../../api/raceSetup";
 import { OwnRacesPage } from "./OwnRacesPage";
+
+function stage(number: number): OwnStage {
+  return {
+    id: 8 + number,
+    number,
+    date: `2026-06-1${1 + number}`,
+    type: "hilly",
+    distance_km: 160,
+    state: "scheduled",
+    waypoints: [],
+  };
+}
 
 const DRAFT: OwnEdition = {
   id: 4,
@@ -16,6 +28,7 @@ const DRAFT: OwnEdition = {
   stage_count: 3,
   is_published: false,
   can_edit: true,
+  stages: [stage(1), stage(2), stage(3)],
 };
 
 function render(editions: OwnEdition[]): string {
@@ -36,14 +49,18 @@ it("leads from a draft to its setup", () => {
   const page = render([DRAFT]);
 
   expect(page).toContain('href="/setup/4"');
-  expect(page).toContain("Multi-stage · 3 stages");
+  expect(page).toContain("3 stages");
+  // One drawing for each stage.
+  expect(page.match(/viewBox="0 0 100 100"/g)).toHaveLength(3);
   expect(page).toContain("You have not published a race yet.");
 });
 
 it("shows a draft that has no stages yet", () => {
-  const empty = { year: null, start_date: null, end_date: null, stage_count: 0 };
+  const empty = { year: null, start_date: null, end_date: null, stage_count: 0, stages: [] };
+  const page = render([{ ...DRAFT, ...empty }]);
 
-  expect(render([{ ...DRAFT, ...empty }])).toContain("No dates yet");
+  expect(page).toContain("No dates yet");
+  expect(page).toContain("Multi-stage race · No stages yet");
 });
 
 it("RACE-5 says which published race can still change", () => {
