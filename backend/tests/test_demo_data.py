@@ -347,19 +347,19 @@ def test_DEMO_5_stage_5_is_live_with_events_at_the_first_start(
     page = page_of(visitor, edition_of(demo, "Tour of the Rivers").stages[4])
 
     assert page["state"] == "live"
-    assert page["live"]["clock"] == {"speed": 10, "is_running": True}
+    assert page["live"]["clock"] == {"speed": 1, "is_running": True}
     assert [event["kind"] for event in page["events"]] == ["note", "crash", "attack"]
 
 
-def test_DEMO_5_stage_5_stays_live_for_a_quarter_of_an_hour(
+def test_DEMO_5_stage_5_stays_live_for_almost_three_hours(
     demo: Session, visitor: TestClient, time: CurrentTime
 ) -> None:
     stage = edition_of(demo, "Tour of the Rivers").stages[4]
 
-    time.pass_seconds(15 * 60)
+    time.pass_seconds(165 * 60)
     assert page_of(visitor, stage)["state"] == "live"
 
-    time.pass_seconds(5 * 60)
+    time.pass_seconds(15 * 60)
     assert page_of(visitor, stage)["state"] == "provisional"
 
 

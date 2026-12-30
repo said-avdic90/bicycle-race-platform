@@ -35,8 +35,8 @@ from app.services.stage_control import set_clock
 
 # After every stage of the demo has finished.
 CONFIRMATION_TIME = time(18, 0)
-# Slower than usual, so that the stage is still live when someone opens the app a little later.
-LIVE_STAGE_SPEED = ClockSpeed.X10
+# As slow as a real race, so that the stage is still live when someone opens the app hours later.
+LIVE_STAGE_SPEED = ClockSpeed.X1
 
 
 @dataclass(frozen=True)

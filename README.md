@@ -31,7 +31,7 @@ The API documentation is at <http://localhost:8080/api/v1/docs>.
 
 The first start also creates demo data: 8 teams, 64 riders, 4 races and 18 users. Click **Sign in** and choose a user. The sign-in form is filled in for you. All demo users share the password `ride-the-demo`.
 
-Stage 5 of the Tour of the Rivers is already live at the first start and finishes about 17 minutes later. After that, a commissaire can confirm its result.
+Stage 5 of the Tour of the Rivers is already live at the first start. It runs at the speed of a real race and finishes almost 3 hours later, unless a commissaire speeds it up. After that, a commissaire can confirm its result.
 
 Try anything you like: **Reset DB** in the navigation brings back the data of the first start, for all users, with stage 5 live again.
 
