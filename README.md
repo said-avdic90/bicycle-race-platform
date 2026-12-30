@@ -2,7 +2,7 @@
 
 A platform for creating, running and following bicycle races, from multi-stage tours to one-day classics. Organisers set up races, commissaires run the stages and confirm the results, and fans follow it all live. Every result is clearly marked as live, provisional or official, and all standings follow from the official results.
 
-The design and the reasons behind it are in [DESIGN.md](DESIGN.md), with a [short version](DESIGN_SHORT.md).
+The design and the reasons behind it are in [DESIGN.md](DESIGN.md), with a [short version](DESIGN_SHORT.md). How AI was used is in [AI_USAGE.md](AI_USAGE.md), and the order of the work in [WORKLOG.md](WORKLOG.md).
 
 ## Running the App
 
