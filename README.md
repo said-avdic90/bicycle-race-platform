@@ -44,6 +44,23 @@ Try anything you like: **Reset DB** in the navigation brings back the data of th
 | Team staff | `laura.benning` (Team Aurora), `martin.holtby` (Harbour Cycling) |
 | Rider | `luca.montefalco` (leads the tour), `emil.strandvik` (best young rider), `bram.oosterling` (sprinter), `diego.salvatierra` (climber), `owen.fairweather` (abandoned the tour) and five more |
 
+## Tour of the App
+
+The tour follows one stage from the road to the official standings. If the app has been used before, sign in and click **Reset DB** first, so that the names below are right.
+
+1. **Guest.** Open <http://localhost:8080> without signing in. Stage 5 of the Tour of the Rivers is live, with its profile and the top 10 on the road.
+2. **Fan** (`sam.ellery`). The home page now also shows favourites. Click **Follow live** to see the groups, time gaps, events and the virtual general classification.
+3. **Commissaire** (`ingrid.sommer`). Open the same stage. Record an attack under **Add live event**, and set the speed to ×60. The stage is over in about 3 minutes, or sooner if it was further along.
+4. **Unofficial result.** Everyone sees a top 10 marked as unofficial. Only media and commissaires see the whole result. **Result review** shows the commissaire what it will change: Jonas Lindqvist goes from ninth place to first, 4 seconds ahead of Henrik Solvang.
+5. **Official result.** Click **Confirm official result**. Everyone now sees the result, and it counts in the standings.
+6. **Correction.** Click **Reopen the stage** and give a reason. Click **Correct** next to Jonas Lindqvist, choose "Disqualified" and save it with a reason. Everyone behind moves up, and Henrik Solvang takes the lead. Confirm the result again.
+7. **Media** (`nina.ostrander`). Open stage 5. The decision log at the bottom has every confirmation, reopening and correction, and the reasons that were given. A fan does not see it.
+8. **Rider** (`luca.montefalco`) and **team staff** (`laura.benning`). **My races** and **My team** show only their own rider or team.
+9. **Organiser** (`stefan.kolbe`). Open the Tour of the Lakes in **Race setup**, go to its third step and click **Publish race**. The race is now on the home page for everyone. **New race** starts another one.
+10. **Post-MVP.** Sketches of features that could come later, with made-up data.
+
+Every screen also works on a phone, and the button with the moon or the sun in the header changes the theme.
+
 ## Running the Tests
 
 **Backend.** Code checks and all tests, on a separate database that never touches the app's data:
