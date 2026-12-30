@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Icon } from "../../components/Icon";
 import { FinishRoad } from "./fantasy-zone/FinishRoad";
 import { RESULT } from "./fantasy-zone/game";
+import { ComingSoonPicture } from "./ComingSoonPicture";
 import { Jersey } from "./Jersey";
 import { RacesPicture, RidersPicture, TeamsPicture } from "./SeasonPictures";
 import { RoadScene } from "./live-stream/RoadScene";
@@ -66,31 +67,48 @@ export function PostMvpPage() {
           text="How each race was won: stage by stage, the gaps, and all classifications."
           picture={<RacesPicture />}
         />
+        <li className="overflow-hidden rounded-xl border border-dashed border-control">
+          <CardContent
+            title="Coming soon"
+            text="The next idea is still on the drawing board."
+            picture={<ComingSoonPicture />}
+          />
+        </li>
       </ul>
     </>
   );
 }
 
-interface SketchCardProps {
-  to: string;
-  title: string;
+interface CardContentProps {
+  title: ReactNode;
   text: string;
   picture: ReactNode;
 }
 
-function SketchCard({ to, title, text, picture }: SketchCardProps) {
+function SketchCard({ to, title, ...content }: CardContentProps & { to: string }) {
   return (
     <li className="card relative overflow-hidden transition hover:border-control hover:shadow-md">
-      <div className="relative aspect-video">{picture}</div>
-      <div className="p-4">
-        <h2 className="text-lg font-semibold">
-          {/* The link covers the whole card. */}
+      <CardContent
+        title={
+          // The link covers the whole card.
           <Link to={to} className="after:absolute after:inset-0">
             {title}
           </Link>
-        </h2>
+        }
+        {...content}
+      />
+    </li>
+  );
+}
+
+function CardContent({ title, text, picture }: CardContentProps) {
+  return (
+    <>
+      <div className="relative aspect-video">{picture}</div>
+      <div className="p-4">
+        <h2 className="text-lg font-semibold">{title}</h2>
         <p className="mt-1 text-sm text-muted">{text}</p>
       </div>
-    </li>
+    </>
   );
 }
