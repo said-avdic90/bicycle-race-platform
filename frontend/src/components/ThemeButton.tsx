@@ -8,7 +8,7 @@ export function ThemeButton() {
   return (
     <button
       type="button"
-      className="menu-item max-sm:px-2"
+      className="menu-item"
       aria-label={label}
       title={label}
       onClick={() => chooseTheme(other)}

@@ -58,7 +58,7 @@ frontend/
 - Use the names from the domain model: `edition`, `entry`, `waypoint`, `stage_result`. Do not invent synonyms.
 - A function does one thing. Split it when it needs a comment to separate its parts.
 - Comments explain why, not what.
-- No dead code, no commented-out code and no code for features that may come later.
+- No dead code, no commented-out code and no code for features that may come later. The one exception is the Post-MVP page, which stays in its own folder in `pages/` (BUSINESS_RULES.md, section 10).
 - Points, bonuses and limits live in one place as named constants.
 
 **Python**

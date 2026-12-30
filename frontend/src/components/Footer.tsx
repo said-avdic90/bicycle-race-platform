@@ -44,7 +44,7 @@ export function Footer({ onBackToTop }: FooterProps) {
                 </Link>
               </li>
             </ul>
-            <button type="button" className="menu-item -mr-2.5 ml-auto" onClick={onBackToTop}>
+            <button type="button" className="menu-item -mr-2 ml-auto" onClick={onBackToTop}>
               Back to top
               <Icon name="arrow-up" />
             </button>

@@ -26,12 +26,12 @@ function linkTargets(footer: string): string[] {
 
 const PAGES: [role: Role | null, targets: string[]][] = [
   [null, ["/", "/demo-users"]],
-  ["fan", ["/", "/races"]],
-  ["media", ["/", "/races"]],
-  ["commissaire", ["/", "/races"]],
-  ["organiser", ["/", "/races", "/setup"]],
-  ["rider", ["/", "/races", "/my-races"]],
-  ["team_staff", ["/", "/races", "/my-team"]],
+  ["fan", ["/", "/races", "/post-mvp"]],
+  ["media", ["/", "/races", "/post-mvp"]],
+  ["commissaire", ["/", "/races", "/post-mvp"]],
+  ["organiser", ["/", "/races", "/setup", "/post-mvp"]],
+  ["rider", ["/", "/races", "/my-races", "/post-mvp"]],
+  ["team_staff", ["/", "/races", "/my-team", "/post-mvp"]],
 ];
 
 it.each(PAGES)("links only the pages that a role can open: %s", (role, targets) => {

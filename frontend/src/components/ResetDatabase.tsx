@@ -2,7 +2,6 @@ import { useRef } from "react";
 import { useNavigate } from "react-router";
 
 import { useResetDemoData } from "../api/demoData";
-import { Icon } from "./Icon";
 
 /** For trying things out: every change can be undone at once. */
 export function ResetDatabase() {
@@ -27,9 +26,6 @@ export function ResetDatabase() {
           cancelButton.current?.focus();
         }}
       >
-        <span className="max-sm:hidden">
-          <Icon name="reset" />
-        </span>
         Reset DB
       </button>
       <dialog

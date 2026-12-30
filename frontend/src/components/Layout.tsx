@@ -26,7 +26,7 @@ export function Layout() {
     // On a short page the footer still stands at the bottom of the window.
     <div className="flex min-h-dvh flex-col">
       <header className="bg-header text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3 lg:gap-x-3">
           <Link
             ref={homeLink}
             to="/"
@@ -66,7 +66,7 @@ function Navigation() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-2.5 max-lg:w-full max-sm:text-sm"
+      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-2 max-lg:w-[calc(100%+1rem)] max-sm:gap-x-0 max-sm:text-sm"
     >
       {pagesOf(account).map(({ to, title }) => (
         <NavLink key={to} to={to} className="menu-item">
@@ -106,7 +106,7 @@ function AccountMenu() {
       </p>
       <button
         type="button"
-        className="menu-item max-sm:px-2"
+        className="menu-item"
         disabled={signOut.isPending}
         onClick={() => signOut.mutate()}
       >

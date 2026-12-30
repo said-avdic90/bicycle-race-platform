@@ -34,6 +34,8 @@ Only the commissaire can change results, so the people who run a race do not dec
 
 ### 1.3 Post-MVP Features
 
+The Post-MVP page in the navigation is the place for sketches of these: only screens, with made-up data and no backend.
+
 | Feature | Why later |
 |---|---|
 | Registration and account management | Demo users from a script are enough to show every MVP role |

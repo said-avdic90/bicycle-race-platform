@@ -137,7 +137,7 @@
 
 /* In the dark header. */
 @utility menu-item {
-  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 whitespace-nowrap decoration-accent decoration-2 underline-offset-6 transition-colors hover:bg-header-soft aria-[current]:bg-header-soft aria-[current]:underline;
+  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2 whitespace-nowrap decoration-accent decoration-2 underline-offset-6 transition-colors hover:bg-header-soft aria-[current]:bg-header-soft aria-[current]:underline;
 }
 
 @utility tab {

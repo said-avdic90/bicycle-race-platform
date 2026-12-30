@@ -61,7 +61,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 
 ### 1.3 Post-MVP Features
 
-Left out on purpose, so that the features above can be done well.
+Left out on purpose, so that the features above can be done well. The Post-MVP page in the navigation is the place for sketches of them: only screens, with made-up data in the frontend and no backend.
 
 | Feature | For | Why later |
 |---|---|---|
