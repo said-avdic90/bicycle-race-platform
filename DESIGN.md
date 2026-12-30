@@ -61,7 +61,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 
 ### 1.3 Post-MVP Features
 
-Left out on purpose, so that the features above can be done well. The Post-MVP page in the navigation is the place for sketches of them: only screens, with made-up data in the frontend and no backend. Every card on it opens one sketch. The first is a live stream: the TV picture, live statistics and every rider on a map of the course.
+Left out on purpose, so that the features above can be done well. The Post-MVP page in the navigation is the place for sketches of them: only screens, with made-up data in the frontend and no backend. Every card on it opens one sketch. The first is a live stream: the TV picture, live statistics and every rider on a map of the course. The second is the Fantasy Zone, where a fan predicts the first five of a race, sees the points for it and compares them in leagues.
 
 | Feature | For | Why later |
 |---|---|---|

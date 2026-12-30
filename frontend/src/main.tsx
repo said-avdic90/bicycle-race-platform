@@ -16,6 +16,7 @@ import { TermsPage } from "./pages/legal/TermsPage";
 import { MyRacesPage } from "./pages/my-panel/MyRacesPage";
 import { MyTeamPage } from "./pages/my-panel/MyTeamPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
+import { FantasyZonePage } from "./pages/post-mvp/fantasy-zone/FantasyZonePage";
 import { LiveStreamPage } from "./pages/post-mvp/live-stream/LiveStreamPage";
 import { PostMvpPage } from "./pages/post-mvp/PostMvpPage";
 import { RacePage } from "./pages/race/RacePage";
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { path: "/terms", element: <TermsPage /> },
       { path: "/post-mvp", element: <PostMvpPage /> },
       { path: "/post-mvp/live-stream", element: <LiveStreamPage /> },
+      { path: "/post-mvp/fantasy-zone", element: <FantasyZonePage /> },
       {
         element: <GuestOnly />,
         children: [

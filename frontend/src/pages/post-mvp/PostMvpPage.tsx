@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { Icon } from "../../components/Icon";
+import { FinishRoad } from "./fantasy-zone/FinishRoad";
+import { RESULT } from "./fantasy-zone/game";
+import { Jersey } from "./fantasy-zone/Jersey";
 import { RoadScene } from "./live-stream/RoadScene";
 
 /** How features after the MVP could look. Their data is written in this folder, without a backend. */
@@ -25,6 +28,21 @@ export function PostMvpPage() {
               <RoadScene seconds={0} />
               <span className="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-header text-white">
                 <Icon name="play" isFilled />
+              </span>
+            </>
+          }
+        />
+        <SketchCard
+          to="/post-mvp/fantasy-zone"
+          title="Fantasy Zone"
+          text="Predict the first five of a race, earn points, and beat your friends in leagues."
+          picture={
+            <>
+              <FinishRoad />
+              <span className="absolute inset-x-0 bottom-3 flex justify-center gap-3">
+                {RESULT.slice(0, 3).map(({ bib, team }) => (
+                  <Jersey key={bib} team={team} bib={bib} size="size-18" />
+                ))}
               </span>
             </>
           }
