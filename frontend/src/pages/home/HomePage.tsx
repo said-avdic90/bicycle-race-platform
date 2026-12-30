@@ -1,32 +1,28 @@
-import { Link } from "react-router";
-
 import { useHome } from "../../api/home";
-import { useSession } from "../../api/session";
-import { EditionList } from "../../components/EditionList";
-import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { ActiveRace } from "./ActiveRace";
 import { FavouriteList } from "./FavouriteList";
-import { TopTenCard } from "./TopTenCard";
+import { UpcomingRaces } from "./UpcomingRaces";
 
 export function HomePage() {
   const home = useHome();
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Races</h1>
-      <GuestInvitation />
+      <h1 className="sr-only">Races</h1>
       {home.isPending && <LoadingMessage>Loading races…</LoadingMessage>}
-      {home.isLoadingError && (
-        <div className="mt-6">
-          <ErrorMessage error={home.error} />
-        </div>
-      )}
+      {home.isLoadingError && <ErrorMessage error={home.error} />}
       {home.data && (
         <>
+          {home.data.active.length === 0 && (
+            <div className="mb-8">
+              <EmptyMessage>No race is running at the moment.</EmptyMessage>
+            </div>
+          )}
           {home.data.active.map(
             (edition) =>
-              edition.next_stage &&
-              edition.top_ten.length > 0 && (
-                <TopTenCard
+              edition.next_stage && (
+                <ActiveRace
                   key={edition.id}
                   edition={edition}
                   stage={edition.next_stage}
@@ -34,35 +30,13 @@ export function HomePage() {
                 />
               ),
           )}
-          <FavouriteList />
-          <EditionList
-            title="Active"
-            editions={home.data.active}
-            emptyText="No race is running at the moment."
-          />
-          <EditionList
-            title="Upcoming"
-            editions={home.data.upcoming}
-            emptyText="No races are planned yet."
-          />
+          {/* Only a fan has favourites. For the others the upcoming races take the whole width. */}
+          <div className="grid items-start gap-8 md:auto-cols-fr md:grid-flow-col">
+            <FavouriteList />
+            <UpcomingRaces editions={home.data.upcoming} />
+          </div>
         </>
       )}
     </>
-  );
-}
-
-function GuestInvitation() {
-  const session = useSession();
-
-  if (!session.data || session.data.account) {
-    return null;
-  }
-  return (
-    <p className="mt-2 text-muted">
-      <Link to="/demo-users" className="font-medium underline underline-offset-4">
-        Sign in
-      </Link>{" "}
-      to follow the full race.
-    </p>
   );
 }

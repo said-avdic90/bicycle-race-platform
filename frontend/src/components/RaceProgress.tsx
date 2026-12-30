@@ -1,6 +1,6 @@
 import type { RaceProgress as Progress, StageDetails } from "../api/races";
-import { REFRESH_SECONDS } from "../api/refresh";
 import { formatProgress } from "../format";
+import { kilometreNow } from "./kilometreNow";
 import { useSecondsSince } from "./useSecondsSince";
 
 interface RaceProgressProps {
@@ -13,12 +13,7 @@ interface RaceProgressProps {
 
 export function RaceProgress({ progress, distanceKm, updatedAt, waypoints }: RaceProgressProps) {
   const seconds = useSecondsSince(updatedAt);
-  // The race moves on between two answers. Without a new answer it stops, not to run away.
-  const movingSeconds = Math.min(seconds, REFRESH_SECONDS);
-  const kilometre = Math.min(
-    progress.kilometre + movingSeconds * progress.kilometres_per_second,
-    distanceKm,
-  );
+  const kilometre = kilometreNow(progress, distanceKm, seconds);
   const { ridden, left } = formatProgress(kilometre, distanceKm);
 
   return (

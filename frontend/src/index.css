@@ -20,6 +20,8 @@
 
   --color-header: #0f2a33;
   --color-header-soft: #1f414c;
+  /* The profile of a stage on a dark background, where nobody has ridden yet. */
+  --color-profile: #4e7886;
   --color-primary: #0b5566;
   --color-primary-hover: #083e4b;
   --color-primary-soft: #e2eff2;
@@ -50,7 +52,7 @@
   }
 
   /* A dialog that opens from the dark header is light again. */
-  header :focus-visible:not(dialog *) {
+  .bg-header :focus-visible:not(dialog *) {
     @apply outline-accent;
   }
 }

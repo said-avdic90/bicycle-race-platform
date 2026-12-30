@@ -28,6 +28,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Information | Guest | Fan | Rider | Team staff | Media | Organiser | Commissaire |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Home page with active and upcoming races | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Sketched profile of the current stage, with its sprints and climbs | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Live top 10, and unofficial top 10 after the finish | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | All published races, including finished ones: race pages, start lists, official results and classifications | – | Yes | Yes | Yes | Yes | Yes | Yes |
 | Rider and team profiles | – | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -62,6 +63,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 - **RACE-8** A rider appears once in a start list, and each bib number is used once. The system gives the numbers: every team has its own ten, for example 11 to 20, and a new rider gets the lowest free number in it. A team with more than ten riders gets another ten.
 - **RACE-9** The start list keeps the team a rider had when added. A later transfer does not change it.
 - **RACE-10** A published race is upcoming until its first stage starts, finished when every stage is official, and active in between.
+- **RACE-11** The profile of a stage is a sketch, because there is no data about real heights. It is drawn from the type of the stage and from the place and category of its climbs, and it is marked as schematic.
 
 ## 3. Stage Lifecycle
 

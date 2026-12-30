@@ -14,7 +14,7 @@ The product follows one path: **live race → provisional result → commissaire
 
 | User | Key need | What they do | Account |
 |---|---|---|---|
-| **Guest** | See quickly what is being raced now | Sees active and upcoming races, with the live top 10 | None |
+| **Guest** | See quickly what is being raced now | Sees active and upcoming races, with a stage profile and the live top 10 | None |
 | **Fan** | Follow races and favourites closely | Follows races, riders and teams, and saves favourites | Self-registered |
 | **Media** | Report detailed and reliable results | Fan view plus provisional results and decisions with reasons | By administrator |
 | **Rider** | Know their own results and standing | Fan view plus their own races and statistics | By administrator |

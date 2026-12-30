@@ -12,7 +12,7 @@ A platform for creating, running and following bicycle races, from multi-stage t
 
 | User | Key need | What they do in the app | Account |
 |---|---|---|---|
-| **Guest** | See quickly what is being raced now | Views the home page: active and upcoming races, with the live top 10 | None |
+| **Guest** | See quickly what is being raced now | Views the home page: active and upcoming races, with a stage profile and the live top 10 | None |
 | **Fan** | Follow races and favourites closely | Views full race, rider and team pages. Saves favourite riders, teams and races | Registers themselves |
 | **Media** | Report detailed and reliable results | Sees everything a fan sees, plus provisional results and commissaire decisions with reasons | Created by administrator |
 | **Rider** | Know their own results and standing | Sees everything a fan sees, plus a "My races" panel with their own races and statistics | Created by administrator |
@@ -43,7 +43,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 
 | # | Feature | For | What it covers | Depth |
 |---|---|---|---|---|
-| 1 | **Home page** | Guest | Active and upcoming races, live top 10 | Full |
+| 1 | **Home page** | Guest | Active and upcoming races, sketched profile of the current stage, live top 10 | Full |
 | 2 | **Race list and race page** | Fan | All published races, including finished ones. Each has its stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
 | 3 | **Live stage** | Fan | Kilometres to go, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
@@ -154,7 +154,7 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 
 **3. A fan follows the race**
 
-1. As a guest, see the active race with its live top 10, and upcoming races.
+1. As a guest, see the active race with the profile of its stage and the live top 10, and upcoming races.
 2. Choose a demo user, which fills in the sign-in form, and sign in to open everything else.
 3. Follow the live stage: groups, time gaps, events and virtual general classification.
 4. After the finish, see the top 10 marked "Unofficial" while the commissaire reviews the result. Media see the full provisional result.
@@ -179,7 +179,7 @@ The logo is a bicycle. Its frame is the profile of a mountain stage, and the fro
 |---|---|---|
 | **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
 | **Dark petrol** | `#0F2A33` | Header and text |
-| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button on a dark background, highlighted cards |
+| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, highlighted cards |
 | **Red** | `#B91824` | Live, and errors |
 | **Brown** | `#8A4B00` | Unofficial |
 | **Green** | `#17653A` | Official |

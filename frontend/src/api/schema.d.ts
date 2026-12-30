@@ -610,6 +610,8 @@ export interface components {
             /** Stage Count */
             stage_count: number;
             next_stage: components["schemas"]["StageSummary"] | null;
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointSummary"][];
             progress: components["schemas"]["RaceProgress"] | null;
             /** Top Ten */
             top_ten: components["schemas"]["GapRow"][];

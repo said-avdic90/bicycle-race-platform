@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.domain.edition_status import EditionStatus, find_edition_status
-from app.domain.types import StageState
+from app.domain.types import StageState, WaypointKind
+from app.models import Waypoint
 
 SCHEDULED, LIVE = StageState.SCHEDULED, StageState.LIVE
 PROVISIONAL, OFFICIAL = StageState.PROVISIONAL, StageState.OFFICIAL
@@ -59,12 +60,35 @@ def test_guest_sees_the_active_race_with_its_next_stage(
                     "distance_km": 150.5,
                     "state": "scheduled",
                 },
+                "waypoints": [],
                 "progress": None,
                 "top_ten": [],
             }
         ],
         "upcoming": [],
     }
+
+
+def test_guest_sees_the_sprints_and_climbs_of_the_next_stage(
+    client: TestClient, session: Session
+) -> None:
+    edition = add_edition(session, "Test Tour", [OFFICIAL, SCHEDULED, SCHEDULED])
+    first, second, third = edition.stages
+    climb = Waypoint(stage_id=second.id, kind=WaypointKind.CLIMB, category=1, kilometre=99.5)
+    sprint = Waypoint(stage_id=second.id, kind=WaypointKind.SPRINT, kilometre=40)
+    others = [
+        Waypoint(stage_id=stage.id, kind=WaypointKind.SPRINT, kilometre=10)
+        for stage in (first, third)
+    ]
+    session.add_all([climb, sprint, *others])
+    session.flush()
+
+    [active] = client.get("/api/v1/home").json()["active"]
+
+    assert active["waypoints"] == [
+        {"id": sprint.id, "kind": "sprint", "category": None, "kilometre": 40.0},
+        {"id": climb.id, "kind": "climb", "category": 1, "kilometre": 99.5},
+    ]
 
 
 def test_RACE_1_drafts_and_finished_races_are_not_on_the_home_page(

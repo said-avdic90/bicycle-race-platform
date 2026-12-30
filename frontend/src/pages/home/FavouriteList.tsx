@@ -3,23 +3,22 @@ import { Link } from "react-router";
 
 import {
   type FavouriteStanding,
-  type Favourites,
   useFavourites,
   useIsFan,
 } from "../../api/favourites";
 import type { EditionSummary } from "../../api/races";
 import { REFRESH_MS } from "../../api/refresh";
-import { NextStage } from "../../components/EditionCard";
 import { Star } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
-import { formatExit } from "../../format";
+import { StageState } from "../../components/StageState";
+import { formatExit, formatPlace, formatStageOf } from "../../format";
 
 /** What a fan has saved, with the latest official standing. */
 export function FavouriteList() {
   return (
     useIsFan() && (
-      <section aria-label="Your favourites" className="mt-8">
+      <section aria-label="Your favourites">
         <h2 className="mb-3 text-xl font-semibold">Your favourites</h2>
         <FavouriteCards />
       </section>
@@ -45,54 +44,55 @@ function FavouriteCards() {
     );
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {riders.map((favourite) => (
-        <RiderCard key={`rider-${favourite.rider.id}`} favourite={favourite} />
+    <ul className="card-rows">
+      {riders.map(({ rider, team, standing }) => (
+        <Favourite
+          key={`rider-${rider.id}`}
+          title={<RiderLink {...rider} />}
+          detail={team?.name}
+          {...describeStanding(standing, "General classification")}
+        />
       ))}
       {teams.map(({ team, standing }) => (
-        <Card key={`team-${team.id}`} title={<TeamLink {...team} />}>
-          <Standing standing={standing} classification="team classification" />
-        </Card>
+        <Favourite
+          key={`team-${team.id}`}
+          title={<TeamLink {...team} />}
+          {...describeStanding(standing, "Team classification")}
+        />
       ))}
       {races.map((edition) => (
-        <RaceCard key={`race-${edition.race_id}`} edition={edition} />
+        <Favourite
+          key={`race-${edition.race_id}`}
+          title={<RaceLink edition={edition} />}
+          text={edition.next_stage ? formatStageOf(edition, edition.next_stage) : "Finished"}
+          value={edition.next_stage && <StageState state={edition.next_stage.state} />}
+        />
       ))}
     </ul>
   );
 }
 
-function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
+interface FavouriteProps {
+  title: ReactNode;
+  detail?: string;
+  text: ReactNode;
+  /** What matters most: a place, or the state of a race. */
+  value?: ReactNode;
+}
+
+function Favourite({ title, detail, text, value }: FavouriteProps) {
   return (
-    <li className="rounded-xl border border-accent bg-accent-soft p-4">
-      <h3 className="flex items-center gap-2 text-lg font-semibold">
-        <Star isSaved />
-        <span>{title}</span>
-      </h3>
-      {children}
+    <li className="flex items-center gap-3 border-b border-line p-4 last:border-0">
+      <Star isSaved />
+      <div className="grow">
+        <h3>
+          <span className="font-semibold">{title}</span>{" "}
+          <span className="text-sm text-muted">{detail}</span>
+        </h3>
+        <p className="text-sm text-muted">{text}</p>
+      </div>
+      <p className="text-xl font-semibold whitespace-nowrap">{value}</p>
     </li>
-  );
-}
-
-function RiderCard({ favourite }: { favourite: Favourites["riders"][number] }) {
-  const { rider, team, standing } = favourite;
-
-  return (
-    <Card title={<RiderLink {...rider} />}>
-      {team && <p className="text-muted">{team.name}</p>}
-      <Standing standing={standing} classification="general classification" />
-    </Card>
-  );
-}
-
-function RaceCard({ edition }: { edition: EditionSummary }) {
-  return (
-    <Card title={<RaceLink edition={edition} />}>
-      {edition.next_stage ? (
-        <NextStage edition={edition} stage={edition.next_stage} />
-      ) : (
-        <p className="text-muted">Finished</p>
-      )}
-    </Card>
   );
 }
 
@@ -104,26 +104,26 @@ function RaceLink({ edition }: { edition: EditionSummary }) {
   );
 }
 
-interface StandingProps {
-  standing: FavouriteStanding | null;
-  classification: string;
-}
-
-function Standing({ standing, classification }: StandingProps) {
+function describeStanding(
+  standing: FavouriteStanding | null,
+  classification: string,
+): Pick<FavouriteProps, "text" | "value"> {
   if (!standing) {
-    return <p className="mt-2">Not in any race yet</p>;
+    return { text: "Not in any race yet" };
   }
-  return (
-    <p className="mt-2">
-      <RaceLink edition={standing.edition} />
-      <span className="block">{describeStanding(standing, classification)}</span>
-    </p>
-  );
+  const { edition, place } = standing;
+  return {
+    text: (
+      <>
+        <RaceLink edition={edition} /> · {explainPlace(standing, classification)}
+      </>
+    ),
+    value: place && formatPlace(place),
+  };
 }
 
-function describeStanding(standing: FavouriteStanding, classification: string): string {
+function explainPlace(standing: FavouriteStanding, classification: string): string {
   const { edition, place, after_stage: afterStage, left_with_status: status } = standing;
-  const isOneDay = edition.type === "one_day";
 
   if (status) {
     return formatExit(edition.type, status, standing.left_on_stage);
@@ -131,10 +131,10 @@ function describeStanding(standing: FavouriteStanding, classification: string): 
   if (afterStage === 0) {
     return "No official result yet";
   }
-  if (isOneDay) {
-    return place === null ? "Finished" : `Place ${place}`;
+  if (edition.type === "one_day") {
+    return "One-day race";
   }
   return place === null
-    ? `No place in the ${classification}`
-    : `Place ${place} in the ${classification} after stage ${afterStage}`;
+    ? `No place in the ${classification.toLowerCase()}`
+    : `${classification} after stage ${afterStage}`;
 }

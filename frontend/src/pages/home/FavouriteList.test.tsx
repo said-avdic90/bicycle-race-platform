@@ -71,7 +71,8 @@ it("shows a fan how the favourites are doing", () => {
   const page = render(<FavouriteList />, SAVED);
 
   expect(page).toContain("Test Rider");
-  expect(page).toContain("Place 7 in the general classification after stage 2");
+  expect(page).toContain("7th");
+  expect(page).toContain("General classification after stage 2");
   expect(page).toContain("No place in the team classification");
   expect(page).toContain("Live now");
 });
@@ -88,7 +89,7 @@ it("does not mention a classification in a one-day race", () => {
   const edition: EditionSummary = { ...TOUR, type: "one_day", status: "finished" };
   const page = render(<FavouriteList />, withStanding({ edition, after_stage: 1 }));
 
-  expect(page).toContain("Place 7");
+  expect(page).toContain("7th");
   expect(page).not.toContain("classification");
 });
 

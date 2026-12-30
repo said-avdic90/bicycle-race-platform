@@ -102,6 +102,29 @@ export function formatDateRange(start: string, end: string): string {
   return dateFormat.formatRange(new Date(start), new Date(end));
 }
 
+const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "UTC" });
+const shortMonthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+export function formatDay(date: string): string {
+  return dayFormat.format(new Date(date));
+}
+
+export function formatShortMonth(date: string): string {
+  return shortMonthFormat.format(new Date(date));
+}
+
+const ordinalRules = new Intl.PluralRules("en-GB", { type: "ordinal" });
+const ORDINAL_ENDINGS: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: "st",
+  two: "nd",
+  few: "rd",
+};
+
+/** 1st, 2nd, 3rd, 4th, 11th. */
+export function formatPlace(place: number): string {
+  return `${place}${ORDINAL_ENDINGS[ordinalRules.select(place)] ?? "th"}`;
+}
+
 export function countRiders(count: number): string {
   return count === 1 ? "1 rider" : `${count} riders`;
 }
@@ -116,6 +139,15 @@ export function countStages(count: number): string {
 
 export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
+}
+
+/** For example "Stage 5 of 6 · Mountain, 138.5 km". */
+export function formatStageOf(edition: EditionSummary, stage: StageSummary): string {
+  const name =
+    edition.type === "one_day"
+      ? "One-day race"
+      : `Stage ${stage.number} of ${edition.stage_count}`;
+  return `${name} · ${formatStage(stage)}`;
 }
 
 export function formatWaypoint(waypoint: WaypointSummary): string {

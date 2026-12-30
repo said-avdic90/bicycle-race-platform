@@ -5,10 +5,13 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatDay,
   formatExit,
   formatGap,
   formatInitials,
+  formatPlace,
   formatProgress,
+  formatShortMonth,
   formatStage,
   formatTime,
   parseTime,
@@ -27,6 +30,16 @@ describe("formatDate", () => {
     },
   );
 });
+
+it.each(["America/Los_Angeles", "Pacific/Auckland"])(
+  "takes the day and the month from the date itself in %s",
+  (timeZone) => {
+    vi.stubEnv("TZ", timeZone);
+
+    expect(formatDay("2027-01-01")).toBe("1");
+    expect(formatShortMonth("2027-01-01")).toBe("Jan");
+  },
+);
 
 describe("dayAfter", () => {
   it.each([
@@ -108,6 +121,22 @@ describe("formatProgress", () => {
     [138.5, "138.5", "0.0"],
   ])("after %f of 138.5 km shows %s ridden and %s left", (kilometre, ridden, left) => {
     expect(formatProgress(kilometre, 138.5)).toEqual({ ridden, left });
+  });
+});
+
+describe("formatPlace", () => {
+  it.each([
+    [1, "1st"],
+    [2, "2nd"],
+    [3, "3rd"],
+    [4, "4th"],
+    [11, "11th"],
+    [12, "12th"],
+    [13, "13th"],
+    [21, "21st"],
+    [62, "62nd"],
+  ])("writes %i as %s", (place, expected) => {
+    expect(formatPlace(place)).toBe(expected);
   });
 });
 
