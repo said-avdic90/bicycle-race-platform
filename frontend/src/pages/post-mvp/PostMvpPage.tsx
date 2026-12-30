@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { Icon } from "../../components/Icon";
 import { FinishRoad } from "./fantasy-zone/FinishRoad";
 import { RESULT } from "./fantasy-zone/game";
-import { Jersey } from "./fantasy-zone/Jersey";
+import { Jersey } from "./Jersey";
+import { RacesPicture, RidersPicture, TeamsPicture } from "./SeasonPictures";
 import { RoadScene } from "./live-stream/RoadScene";
 
 /** How features after the MVP could look. Their data is written in this folder, without a backend. */
@@ -46,6 +47,24 @@ export function PostMvpPage() {
               </span>
             </>
           }
+        />
+        <SketchCard
+          to="/post-mvp/teams"
+          title="Teams"
+          text="The ranking of all teams, how their fight went, and who brought the points."
+          picture={<TeamsPicture />}
+        />
+        <SketchCard
+          to="/post-mvp/riders"
+          title="Riders"
+          text="Strengths, form, every result, and any two riders head to head."
+          picture={<RidersPicture />}
+        />
+        <SketchCard
+          to="/post-mvp/races"
+          title="Races"
+          text="How each race was won: stage by stage, the gaps, and all classifications."
+          picture={<RacesPicture />}
         />
       </ul>
     </>

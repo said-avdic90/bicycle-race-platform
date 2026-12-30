@@ -19,6 +19,12 @@ import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { FantasyZonePage } from "./pages/post-mvp/fantasy-zone/FantasyZonePage";
 import { LiveStreamPage } from "./pages/post-mvp/live-stream/LiveStreamPage";
 import { PostMvpPage } from "./pages/post-mvp/PostMvpPage";
+import { RacePage as SketchRacePage } from "./pages/post-mvp/races/RacePage";
+import { RacesPage as SketchRacesPage } from "./pages/post-mvp/races/RacesPage";
+import { RiderPage as SketchRiderPage } from "./pages/post-mvp/riders/RiderPage";
+import { RidersPage as SketchRidersPage } from "./pages/post-mvp/riders/RidersPage";
+import { TeamPage as SketchTeamPage } from "./pages/post-mvp/teams/TeamPage";
+import { TeamsPage as SketchTeamsPage } from "./pages/post-mvp/teams/TeamsPage";
 import { RacePage } from "./pages/race/RacePage";
 import { RaceResults } from "./pages/race/RaceResults";
 import { StartListView } from "./pages/race/StartListView";
@@ -44,6 +50,12 @@ const router = createBrowserRouter([
       { path: "/post-mvp", element: <PostMvpPage /> },
       { path: "/post-mvp/live-stream", element: <LiveStreamPage /> },
       { path: "/post-mvp/fantasy-zone", element: <FantasyZonePage /> },
+      { path: "/post-mvp/teams", element: <SketchTeamsPage /> },
+      { path: "/post-mvp/teams/:teamId", element: <SketchTeamPage /> },
+      { path: "/post-mvp/riders", element: <SketchRidersPage /> },
+      { path: "/post-mvp/riders/:riderId", element: <SketchRiderPage /> },
+      { path: "/post-mvp/races", element: <SketchRacesPage /> },
+      { path: "/post-mvp/races/:raceId", element: <SketchRacePage /> },
       {
         element: <GuestOnly />,
         children: [

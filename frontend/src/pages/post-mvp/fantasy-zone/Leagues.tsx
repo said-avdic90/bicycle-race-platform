@@ -9,7 +9,7 @@ import {
   yourRow,
 } from "./standings";
 import { LeagueTable } from "./LeagueTable";
-import { formatCount, formatOrdinal } from "./numbers";
+import { formatCount, formatOrdinal } from "../numbers";
 
 /** Leagues of friends and global ones. A new or a joined league is gone when the page is left. */
 export function Leagues({ roundPoints }: { roundPoints: number | null }) {

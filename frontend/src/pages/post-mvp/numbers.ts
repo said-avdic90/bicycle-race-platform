@@ -1,4 +1,4 @@
-import { formatPlace } from "../../../format";
+import { formatPlace } from "../../format";
 
 const countFormat = new Intl.NumberFormat("en-GB");
 

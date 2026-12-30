@@ -15,7 +15,7 @@ import {
 } from "./game";
 import { ALL_FANS, YOUR_POINTS, yourRow } from "./standings";
 import { Leagues } from "./Leagues";
-import { formatCount, formatOrdinal } from "./numbers";
+import { formatCount, formatOrdinal } from "../numbers";
 import { PredictionBoard } from "./PredictionBoard";
 import { RiderMarket } from "./RiderMarket";
 import { RoundResult } from "./RoundResult";

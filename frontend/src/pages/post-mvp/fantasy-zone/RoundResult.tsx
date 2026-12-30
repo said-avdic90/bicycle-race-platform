@@ -1,7 +1,7 @@
 import { Place } from "../../../components/Place";
 import { formatPlace } from "../../../format";
 import { pointsAt, type Prediction, RESULT, totalPoints } from "./game";
-import { Jersey } from "./Jersey";
+import { Jersey } from "../Jersey";
 
 /** The first five of the race, and what the prediction earned for each of them. */
 export function RoundResult({ prediction }: { prediction: Prediction }) {

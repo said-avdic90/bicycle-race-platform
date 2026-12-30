@@ -229,6 +229,6 @@ The tour includes riders who have abandoned and a close general classification, 
 
 ## 10. Not in the MVP
 
-Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, race photos, uploading team logos and pictures of riders, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
+Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, season statistics, race photos, uploading team logos and pictures of riders, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
 
 The one exception is the Post-MVP page, with a page of its own for every sketch. These pages can show how such features could look, but only as sketches: all their data is made up and written in the frontend, they have no backend, and they never change or save anything.

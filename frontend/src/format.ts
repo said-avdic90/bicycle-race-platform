@@ -146,7 +146,7 @@ export function countStages(count: number): string {
   return count === 1 ? "1 stage" : `${count} stages`;
 }
 
-export function formatStage(stage: StageSummary): string {
+export function formatStage(stage: Pick<StageSummary, "type" | "distance_km">): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
 }
 

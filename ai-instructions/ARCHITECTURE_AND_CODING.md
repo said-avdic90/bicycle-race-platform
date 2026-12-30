@@ -46,7 +46,7 @@ frontend/
 - **Routes stay thin.** They check access, call one service and return the answer.
 - **Services own transactions.** One user action is saved completely or not at all.
 - **The server checks every permission.** The frontend only hides what a user cannot do.
-- **The frontend never calculates standings, gaps or points.** It shows what the API returns.
+- **The frontend never calculates standings, gaps or points.** It shows what the API returns. Only the sketches on the Post-MVP page count their made-up numbers themselves, because they have no API.
 - **The simulator never reads the system clock.** The current race time is passed in, so tests give the same result every time.
 - **Database changes go through migrations.** Never change tables by hand.
 

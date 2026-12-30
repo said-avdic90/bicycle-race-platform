@@ -23,6 +23,9 @@ const PAIRS: [front: string, backs: string[], minimum: number][] = [
   ["success", ["surface", "success-soft"], TEXT],
   ["control", ["page", "surface"], SHAPE],
   ["white", ["jersey-points", "jersey-mountains"], SHAPE],
+  ["chart-flat", ["surface"], SHAPE],
+  ["chart-hilly", ["surface"], SHAPE],
+  ["chart-mountain", ["surface"], SHAPE],
 ];
 
 function findColor(name: string, theme: "light" | "dark"): Rgb {

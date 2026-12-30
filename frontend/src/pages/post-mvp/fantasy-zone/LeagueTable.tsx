@@ -1,7 +1,7 @@
 import { Avatar } from "../../../components/Avatar";
 import { Icon } from "../../../components/Icon";
 import { type League, type Row, standingsOf } from "./standings";
-import { formatCount } from "./numbers";
+import { formatCount } from "../numbers";
 
 interface LeagueTableProps {
   league: League;

@@ -34,7 +34,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 
 ### 1.3 Post-MVP Features
 
-The Post-MVP page in the navigation is the place for sketches of these: only screens, with made-up data and no backend. The first one is a live stream with the TV picture, live statistics and every rider on a map. The second is the Fantasy Zone with a prediction, points and leagues.
+The Post-MVP page in the navigation is the place for sketches of these: only screens, with made-up data and no backend. The first one is a live stream with the TV picture, live statistics and every rider on a map. The second is the Fantasy Zone with a prediction, points and leagues. The other three show a whole season in charts and tables, for teams, riders and races.
 
 | Feature | Why later |
 |---|---|
@@ -48,6 +48,7 @@ The Post-MVP page in the navigation is the place for sketches of these: only scr
 | Live fan chat | Needs moderation |
 | Online appeals by teams | Needs its own process with deadlines |
 | Fantasy Zone: predictions, points and leagues | Needs registration and reliable official results |
+| Season statistics for teams, riders and races | Need many finished races, which the demo does not have |
 | Race photos | Do not improve results or tracking |
 | Uploading team logos and pictures of riders | Needs file storage and checks of what is uploaded. Until then, profiles have placeholders |
 | More rider data, such as height and earlier teams | Does not affect results and needs a reliable source |

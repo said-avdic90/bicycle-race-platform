@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { countPoints, formatPlace } from "../../../format";
 import { FinishRoad } from "./FinishRoad";
 import { finishOf, pointsAt, type Prediction, type Rider, ROUND } from "./game";
-import { EmptyJersey, Jersey } from "./Jersey";
+import { EmptyJersey, Jersey } from "../Jersey";
 
 /** The places in every row of the road: the winner is the closest to the finish. */
 const ROWS = [

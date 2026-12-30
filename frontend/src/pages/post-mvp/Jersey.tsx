@@ -3,7 +3,9 @@ const TEAM_COLORS: Record<string, [body: string, sleeves: string]> = {
   "Team Aurora": ["fill-jersey-team", "fill-white"],
   "Harbour Cycling": ["fill-picture-coast", "fill-accent"],
   Northwind: ["fill-picture-sea", "fill-picture-dark"],
+  "Granite Peak": ["fill-picture-road", "fill-picture-dark"],
   "Red Kite Racing": ["fill-jersey-mountains", "fill-white"],
+  Silverline: ["fill-white", "fill-picture-hills"],
   Ironbridge: ["fill-picture-dark", "fill-jersey-mountains"],
   Meadowlark: ["fill-jersey-points", "fill-accent"],
 };
@@ -19,7 +21,7 @@ interface JerseyProps {
 
 /** The jersey of a team with the bib number of a rider, always next to the name. */
 export function Jersey({ team, bib, size }: JerseyProps) {
-  const [body, sleeves] = TEAM_COLORS[team] ?? ["fill-picture-road", "fill-white"];
+  const [body, sleeves] = TEAM_COLORS[team] ?? ["fill-white", "fill-white"];
 
   return (
     <svg aria-hidden="true" viewBox="0 0 64 64" className={`shrink-0 ${size}`}>

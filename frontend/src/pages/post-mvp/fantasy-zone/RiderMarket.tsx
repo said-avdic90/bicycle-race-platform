@@ -4,7 +4,7 @@ import type { RiderType } from "../../../api/profiles";
 import { Icon } from "../../../components/Icon";
 import { RIDER_TYPE_NAMES } from "../../../format";
 import { type Rider, RIDERS } from "./game";
-import { Jersey } from "./Jersey";
+import { Jersey } from "../Jersey";
 
 const TYPES: RiderType[] = ["sprinter", "all_rounder", "climber"];
 

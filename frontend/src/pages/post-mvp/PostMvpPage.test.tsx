@@ -14,6 +14,6 @@ it("says that nothing on these pages is real", () => {
   expect(page).toContain("Only sketches with made-up data.");
 });
 
-it.each(["live-stream", "fantasy-zone"])("has a card that opens %s", (sketch) => {
+it.each(["live-stream", "fantasy-zone", "teams", "riders", "races"])("has a card that opens %s", (sketch) => {
   expect(page).toContain(`href="/post-mvp/${sketch}"`);
 });

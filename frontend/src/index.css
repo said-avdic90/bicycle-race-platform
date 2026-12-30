@@ -46,6 +46,14 @@
   --color-jersey-mountains: #d42a3c;
   --color-jersey-team: #2b67d1;
 
+  /*
+   * Kinds of stages and of riders in the charts. Checked for readers who do not see all colors,
+   * and every kind also has its own shape.
+   */
+  --color-chart-flat: light-dark(#00859c, #14a8a0);
+  --color-chart-hilly: light-dark(#d66a10, #e07a2a);
+  --color-chart-mountain: light-dark(#6a4ce2, #8b76f0);
+
   /* The drawing in the live stream, the same in both themes like any video. */
   --color-picture-sky: #e2eff2;
   --color-picture-sea: #a9cdd5;

@@ -61,7 +61,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 
 ### 1.3 Post-MVP Features
 
-Left out on purpose, so that the features above can be done well. The Post-MVP page in the navigation is the place for sketches of them: only screens, with made-up data in the frontend and no backend. Every card on it opens one sketch. The first is a live stream: the TV picture, live statistics and every rider on a map of the course. The second is the Fantasy Zone, where a fan predicts the first five of a race, sees the points for it and compares them in leagues.
+Left out on purpose, so that the features above can be done well. The Post-MVP page in the navigation is the place for sketches of them: only screens, with made-up data in the frontend and no backend. Every card on it opens one sketch. The first is a live stream: the TV picture, live statistics and every rider on a map of the course. The second is the Fantasy Zone, where a fan predicts the first five of a race, sees the points for it and compares them in leagues. The other three show the statistics of a whole season, for teams, riders and races: rankings, charts and tables, down to every single result.
 
 | Feature | For | Why later |
 |---|---|---|
@@ -78,6 +78,7 @@ Left out on purpose, so that the features above can be done well. The Post-MVP p
 | **Fantasy Zone** | Fan | Fans predict rider positions, earn points, create their own leagues and join global ones, similar to EPL Fantasy. Makes races more fun to follow, but needs registration and reliable official results to score against |
 | **Race photos** | Organiser | Improves presentation, but not the accuracy or tracking of results. Needs file storage |
 | **Team logos and pictures of riders** | Team staff, rider | Uploading their own instead of the placeholders. Needs file storage, checks of what is uploaded, and the consent of the person in the picture |
+| **Season statistics** | Fan, media, team staff | Rankings of teams and riders over a whole season, their strengths on every kind of road, and any two riders head to head. They need many finished races, and the demo has only one finished race and one tour under way |
 | **More rider data** | Fan, media | Height, weight, earlier teams and career highlights would make profiles richer. The MVP keeps what a race needs, which is the name, date of birth, rider type and team, and the country for its flag. The rest does not affect results and needs a reliable source |
 | **Multiple languages** | Everyone | The MVP is only in English. Every text on the screens and every message from the server would need a translation, and each new feature would need it again |
 | **Split times and CSV export** | Media | Useful for detailed reports, but every result and standing can already be read on the pages |
