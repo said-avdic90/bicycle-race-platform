@@ -8,9 +8,9 @@ type Group = LiveDetails["groups"][number];
 const NAMES_SHOWN_AT_ONCE = 5;
 
 const LABEL_COLORS: Record<GroupKind, string> = {
-  breakaway: "bg-accent text-header",
+  breakaway: "bg-accent text-on-accent",
   chasers: "bg-primary-line text-ink",
-  peloton: "bg-primary text-white",
+  peloton: "bg-primary text-on-primary",
   dropped: "bg-quiet text-muted",
 };
 const DOT_COLORS: Record<GroupKind, string> = {

@@ -42,7 +42,7 @@ function ChosenUser({ demoUser }: { demoUser: DemoUser | undefined }) {
   }
   return (
     <div className="flex items-center gap-3 rounded-lg bg-primary-soft p-3">
-      <Avatar name={demoUser.name} className="size-10 rounded-full bg-primary text-sm text-white" />
+      <Avatar name={demoUser.name} className="size-10 rounded-full bg-primary text-sm text-on-primary" />
       <p className="grow leading-tight">
         <span className="block font-medium">{demoUser.name}</span>
         <span className="block text-sm text-muted">

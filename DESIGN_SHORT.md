@@ -89,7 +89,7 @@ Riders who finish in the same group get the same time. A time gap is the differe
 
 Wireframes for all four are in [docs/wireframes](docs/wireframes).
 
-**Logo and colors.** The logo is a bicycle with a mountain stage as its frame and a yellow front wheel for the leader. Petrol is the main color and yellow the accent. Red, brown and green are kept for live, unofficial and official, always next to a word or a symbol. The palette is defined in one place, so it can change without touching the screens.
+**Logo and colors.** The logo is a bicycle with a mountain stage as its frame and a yellow front wheel for the leader. Petrol is the main color and yellow the accent. Red, brown and green are kept for live, unofficial and official, always next to a word or a symbol. The app has a light and a dark theme. It opens in the one of the device, and a button switches it. The palette is defined in one place, so it can change without touching the screens.
 
 ## 2. Technical Design
 

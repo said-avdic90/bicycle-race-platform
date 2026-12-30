@@ -1,36 +1,42 @@
 @import "tailwindcss";
 
 /*
- * The whole palette, named by purpose. To change it, change only these values, and the two in
- * public/favicon.svg. The default colors of Tailwind are switched off, so nothing can bypass it.
+ * The whole palette, named by purpose, with the light and the dark theme next to each other. To
+ * change it, change only these values, and the two in public/favicon.svg. The default colors of
+ * Tailwind are switched off, so nothing can bypass it. palette.test.ts checks the contrast.
  */
 @theme {
   --color-*: initial;
 
   --color-white: #ffffff;
-  --color-page: #f4f7f8;
-  --color-surface: #ffffff;
-  --color-ink: #0f2a33;
-  --color-muted: #4a6067;
-  --color-line: #dbe4e6;
+  --color-page: light-dark(#f4f7f8, #0b1b21);
+  --color-surface: light-dark(#ffffff, #12282f);
+  --color-ink: light-dark(#0f2a33, #e6eff1);
+  --color-muted: light-dark(#4a6067, #a3b8be);
+  --color-line: light-dark(#dbe4e6, #24414a);
   /* A soft background for what is not important yet. */
-  --color-quiet: #e8eef0;
-  /* The border of buttons and fields, darker because it shows where they are. */
-  --color-control: #71868d;
+  --color-quiet: light-dark(#e8eef0, #1f3a43);
+  /* The border of buttons and fields, stronger because it shows where they are. */
+  --color-control: light-dark(#71868d, #7b959d);
+  /* Over the page while a question is open. */
+  --color-backdrop: light-dark(#0f2a3399, #000000a6);
 
-  --color-header: #0f2a33;
-  --color-header-soft: #1f414c;
+  /* Dark in both themes, always with white text. */
+  --color-header: light-dark(#0f2a33, #0d3f4d);
+  --color-header-soft: light-dark(#1f414c, #195565);
   /* The profile of a stage on a dark background, where nobody has ridden yet. */
-  --color-profile: #4e7886;
-  --color-primary: #0b5566;
-  --color-primary-hover: #083e4b;
-  --color-primary-soft: #e2eff2;
-  --color-primary-line: #a9cdd5;
+  --color-profile: light-dark(#4e7886, #5c8b9a);
+  --color-primary: light-dark(#0b5566, #7cc4d4);
+  --color-primary-hover: light-dark(#083e4b, #a3d9e5);
+  --color-primary-soft: light-dark(#e2eff2, #173c47);
+  --color-primary-line: light-dark(#a9cdd5, #335a67);
+  --color-on-primary: light-dark(#ffffff, #0b1b21);
 
-  /* The leader's yellow. Too light for text or symbols on a white background. */
+  /* The leader's yellow, the same in both themes. Too light for text on a white background. */
   --color-accent: #ffc72c;
   --color-accent-hover: #ffd766;
-  --color-accent-soft: #fff7e0;
+  --color-accent-soft: light-dark(#fff7e0, #3a3115);
+  --color-on-accent: #0f2a33;
 
   /* The jerseys of the leaders. The one for the general classification has the accent. */
   --color-jersey-points: #23894a;
@@ -38,16 +44,29 @@
   --color-jersey-team: #2b67d1;
 
   /* States: errors and live, unofficial, official. Always next to a word or a symbol. */
-  --color-danger: #b91824;
-  --color-danger-soft: #fdebec;
-  --color-danger-line: #efb4b9;
-  --color-warning: #8a4b00;
-  --color-warning-soft: #fff1da;
-  --color-success: #17653a;
-  --color-success-soft: #e5f3ea;
+  --color-danger: light-dark(#b91824, #ff9ba2);
+  --color-danger-soft: light-dark(#fdebec, #451c22);
+  --color-danger-line: light-dark(#efb4b9, #7d3a42);
+  --color-warning: light-dark(#8a4b00, #f4b860);
+  --color-warning-soft: light-dark(#fff1da, #3f2d10);
+  --color-success: light-dark(#17653a, #7fd0a0);
+  --color-success-soft: light-dark(#e5f3ea, #153a28);
 }
 
 @layer base {
+  /* The theme of the device, unless the user has chosen the other one (theme.ts). */
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-page text-ink;
   }
@@ -73,7 +92,7 @@
 }
 
 @utility button-primary {
-  @apply button bg-primary text-white hover:bg-primary-hover;
+  @apply button bg-primary text-on-primary hover:bg-primary-hover;
 }
 
 @utility button-secondary {
@@ -82,7 +101,7 @@
 
 /* The main action on a dark background. */
 @utility button-accent {
-  @apply button bg-accent text-header hover:bg-accent-hover;
+  @apply button bg-accent text-on-accent hover:bg-accent-hover;
 }
 
 /* A small button inside a table. */
@@ -92,7 +111,7 @@
 
 /* One of several buttons, of which exactly one is chosen. */
 @utility button-choice {
-  @apply button-secondary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white;
+  @apply button-secondary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary;
 }
 
 @utility text-field {
@@ -115,7 +134,7 @@
 
 /* In the dark header. */
 @utility menu-item {
-  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 whitespace-nowrap decoration-accent decoration-2 underline-offset-6 transition-colors hover:bg-header-soft aria-[current]:bg-header-soft aria-[current]:underline;
+  @apply inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-2.5 whitespace-nowrap decoration-accent sm:px-3 decoration-2 underline-offset-6 transition-colors hover:bg-header-soft aria-[current]:bg-header-soft aria-[current]:underline;
 }
 
 @utility tab {

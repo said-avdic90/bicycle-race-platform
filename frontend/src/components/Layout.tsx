@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
 import { ResetDatabase } from "./ResetDatabase";
+import { ThemeButton } from "./ThemeButton";
 
 export function Layout() {
   return (
@@ -15,10 +16,16 @@ export function Layout() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-6">
           <Link to="/" className="flex items-center gap-3 font-semibold sm:text-lg">
             <Logo />
-            Bicycle Race Platform
+            {/* Two lines on a phone, so that the buttons stay next to it. */}
+            <span className="max-sm:w-24 max-sm:text-sm max-sm:leading-tight">
+              Bicycle Race Platform
+            </span>
           </Link>
           <Navigation />
-          <AccountMenu />
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeButton />
+            <AccountMenu />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">
@@ -40,7 +47,7 @@ function Navigation() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-3 max-lg:w-full max-sm:text-sm"
+      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-3 max-lg:w-full max-sm:-mx-2.5 max-sm:text-sm"
     >
       <NavigationLink to="/">Home</NavigationLink>
       <NavigationLink to="/races">All races</NavigationLink>
@@ -76,14 +83,17 @@ function AccountMenu() {
   const { account } = session.data;
   if (!account) {
     return (
-      <Link to="/demo-users" className="button-accent ml-auto">
+      <Link to="/demo-users" className="button-accent">
         Sign in
       </Link>
     );
   }
   return (
-    <div className="ml-auto flex items-center gap-2">
-      <Avatar name={account.name} className="size-9 rounded-full bg-accent text-sm text-header" />
+    <>
+      <Avatar
+        name={account.name}
+        className="size-9 rounded-full bg-accent text-sm text-on-accent"
+      />
       {/* A phone has room only for the initials. The full name is still read aloud. */}
       <p className="text-sm leading-tight max-sm:sr-only">
         <span className="block font-medium">{account.name}</span>
@@ -91,7 +101,7 @@ function AccountMenu() {
       </p>
       <button
         type="button"
-        className="menu-item"
+        className="menu-item max-sm:px-2"
         disabled={signOut.isPending}
         onClick={() => signOut.mutate()}
       >
@@ -99,6 +109,6 @@ function AccountMenu() {
         <span className="max-sm:sr-only">Sign out</span>
       </button>
       {signOut.isError && <span role="alert">{signOut.error.message}</span>}
-    </div>
+    </>
   );
 }

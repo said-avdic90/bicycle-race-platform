@@ -175,20 +175,21 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 
 The logo is a bicycle. Its frame is the profile of a mountain stage, and the front wheel is yellow, like the jersey of a race leader.
 
-| Color | Value | Used for |
-|---|---|---|
-| **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
-| **Dark petrol** | `#0F2A33` | Header and text |
-| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, first places, stage wins, initials, the breakaway |
-| **Red** | `#B91824` | Live, and errors |
-| **Brown** | `#8A4B00` | Unofficial |
-| **Green** | `#17653A` | Official |
+| Color | Light theme | Dark theme | Used for |
+|---|---|---|---|
+| **Petrol** | `#0B5566` | `#7CC4D4` | Main color: buttons, selected items, progress of a stage |
+| **Dark petrol** | `#0F2A33` | `#0D3F4D` | Header and other dark areas. In the light theme also the text |
+| **Yellow** | `#FFC72C` | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, first places, stage wins, initials, the breakaway |
+| **Red** | `#B91824` | `#FF9BA2` | Live, and errors |
+| **Brown** | `#8A4B00` | `#F4B860` | Unofficial |
+| **Green** | `#17653A` | `#7FD0A0` | Official |
 
 - Petrol is the main color because it cannot be confused with red, brown and green, which show the state of a stage.
 - The state of a stage is a badge: its word on a soft tone of its color. Live also has a dot.
 - The leaders' jerseys have colors of their own: yellow, green, white with red dots, white and blue. The name of the classification always stands next to the jersey.
-- Text has a contrast of at least 4.5:1 with its background, and a color never stands without a word or a symbol.
-- Every color has a name by purpose and is defined in one place, so the palette can change without touching the screens.
+- The app opens in the theme of the device. A button in the header switches to the other one, and the browser remembers it.
+- Text has a contrast of at least 4.5:1 with its background in both themes, which a test checks. A color never stands without a word or a symbol.
+- Every color has a name by purpose and is defined in one place, with both themes next to each other, so the palette can change without touching the screens.
 
 ## 2. Technical Design
 

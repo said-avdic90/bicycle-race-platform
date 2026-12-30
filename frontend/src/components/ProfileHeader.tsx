@@ -16,7 +16,7 @@ export function ProfileHeader({ name, shape, action, children }: ProfileHeaderPr
     <div className="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl bg-header p-5 text-white sm:px-6">
       <Avatar
         name={name}
-        className={`size-16 bg-accent text-2xl text-header ${
+        className={`size-16 bg-accent text-2xl text-on-accent ${
           shape === "round" ? "rounded-full" : "rounded-2xl"
         }`}
       />

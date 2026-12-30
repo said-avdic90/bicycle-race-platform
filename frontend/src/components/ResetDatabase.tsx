@@ -35,7 +35,7 @@ export function ResetDatabase() {
       <dialog
         ref={dialog}
         aria-labelledby="reset-title"
-        className="m-auto max-w-md rounded-xl p-6 text-ink backdrop:bg-header/60"
+        className="m-auto max-w-md rounded-xl bg-surface p-6 text-ink backdrop:bg-backdrop"
       >
         <h2 id="reset-title" className="text-xl font-semibold">
           Reset the database?

@@ -62,7 +62,7 @@ function StepMarker({ number, isDone }: { number: number; isDone: boolean }) {
     <span
       aria-hidden="true"
       className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-        isDone ? "bg-primary text-white" : "border border-control bg-surface"
+        isDone ? "bg-primary text-on-primary" : "border border-control bg-surface"
       }`}
     >
       {isDone ? <Icon name="check" /> : number}
