@@ -4,7 +4,13 @@ import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 
 import type { Decision, Preview, ProvisionalReview } from "../api/decisions";
-import type { EntrySummary, LiveDetails, ResultRow, StageDetails } from "../api/races";
+import type {
+  EntrySummary,
+  LiveDetails,
+  ResultRow,
+  StageDetails,
+  WaypointDetails,
+} from "../api/races";
 import type { Role } from "../api/session";
 import { StageOverview } from "./StageOverview";
 
@@ -287,4 +293,50 @@ it("shows a commissaire every rider who can be corrected", () => {
 
   expect(page).toContain('aria-label="Correct Finisher Number12"');
   expect(page).not.toContain("Show all 13 riders");
+});
+
+/** One sprint and two climbs, with the first of each if there is a result. */
+function waypointsOf(places: WaypointDetails["places"]): WaypointDetails[] {
+  return [
+    { id: 1, kind: "sprint", category: null, kilometre: 28.5, places },
+    { id: 2, kind: "climb", category: 2, kilometre: 98, places },
+    { id: 3, kind: "climb", category: 1, kilometre: 131, places },
+  ];
+}
+
+it("says how far the first rider of a live stage is from each sprint and climb", () => {
+  // The first rider is at kilometre 98 exactly.
+  const page = render("fan", { waypoints: waypointsOf([]) });
+
+  expect(page).toContain("Km 28.5 · passed");
+  expect(page).toContain("Km 98 · passed");
+  expect(page).toContain("Km 131 · in 33.0 km");
+});
+
+it.each<Partial<StageDetails>>([{ state: "scheduled", live: null }, PROVISIONAL])(
+  "shows only where the sprints and climbs are when the race does not move: %o",
+  (changes) => {
+    const page = render("fan", { ...changes, waypoints: waypointsOf([]) });
+
+    expect(page).toContain("Climb, category 1");
+    expect(page).toContain("Km 131");
+    expect(page).not.toContain("passed");
+    expect(page).not.toContain(" · in ");
+  },
+);
+
+it("shows who was first at a sprint and the points, except in a one-day race", () => {
+  const places = [
+    { position: 1, entry: RIDER, points: 10 },
+    { position: 2, entry: { ...RIDER, id: 8, rider_name: "Second Rider" }, points: 1 },
+  ];
+  const changes = { ...OFFICIAL, waypoints: waypointsOf(places) };
+  const page = render("fan", changes);
+  const oneDayPage = render("fan", { ...changes, edition_type: "one_day" });
+
+  expect(page).toContain("Second Rider");
+  expect(page).toContain("10 points");
+  expect(page).toContain("1 point<");
+  expect(oneDayPage).toContain("Second Rider");
+  expect(oneDayPage).not.toContain("10 points");
 });

@@ -4,11 +4,11 @@ import styles from "./index.css?raw";
 
 type Rgb = [number, number, number];
 
-/** WCAG 2.2: normal text, and the border of a button or a field. */
+/** WCAG 2.2: normal text, and a symbol or the border of a button or a field. */
 const TEXT = 4.5;
-const BORDER = 3;
+const SHAPE = 3;
 
-/** Every text or border next to the backgrounds on which it stands. */
+/** Every text, symbol or border next to the backgrounds on which it stands. */
 const PAIRS: [front: string, backs: string[], minimum: number][] = [
   ["ink", ["page", "surface", "quiet", "primary-soft", "primary-line", "accent-soft"], TEXT],
   ["muted", ["page", "surface", "quiet", "primary-soft", "accent-soft"], TEXT],
@@ -21,7 +21,8 @@ const PAIRS: [front: string, backs: string[], minimum: number][] = [
   ["danger", ["page", "surface", "danger-soft", "primary-soft"], TEXT],
   ["warning", ["warning-soft"], TEXT],
   ["success", ["surface", "success-soft"], TEXT],
-  ["control", ["page", "surface"], BORDER],
+  ["control", ["page", "surface"], SHAPE],
+  ["white", ["jersey-points", "jersey-mountains"], SHAPE],
 ];
 
 function findColor(name: string, theme: "light" | "dark"): Rgb {

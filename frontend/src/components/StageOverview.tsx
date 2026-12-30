@@ -11,7 +11,7 @@ import { StageControl } from "./StageControl";
 import { StageCourse } from "./StageCourse";
 import { OfficialResult, ProvisionalResult, UnofficialTopTen } from "./StageResult";
 import { StageState } from "./StageState";
-import { Waypoints } from "./Waypoints";
+import { WaypointPlan } from "./Waypoints";
 
 export function StageOverview({ stageId }: { stageId: string }) {
   const stage = useStage(stageId);
@@ -76,7 +76,7 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
         (canReview ? (
           <ProvisionalResult stage={stage} canCorrect={isCommissaire} />
         ) : (
-          <UnofficialTopTen stage={stage} />
+          <UnofficialTopTen stage={stage} updatedAt={updatedAt} />
         ))}
       {state === "official" && <OfficialResult stage={stage} updatedAt={updatedAt} />}
       {hasFinished && (
@@ -88,7 +88,7 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
           )}
         </div>
       )}
-      {!hasFinished && <Waypoints stage={stage} waypoints={stage.waypoints} />}
+      {!hasFinished && <WaypointPlan stage={stage} updatedAt={updatedAt} />}
       {canReview && hasFinished && <DecisionLog stage={stage} />}
     </>
   );

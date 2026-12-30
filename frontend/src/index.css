@@ -38,7 +38,10 @@
   --color-accent-soft: light-dark(#fff7e0, #3a3115);
   --color-on-accent: #0f2a33;
 
-  /* The jerseys of the leaders. The one for the general classification has the accent. */
+  /*
+   * The jerseys of the leaders. The one for the general classification has the accent. Sprints have
+   * the color of the points jersey, and climbs that of the mountains jersey.
+   */
   --color-jersey-points: #23894a;
   --color-jersey-mountains: #d42a3c;
   --color-jersey-team: #2b67d1;

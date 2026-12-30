@@ -11,29 +11,29 @@ import { ShowAllButton } from "./ShowAllButton";
 import { StagePodium } from "./StagePodium";
 import { TopTen } from "./TopTen";
 import { WaypointCorrection } from "./WaypointCorrection";
-import { Waypoints } from "./Waypoints";
+import { WaypointPlan, WaypointResults } from "./Waypoints";
 
 const ROWS_SHOWN_AT_ONCE = 10;
 
-interface OfficialResultProps {
+interface FinishedStageProps {
   stage: StageDetails;
   /** When the stage arrived, in milliseconds. */
   updatedAt: number;
 }
 
-export function OfficialResult({ stage, updatedAt }: OfficialResultProps) {
+export function OfficialResult({ stage, updatedAt }: FinishedStageProps) {
   return (
     <>
       <StagePodium stage={stage} updatedAt={updatedAt} />
       <h2 className="mb-3 text-xl font-semibold">Result</h2>
       <ShortResult results={stage.results} />
-      <Waypoints stage={stage} waypoints={stage.waypoints} />
+      <WaypointResults stage={stage} waypoints={stage.waypoints} />
     </>
   );
 }
 
 /** What everyone sees between the finish and the confirmation. */
-export function UnofficialTopTen({ stage }: { stage: StageDetails }) {
+export function UnofficialTopTen({ stage, updatedAt }: FinishedStageProps) {
   return (
     <>
       <h2 className="text-xl font-semibold">Unofficial top 10</h2>
@@ -43,7 +43,7 @@ export function UnofficialTopTen({ stage }: { stage: StageDetails }) {
       <div className="card p-4 sm:p-6">
         <TopTen rows={stage.top_ten} hasLinks />
       </div>
-      <Waypoints stage={stage} waypoints={stage.waypoints} />
+      <WaypointPlan stage={stage} updatedAt={updatedAt} />
     </>
   );
 }
@@ -76,7 +76,7 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
       ) : (
         <ShortResult results={results} />
       )}
-      <Waypoints
+      <WaypointResults
         stage={stage}
         waypoints={waypoints}
         correction={
