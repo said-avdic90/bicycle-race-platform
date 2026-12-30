@@ -31,8 +31,20 @@ export function Footer({ onBackToTop }: FooterProps) {
               <p>Results and standings refresh every {REFRESH_SECONDS} seconds.</p>
             </Column>
           </div>
-          <div className="mt-6 flex justify-end border-t border-white/15 pt-3">
-            <button type="button" className="menu-item -mr-2.5 text-sm sm:-mr-3" onClick={onBackToTop}>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-white/15 pt-3 text-sm">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-white/75">
+              <li>
+                <Link to="/privacy" className="name-link">
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="name-link">
+                  Terms and conditions
+                </Link>
+              </li>
+            </ul>
+            <button type="button" className="menu-item -mr-2.5 ml-auto sm:-mr-3" onClick={onBackToTop}>
               Back to top
               <Icon name="arrow-up" />
             </button>

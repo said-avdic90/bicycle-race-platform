@@ -35,7 +35,8 @@ const PAGES: [role: Role | null, targets: string[]][] = [
 ];
 
 it.each(PAGES)("links only the pages that a role can open: %s", (role, targets) => {
-  expect(linkTargets(render(role))).toEqual(targets);
+  // The privacy policy and the terms are for everyone.
+  expect(linkTargets(render(role))).toEqual([...targets, "/privacy", "/terms"]);
 });
 
 it("says that the data is fictional and how often it refreshes (DEMO-4, LIVE-1)", () => {

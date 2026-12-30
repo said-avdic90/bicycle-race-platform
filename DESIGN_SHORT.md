@@ -30,7 +30,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 ### 1.2 MVP Features
 
 - **Full depth:** home page, race list and race page with five classifications, live stage (refreshes every 10 seconds), live event entry, result review, stage confirmation, race simulator, race setup, start list
-- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, provisional results and decisions for media, sign-in, with a list of demo users that fills in the form
+- **Simple:** rider and team profiles, favourites, "My races" / "My team" panel, provisional results and decisions for media, sign-in, with a list of demo users that fills in the form, privacy policy and terms
 
 ### 1.3 Post-MVP Features
 

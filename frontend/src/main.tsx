@@ -11,6 +11,8 @@ import { SignedInOnly } from "./components/SignedInOnly";
 import "./index.css";
 import { DemoUsersPage } from "./pages/demo-users/DemoUsersPage";
 import { HomePage } from "./pages/home/HomePage";
+import { PrivacyPage } from "./pages/legal/PrivacyPage";
+import { TermsPage } from "./pages/legal/TermsPage";
 import { MyRacesPage } from "./pages/my-panel/MyRacesPage";
 import { MyTeamPage } from "./pages/my-panel/MyTeamPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
@@ -34,6 +36,8 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: "/", element: <HomePage /> },
+      { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/terms", element: <TermsPage /> },
       {
         element: <GuestOnly />,
         children: [
