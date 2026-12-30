@@ -39,6 +39,7 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/privacy", element: <PrivacyPage /> },
       { path: "/terms", element: <TermsPage /> },
+      { path: "/post-mvp", element: <PostMvpPage /> },
       {
         element: <GuestOnly />,
         children: [
@@ -77,7 +78,6 @@ const router = createBrowserRouter([
           },
           { path: "/my-races", element: <MyRacesPage /> },
           { path: "/my-team", element: <MyTeamPage /> },
-          { path: "/post-mvp", element: <PostMvpPage /> },
           { path: "/riders/:riderId", element: <RiderPage /> },
           { path: "/teams/:teamId", element: <TeamPage /> },
         ],

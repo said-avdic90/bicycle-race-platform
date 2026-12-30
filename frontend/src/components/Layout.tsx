@@ -58,11 +58,11 @@ export function Layout() {
 
 function Navigation() {
   const session = useSession();
-  const account = session.data?.account;
 
-  if (!account) {
+  if (!session.data) {
     return null;
   }
+  const { account } = session.data;
   return (
     <nav
       aria-label="Main"
@@ -73,7 +73,7 @@ function Navigation() {
           {title}
         </NavLink>
       ))}
-      <ResetDatabase />
+      {account && <ResetDatabase />}
     </nav>
   );
 }

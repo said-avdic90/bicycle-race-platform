@@ -38,7 +38,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Decision log with reasons | – | – | – | – | Yes | – | Yes |
 | Effect of a correction before it is confirmed | – | – | – | – | – | – | Yes |
 | Draft races | – | – | – | – | – | Own races | – |
-| Post-MVP page (section 10) | – | Yes | Yes | Yes | Yes | Yes | Yes |
+| Post-MVP page (section 10) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | "My races" panel | – | – | Own data | – | – | – | – |
 | "My team" panel | – | – | – | Own team | – | – | – |
 

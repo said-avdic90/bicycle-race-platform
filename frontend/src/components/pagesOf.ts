@@ -8,14 +8,15 @@ interface PageLink {
 /** The pages in the menus. A role with a page of its own has it after the races. */
 export function pagesOf(account: Account | null | undefined): PageLink[] {
   const home = { to: "/", title: "Home" };
+  const postMvp = { to: "/post-mvp", title: "Post-MVP" };
   if (!account) {
-    return [home];
+    return [home, postMvp];
   }
   return [
     home,
     { to: "/races", title: "All races" },
     ...ownPagesOf(account.role),
-    { to: "/post-mvp", title: "Post-MVP" },
+    postMvp,
   ];
 }
 

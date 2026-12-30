@@ -25,7 +25,7 @@ A platform for creating, running and following bicycle races, from multi-stage t
 
 **Shared screens.** Eight roles do not mean eight applications:
 
-- Guests see only the home page, the privacy policy and the terms. Fan and media use the same race pages, with different levels of detail.
+- Guests see only the home page, the Post-MVP page, the privacy policy and the terms. Fan and media use the same race pages, with different levels of detail.
 - Rider and team staff use the same panel, limited to one rider or to the whole team.
 - The organiser has their own workspace for setting up races. The commissaire works on the same stage page that everyone follows, with extra controls. The administrator's workspace comes after the MVP.
 

@@ -25,7 +25,7 @@ function linkTargets(footer: string): string[] {
 }
 
 const PAGES: [role: Role | null, targets: string[]][] = [
-  [null, ["/", "/demo-users"]],
+  [null, ["/", "/post-mvp", "/demo-users"]],
   ["fan", ["/", "/races", "/post-mvp"]],
   ["media", ["/", "/races", "/post-mvp"]],
   ["commissaire", ["/", "/races", "/post-mvp"]],
