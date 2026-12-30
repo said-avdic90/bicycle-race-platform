@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 
 import type { ActiveEdition } from "../../api/home";
-import type { EntrySummary, LiveDetails } from "../../api/races";
+import type { EditionOutline, EntrySummary, LiveDetails } from "../../api/races";
 import type { Role } from "../../api/session";
 import { describeRoad } from "./describeRoad";
 import { HomePage } from "./HomePage";
@@ -40,10 +40,38 @@ const TOUR: ActiveEdition = {
   top_ten: [{ entry: RIDER, position: 1, gap_seconds: 0 }],
 };
 
-function render(role: Role | null, active: ActiveEdition[] = [TOUR]): string {
+const NEXT_RACE: EditionOutline = {
+  id: 2,
+  race_id: 12,
+  name: "Next Classic",
+  year: 2026,
+  type: "one_day",
+  status: "upcoming",
+  start_date: "2026-07-01",
+  end_date: "2026-07-01",
+  stage_count: 1,
+  next_stage: null,
+  stages: [
+    {
+      id: 9,
+      number: 1,
+      date: "2026-07-01",
+      type: "flat",
+      distance_km: 187.5,
+      state: "scheduled",
+      waypoints: [],
+    },
+  ],
+};
+
+function render(
+  role: Role | null,
+  active: ActiveEdition[] = [TOUR],
+  upcoming: EditionOutline[] = [],
+): string {
   const queryClient = new QueryClient();
   queryClient.setQueryData(["session"], { account: role && { name: "Test User", role } });
-  queryClient.setQueryData(["home"], { active, upcoming: [] });
+  queryClient.setQueryData(["home"], { active, upcoming });
   const html = renderToString(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
@@ -111,6 +139,23 @@ it("shows the next stage before it starts", () => {
 
 it("says when no race is running", () => {
   expect(render(null, [])).toContain("No race is running at the moment.");
+});
+
+it("RACE-11 shows a guest what comes next, with a profile marked as schematic", () => {
+  const page = render(null, [], [NEXT_RACE]);
+
+  expect(page).toContain("Next Classic 2026");
+  expect(page).toContain("One-day race · Flat, 187.5 km");
+  // The drawing of a profile. The icons have another size.
+  expect(page).toContain('viewBox="0 0 100 100"');
+  expect(page).toContain("Stage profiles are schematic.");
+});
+
+it("says when nothing is planned", () => {
+  const page = render(null, []);
+
+  expect(page).toContain("No races are planned yet.");
+  expect(page).not.toContain("schematic");
 });
 
 function group(kind: LiveDetails["groups"][number]["kind"], riders: number, gap: number) {

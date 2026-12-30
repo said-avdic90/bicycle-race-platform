@@ -77,6 +77,19 @@ it("shows a fan how the favourites are doing", () => {
   expect(page).toContain("Live now");
 });
 
+it("takes a fan from each card to the page of the favourite", () => {
+  const page = render(<FavouriteList />, SAVED);
+
+  for (const path of ["/riders/3", "/teams/2", "/races/1"]) {
+    expect(page).toContain(`href="${path}"`);
+  }
+});
+
+it("has yellow initials only for a favourite in first place", () => {
+  expect(render(<FavouriteList />, withStanding({ place: 1 }))).toContain("bg-accent");
+  expect(render(<FavouriteList />, withStanding({ place: 2 }))).not.toContain("bg-accent");
+});
+
 it("explains why a rider has no place", () => {
   const left = { place: null, left_on_stage: 2, left_with_status: "DNF" } as const;
   expect(render(<FavouriteList />, withStanding(left))).toContain("Did not finish, stage 2");

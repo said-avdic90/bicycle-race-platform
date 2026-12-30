@@ -30,8 +30,7 @@ export function HomePage() {
                 />
               ),
           )}
-          {/* Only a fan has favourites. For the others the upcoming races take the whole width. */}
-          <div className="grid items-start gap-8 md:auto-cols-fr md:grid-flow-col">
+          <div className="grid gap-8">
             <FavouriteList />
             <UpcomingRaces editions={home.data.upcoming} />
           </div>

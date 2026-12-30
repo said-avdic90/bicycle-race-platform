@@ -1,10 +1,10 @@
 from dataclasses import dataclass
 
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from app.domain.edition_status import EditionStatus, count_public_stages
-from app.models import Edition, Entry, Stage
-from app.services.editions import find_edition, find_published_editions
+from app.models import Edition, Entry
+from app.services.editions import WITH_WAYPOINTS, find_edition, find_published_editions
 from app.services.standings import find_race_places
 
 
@@ -25,8 +25,7 @@ class ListedEdition:
 
 def find_race_list(session: Session) -> dict[EditionStatus, list[ListedEdition]]:
     """Published editions by status, the earliest first, but the latest first when finished."""
-    with_waypoints = selectinload(Edition.stages).selectinload(Stage.waypoints)
-    by_status = find_published_editions(session, with_waypoints)
+    by_status = find_published_editions(session, WITH_WAYPOINTS)
     by_status[EditionStatus.FINISHED].reverse()
     return {
         status: [ListedEdition(edition, find_race_leader(session, edition)) for edition in editions]

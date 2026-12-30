@@ -8,7 +8,7 @@ from app.domain.edition_status import EditionStatus
 from app.domain.live_race import RiderGap
 from app.domain.types import StageState
 from app.models import Edition, Stage
-from app.services.editions import find_edition, find_published_editions
+from app.services.editions import WITH_WAYPOINTS, find_edition, find_published_editions
 from app.services.live_stage import LiveRace, find_live_race, find_top_ten
 
 
@@ -28,7 +28,7 @@ class HomeEditions:
 
 
 def find_home(session: Session, now: datetime) -> HomeEditions:
-    editions = find_published_editions(session)
+    editions = find_published_editions(session, WITH_WAYPOINTS)
     return HomeEditions(
         active=[
             follow_edition(session, edition, now) for edition in editions[EditionStatus.ACTIVE]

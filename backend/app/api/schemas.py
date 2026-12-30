@@ -113,6 +113,16 @@ class WaypointSummary(BaseModel):
     kilometre: float
 
 
+class StageOutline(StageSummary):
+    """What the profile of a stage is sketched from (RACE-11)."""
+
+    waypoints: list[WaypointSummary]
+
+
+class EditionOutline(EditionSummary):
+    stages: list[StageOutline]
+
+
 class WaypointDetails(WaypointSummary):
     # The places that earn points.
     places: list[WaypointPlace]
@@ -131,6 +141,20 @@ def summarise_edition(edition: Edition) -> EditionSummary:
         end_date=edition.stages[-1].date,
         stage_count=len(edition.stages),
         next_stage=StageSummary.model_validate(remaining[0]) if remaining else None,
+    )
+
+
+def outline_edition(edition: Edition) -> EditionOutline:
+    return EditionOutline(
+        **summarise_edition(edition).model_dump(),
+        stages=[outline_stage(stage) for stage in edition.stages],
+    )
+
+
+def outline_stage(stage: Stage) -> StageOutline:
+    return StageOutline(
+        **StageSummary.model_validate(stage).model_dump(),
+        waypoints=[WaypointSummary.model_validate(waypoint) for waypoint in stage.waypoints],
     )
 
 

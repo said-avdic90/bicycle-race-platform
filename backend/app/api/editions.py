@@ -5,10 +5,12 @@ from pydantic import BaseModel
 
 from app.api.dependencies import DatabaseSession, finish_stages, require
 from app.api.schemas import (
+    EditionOutline,
     EditionSummary,
     EntrySummary,
-    StageSummary,
-    WaypointSummary,
+    StageOutline,
+    outline_edition,
+    outline_stage,
     summarise_edition,
     summarise_entries,
     summarise_entry,
@@ -25,19 +27,12 @@ from app.services.standings import find_standings
 router = APIRouter(dependencies=[Depends(require(Permission.SEE_RACES)), Depends(finish_stages)])
 
 
-class StageOutline(StageSummary):
-    """What the profile of a stage is sketched from (RACE-11)."""
-
-    waypoints: list[WaypointSummary]
-
-
 class RaceLeaderSummary(BaseModel):
     entry: EntrySummary
     after_stage: int
 
 
-class ListedEditionSummary(EditionSummary):
-    stages: list[StageOutline]
+class ListedEditionSummary(EditionOutline):
     # The winner when the race is finished. Empty before the first official result.
     leader: RaceLeaderSummary | None
 
@@ -109,8 +104,7 @@ def get_editions(session: DatabaseSession) -> Editions:
 def summarise_listed(listed: ListedEdition) -> ListedEditionSummary:
     leader = listed.leader
     return ListedEditionSummary(
-        **summarise_edition(listed.edition).model_dump(),
-        stages=[stage_outline(stage) for stage in listed.edition.stages],
+        **outline_edition(listed.edition).model_dump(),
         leader=RaceLeaderSummary(
             entry=summarise_entry(leader.entry), after_stage=leader.after_stage
         )
@@ -132,16 +126,9 @@ def get_edition(edition_id: int, session: DatabaseSession) -> EditionDetails:
     )
 
 
-def stage_outline(stage: Stage) -> StageOutline:
-    return StageOutline(
-        **StageSummary.model_validate(stage).model_dump(),
-        waypoints=[WaypointSummary.model_validate(waypoint) for waypoint in stage.waypoints],
-    )
-
-
 def stage_row(stage: Stage, winner: Entry | None) -> StageRow:
     return StageRow(
-        **stage_outline(stage).model_dump(),
+        **outline_stage(stage).model_dump(),
         winner=summarise_entry(winner) if winner else None,
     )
 

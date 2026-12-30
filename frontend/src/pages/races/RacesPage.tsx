@@ -1,7 +1,7 @@
 import { type ListedEdition, useEditions } from "../../api/races";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { RaceCard } from "../../components/RaceCard";
 import { CurrentRace } from "./CurrentRace";
-import { RaceCard } from "./RaceCard";
 
 export function RacesPage() {
   const editions = useEditions();
@@ -53,7 +53,7 @@ function RaceCards({ title, editions, emptyText }: RaceCardsProps) {
       ) : (
         <ul className="grid gap-3">
           {editions.map((edition) => (
-            <RaceCard key={edition.id} edition={edition} />
+            <RaceCard key={edition.id} edition={edition} winner={edition.leader} />
           ))}
         </ul>
       )}

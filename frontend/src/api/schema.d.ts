@@ -715,6 +715,34 @@ export interface components {
             /** Start List */
             start_list: components["schemas"]["StartListRow"][];
         };
+        /** EditionOutline */
+        EditionOutline: {
+            /** Id */
+            id: number;
+            /** Race Id */
+            race_id: number;
+            /** Name */
+            name: string;
+            /** Year */
+            year: number;
+            type: components["schemas"]["RaceType"];
+            status: components["schemas"]["EditionStatus"];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Stage Count */
+            stage_count: number;
+            next_stage: components["schemas"]["StageSummary"] | null;
+            /** Stages */
+            stages: components["schemas"]["StageOutline"][];
+        };
         /**
          * EditionStatus
          * @enum {string}
@@ -876,7 +904,7 @@ export interface components {
             /** Active */
             active: components["schemas"]["ActiveEditionSummary"][];
             /** Upcoming */
-            upcoming: components["schemas"]["EditionSummary"][];
+            upcoming: components["schemas"]["EditionOutline"][];
         };
         /** LeavingRider */
         LeavingRider: {

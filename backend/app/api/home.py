@@ -3,11 +3,13 @@ from pydantic import BaseModel
 
 from app.api.dependencies import CurrentTime, DatabaseSession, finish_stages, require
 from app.api.schemas import (
+    EditionOutline,
     EditionSummary,
     GapRow,
     RaceProgress,
     WaypointSummary,
     gap_rows,
+    outline_edition,
     race_progress,
     summarise_edition,
     summarise_entries,
@@ -29,7 +31,7 @@ class ActiveEditionSummary(EditionSummary):
 
 class Home(BaseModel):
     active: list[ActiveEditionSummary]
-    upcoming: list[EditionSummary]
+    upcoming: list[EditionOutline]
 
 
 @router.get("/home")
@@ -37,7 +39,7 @@ def get_home(session: DatabaseSession, now: CurrentTime) -> Home:
     home = find_home(session, now)
     return Home(
         active=[summarise_active(active) for active in home.active],
-        upcoming=[summarise_edition(edition) for edition in home.upcoming],
+        upcoming=[outline_edition(edition) for edition in home.upcoming],
     )
 
 

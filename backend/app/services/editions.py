@@ -17,6 +17,9 @@ WITH_START_LIST = (
     selectinload(Edition.entries).options(joinedload(Entry.rider), joinedload(Entry.team)),
 )
 
+# What the profile of a stage is sketched from (RACE-11).
+WITH_WAYPOINTS = selectinload(Edition.stages).selectinload(Stage.waypoints)
+
 
 @dataclass(frozen=True)
 class Withdrawal:
@@ -110,8 +113,7 @@ def find_editions_with(session: Session, entry_condition: ColumnElement[bool]) -
 
 
 def find_edition_overview(session: Session, edition_id: int) -> EditionOverview:
-    with_waypoints = selectinload(Edition.stages).selectinload(Stage.waypoints)
-    edition = find_edition(session, edition_id, with_waypoints)
+    edition = find_edition(session, edition_id, WITH_WAYPOINTS)
     entries = {entry.id: entry for entry in edition.entries}
     winners: dict[int, Entry] = {}
     withdrawals: dict[int, Withdrawal] = {}

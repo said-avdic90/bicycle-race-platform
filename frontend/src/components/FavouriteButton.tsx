@@ -86,7 +86,7 @@ function SaveProblem({ error }: { error: Error | null }) {
   );
 }
 
-export function Star({ isSaved }: { isSaved: boolean }) {
+function Star({ isSaved }: { isSaved: boolean }) {
   return (
     <span className={isSaved ? "text-primary" : "text-control"}>
       <Icon name="star" isFilled={isSaved} />

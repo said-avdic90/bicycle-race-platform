@@ -6,6 +6,7 @@ import type { components } from "./schema";
 
 type Schemas = components["schemas"];
 export type EditionSummary = Schemas["EditionSummary"];
+export type EditionOutline = Schemas["EditionOutline"];
 export type EditionDetails = Schemas["EditionDetails"];
 export type ListedEdition = Schemas["ListedEditionSummary"];
 export type EntrySummary = Schemas["EntrySummary"];

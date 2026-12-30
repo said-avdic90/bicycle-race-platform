@@ -12,7 +12,12 @@ from app.domain.limits import MAX_STAGE_KM
 from app.domain.scoring import CLIMB_POINTS_BY_CATEGORY
 from app.domain.types import RaceType, StageType, WaypointKind
 from app.models import Edition, Race, Stage, Waypoint
-from app.services.editions import WITH_START_LIST, edition_status, lock_edition
+from app.services.editions import (
+    WITH_START_LIST,
+    WITH_WAYPOINTS,
+    edition_status,
+    lock_edition,
+)
 from app.services.errors import (
     ConflictError,
     InvalidRequestError,
@@ -59,9 +64,7 @@ def find_own_editions(session: Session, organiser_id: int) -> list[Edition]:
 def find_own_edition(session: Session, organiser_id: int, edition_id: int) -> Edition:
     """One race of this organiser, published or not (ACC-5)."""
     edition = session.scalar(
-        select(Edition)
-        .where(Edition.id == edition_id)
-        .options(*WITH_START_LIST, selectinload(Edition.stages).selectinload(Stage.waypoints))
+        select(Edition).where(Edition.id == edition_id).options(*WITH_START_LIST, WITH_WAYPOINTS)
     )
     is_own = edition is not None and edition.organiser_id == organiser_id
     if edition is None or not (is_own or edition.is_published):

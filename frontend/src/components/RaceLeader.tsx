@@ -1,6 +1,6 @@
-import type { ListedEdition } from "../../api/races";
-import { Avatar } from "../../components/Avatar";
-import { RiderLink } from "../../components/ProfileLinks";
+import type { ListedEdition } from "../api/races";
+import { Avatar } from "./Avatar";
+import { RiderLink } from "./ProfileLinks";
 
 interface RaceLeaderProps {
   leader: NonNullable<ListedEdition["leader"]>;

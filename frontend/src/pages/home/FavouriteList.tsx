@@ -8,11 +8,11 @@ import {
 } from "../../api/favourites";
 import type { EditionSummary } from "../../api/races";
 import { REFRESH_MS } from "../../api/refresh";
-import { Star } from "../../components/FavouriteButton";
+import { Avatar } from "../../components/Avatar";
+import { DateTile } from "../../components/DateTile";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { StageState } from "../../components/StageState";
-import { formatExit, formatPlace, formatStageOf } from "../../format";
+import { formatDateRange, formatExit, formatPlace, formatStageOf } from "../../format";
 
 /** What a fan has saved, with the latest official standing. */
 export function FavouriteList() {
@@ -44,11 +44,13 @@ function FavouriteCards() {
     );
   }
   return (
-    <ul className="card-rows">
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-3">
       {riders.map(({ rider, team, standing }) => (
         <Favourite
           key={`rider-${rider.id}`}
-          title={<RiderLink {...rider} />}
+          to={`/riders/${rider.id}`}
+          name={rider.name}
+          sign={<Initials name={rider.name} shape="rounded-full" place={standing?.place} />}
           detail={team?.name}
           {...describeStanding(standing, "General classification")}
         />
@@ -56,16 +58,21 @@ function FavouriteCards() {
       {teams.map(({ team, standing }) => (
         <Favourite
           key={`team-${team.id}`}
-          title={<TeamLink {...team} />}
+          to={`/teams/${team.id}`}
+          name={team.name}
+          sign={<Initials name={team.name} shape="rounded-xl" place={standing?.place} />}
+          detail="Team"
           {...describeStanding(standing, "Team classification")}
         />
       ))}
       {races.map((edition) => (
         <Favourite
           key={`race-${edition.race_id}`}
-          title={<RaceLink edition={edition} />}
-          text={edition.next_stage ? formatStageOf(edition, edition.next_stage) : "Finished"}
-          value={edition.next_stage && <StageState state={edition.next_stage.state} />}
+          to={`/races/${edition.id}`}
+          name={`${edition.name} ${edition.year}`}
+          sign={<DateTile date={edition.start_date} />}
+          detail={formatDateRange(edition.start_date, edition.end_date)}
+          text={<RaceState edition={edition} />}
         />
       ))}
     </ul>
@@ -73,26 +80,59 @@ function FavouriteCards() {
 }
 
 interface FavouriteProps {
-  title: ReactNode;
+  to: string;
+  name: string;
+  /** Stands before the name: the initials, or the date of a race. */
+  sign: ReactNode;
   detail?: string;
+  place?: number | null;
   text: ReactNode;
-  /** What matters most: a place, or the state of a race. */
-  value?: ReactNode;
 }
 
-function Favourite({ title, detail, text, value }: FavouriteProps) {
+function Favourite({ to, name, sign, detail, place, text }: FavouriteProps) {
   return (
-    <li className="flex items-center gap-3 border-b border-line p-4 last:border-0">
-      <Star isSaved />
-      <div className="grow">
-        <h3>
-          <span className="font-semibold">{title}</span>{" "}
-          <span className="text-sm text-muted">{detail}</span>
-        </h3>
-        <p className="text-sm text-muted">{text}</p>
+    <li className="card relative flex flex-col transition hover:border-control hover:shadow-md">
+      <div className="flex items-center gap-3 p-4">
+        {sign}
+        <div className="grow leading-tight">
+          <h3 className="font-semibold">
+            {/* The link covers the whole card. */}
+            <Link to={to} className="after:absolute after:inset-0">
+              {name}
+            </Link>
+          </h3>
+          <p className="mt-0.5 text-sm text-muted">{detail}</p>
+        </div>
+        {place && <p className="text-3xl font-semibold">{formatPlace(place)}</p>}
       </div>
-      <p className="text-xl font-semibold whitespace-nowrap">{value}</p>
+      <div className="grow border-t border-line px-4 py-3 text-sm text-muted">{text}</div>
     </li>
+  );
+}
+
+interface InitialsProps {
+  name: string;
+  shape: string;
+  place: number | null | undefined;
+}
+
+/** In yellow for whoever is first, like everywhere else. */
+function Initials({ name, shape, place }: InitialsProps) {
+  const color = place === 1 ? "bg-accent text-on-accent" : "bg-primary-soft text-primary";
+
+  return <Avatar name={name} className={`size-13 ${shape} ${color}`} />;
+}
+
+function RaceState({ edition }: { edition: EditionSummary }) {
+  const { next_stage: stage } = edition;
+
+  return stage ? (
+    <>
+      <StageState state={stage.state} isSmall />
+      <p className="mt-1">{formatStageOf(edition, stage)}</p>
+    </>
+  ) : (
+    <p>Finished</p>
   );
 }
 
@@ -107,7 +147,7 @@ function RaceLink({ edition }: { edition: EditionSummary }) {
 function describeStanding(
   standing: FavouriteStanding | null,
   classification: string,
-): Pick<FavouriteProps, "text" | "value"> {
+): Pick<FavouriteProps, "text" | "place"> {
   if (!standing) {
     return { text: "Not in any race yet" };
   }
@@ -115,10 +155,13 @@ function describeStanding(
   return {
     text: (
       <>
-        <RaceLink edition={edition} /> · {explainPlace(standing, classification)}
+        <p>
+          <RaceLink edition={edition} />
+        </p>
+        <p>{explainPlace(standing, classification)}</p>
       </>
     ),
-    value: place && formatPlace(place),
+    place,
   };
 }
 

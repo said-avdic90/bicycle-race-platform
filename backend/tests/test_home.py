@@ -107,3 +107,21 @@ def test_upcoming_races_start_with_the_earliest(client: TestClient, session: Ses
     upcoming = client.get("/api/v1/home").json()["upcoming"]
 
     assert [edition["name"] for edition in upcoming] == ["Sooner", "Later"]
+
+
+def test_RACE_11_guest_sees_the_profiles_of_an_upcoming_race(
+    client: TestClient, session: Session
+) -> None:
+    edition = add_edition(session, "Next Tour", [SCHEDULED, SCHEDULED])
+    climb = Waypoint(
+        stage_id=edition.stages[1].id, kind=WaypointKind.CLIMB, category=2, kilometre=99.5
+    )
+    session.add(climb)
+    session.flush()
+
+    [upcoming] = client.get("/api/v1/home").json()["upcoming"]
+
+    assert [(stage["number"], stage["waypoints"]) for stage in upcoming["stages"]] == [
+        (1, []),
+        (2, [{"id": climb.id, "kind": "climb", "category": 2, "kilometre": 99.5}]),
+    ]

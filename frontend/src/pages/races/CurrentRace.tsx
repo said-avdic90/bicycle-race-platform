@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import type { ListedEdition } from "../../api/races";
 import { Icon } from "../../components/Icon";
 import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
+import { RaceLeader } from "../../components/RaceLeader";
 import { SmallStageProfile } from "../../components/StageProfile";
 import { formatDateRange, formatStage, STAGE_STATE_NAMES } from "../../format";
-import { RaceLeader } from "./RaceLeader";
 
 type Stage = ListedEdition["stages"][number];
 

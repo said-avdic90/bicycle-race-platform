@@ -43,7 +43,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 
 | # | Feature | For | What it covers | Depth |
 |---|---|---|---|---|
-| 1 | **Home page** | Guest | Active and upcoming races, sketched profile of the current stage, live top 10 | Full |
+| 1 | **Home page** | Guest | Active and upcoming races, sketched profiles of the current stage and of upcoming races, live top 10. A fan also has a card for each favourite | Full |
 | 2 | **Race list and race page** | Fan | All published races, including finished ones, each with its profile and its leader or winner. The latest finished race comes first. A race has its stages, start list, results and five classifications: general, points, mountains, youth and team. A tour opens with all stages in one row and a jersey for each classification | Full |
 | 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, distance to each sprint and climb, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. The official result opens with the first three above the profile. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
@@ -154,7 +154,7 @@ Four workflows cover the MVP. The first three form one story: a race is created,
 
 **3. A fan follows the race**
 
-1. As a guest, see the active race with the profile of its stage and the live top 10, and upcoming races.
+1. As a guest, see the active race with the profile of its stage and the live top 10, and upcoming races with their profiles.
 2. Choose a demo user, which fills in the sign-in form, and sign in to open everything else.
 3. Follow the live stage: groups, time gaps, events and virtual general classification.
 4. After the finish, see the top 10 marked "Unofficial" while the commissaire reviews the result. Media see the full provisional result.

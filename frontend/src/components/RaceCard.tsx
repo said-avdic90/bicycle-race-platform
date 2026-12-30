@@ -1,14 +1,20 @@
 import { Link } from "react-router";
 
-import type { ListedEdition } from "../../api/races";
-import { DateTile } from "../../components/DateTile";
-import { SmallStageProfile } from "../../components/StageProfile";
-import { countStages, formatDateRange, formatStage } from "../../format";
+import type { EditionOutline, ListedEdition } from "../api/races";
+import { countStages, formatDateRange, formatStage } from "../format";
+import { DateTile } from "./DateTile";
 import { RaceLeader } from "./RaceLeader";
+import { SmallStageProfile } from "./StageProfile";
+
+interface RaceCardProps {
+  edition: EditionOutline;
+  /** Empty until the race is finished. */
+  winner: ListedEdition["leader"];
+}
 
 /** An upcoming or a finished race, with the profile of all its stages. */
-export function RaceCard({ edition }: { edition: ListedEdition }) {
-  const { start_date: start, end_date: end, leader, stages } = edition;
+export function RaceCard({ edition, winner }: RaceCardProps) {
+  const { start_date: start, end_date: end, stages } = edition;
   const isFinished = edition.status === "finished";
 
   return (
@@ -28,10 +34,10 @@ export function RaceCard({ edition }: { edition: ListedEdition }) {
               ? ["One-day race", ...stages.map(formatStage)].join(" · ")
               : countStages(edition.stage_count)}
           </p>
-          {isFinished && leader && (
+          {winner && (
             // Above the link of the card, because the rider has a link of their own.
             <div className="relative z-10 mt-4 w-fit">
-              <RaceLeader leader={leader} text="Won by" mutedText="text-muted" />
+              <RaceLeader leader={winner} text="Won by" mutedText="text-muted" />
             </div>
           )}
         </div>
