@@ -3,7 +3,7 @@ import { formatExit } from "../format";
 
 type RiderRace = RiderDetails["races"][number];
 
-/** What a rider has achieved in one race, in a few words. */
+/** What the place of a rider in a race is in, or why there is none. */
 export function describeRiderRace({
   edition,
   place,
@@ -14,8 +14,8 @@ export function describeRiderRace({
 
   if (place !== null) {
     return edition.type === "one_day"
-      ? `Place ${place}`
-      : `Place ${place} in the general classification after stage ${afterStage}`;
+      ? "One-day race"
+      : `General classification after stage ${afterStage}`;
   }
   if (!lastStage) {
     return "No official result yet";

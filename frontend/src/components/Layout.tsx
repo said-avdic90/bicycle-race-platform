@@ -1,7 +1,8 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
-import { formatInitials, ROLE_NAMES } from "../format";
+import { ROLE_NAMES } from "../format";
+import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
@@ -82,12 +83,7 @@ function AccountMenu() {
   }
   return (
     <div className="ml-auto flex items-center gap-2">
-      <span
-        aria-hidden="true"
-        className="flex size-9 items-center justify-center rounded-full bg-accent text-sm font-semibold text-header"
-      >
-        {formatInitials(account.name)}
-      </span>
+      <Avatar name={account.name} className="size-9 rounded-full bg-accent text-sm text-header" />
       {/* A phone has room only for the initials. The full name is still read aloud. */}
       <p className="text-sm leading-tight max-sm:sr-only">
         <span className="block font-medium">{account.name}</span>

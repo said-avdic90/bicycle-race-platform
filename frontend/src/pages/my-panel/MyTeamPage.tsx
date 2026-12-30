@@ -1,11 +1,12 @@
 import { type MyTeam, useMyTeam } from "../../api/myPanel";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { Place } from "../../components/Place";
 import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
 import { ResultTable, RowName } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { TeamResult } from "../../components/TeamResult";
-import { formatExit, formatGap } from "../../format";
+import { formatExit, formatGap, formatPlace } from "../../format";
 import { CurrentRace, OtherRaces } from "./MyPanel";
 
 type TeamCurrentRace = NonNullable<MyTeam["current"]>;
@@ -39,9 +40,12 @@ export function MyTeamPage() {
       )}
       <OtherRaces>
         {otherRaces.map((race) => (
-          <ProfileRace key={race.edition.id} edition={race.edition}>
-            <TeamResult race={race} />
-          </ProfileRace>
+          <ProfileRace
+            key={race.edition.id}
+            edition={race.edition}
+            place={race.place}
+            explanation={<TeamResult race={race} />}
+          />
         ))}
       </OtherRaces>
     </>
@@ -49,12 +53,14 @@ export function MyTeamPage() {
 }
 
 function TeamStanding({ race }: { race: TeamCurrentRace }) {
+  const bestStagePlace = race.best_stage_place && formatPlace(race.best_stage_place);
+
   return (
     <Statistics
       items={[
         race.edition.type === "one_day"
-          ? ["Best place", race.best_stage_place]
-          : ["Team classification", race.place],
+          ? ["Best place", bestStagePlace]
+          : ["Team classification", race.place && formatPlace(race.place)],
         [
           race.edition.status === "finished" ? "Finished" : "Still racing",
           `${race.still_racing} of ${race.riders.length}`,
@@ -71,7 +77,8 @@ function TeamRiders({ race }: { race: TeamCurrentRace }) {
 
   return (
     <>
-      <p className="mt-6 mb-3 text-muted">{describeTable(race)}</p>
+      <h3 className="mt-8 text-xl font-semibold">Your riders</h3>
+      <p className="mb-3 text-sm text-muted">{describeTable(race)}</p>
       <ResultTable
         caption={`Riders of the team in ${race.edition.name}`}
         nameTitle="Rider"
@@ -80,7 +87,7 @@ function TeamRiders({ race }: { race: TeamCurrentRace }) {
       >
         {(rider) => ({
           key: rider.entry.id,
-          position: rider.place ?? "–",
+          position: rider.place === null ? "–" : <Place position={rider.place} />,
           name: <TeamRiderName rider={rider} raceType={race.edition.type} />,
           values: [
             ...(hasStageColumn ? [rider.stage_place ?? "–"] : []),

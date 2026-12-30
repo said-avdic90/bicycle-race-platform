@@ -107,11 +107,12 @@ it("shows a rider their standing, stages and what comes next", () => {
   const page = renderMyRaces(MY_RACE, [{ ...MY_RACE, edition: CLASSIC, place: 5 }]);
 
   expect(page).toContain("+1:36");
-  expect(page).toContain("Stage 3 of 3: Flat, 120 km");
-  expect(page).toContain("Stage 1</a>");
+  expect(page).toContain("Stage 3 of 3 · Flat, 120 km");
+  expect(page).toContain("Your stages");
+  expect(page).toContain("GC 9th");
   expect(page).toContain("Mountain");
   expect(page).toContain("Other races");
-  expect(page).toContain("Place 5");
+  expect(page).toContain("5th");
 });
 
 it("tells a rider who left when that was", () => {
@@ -139,6 +140,17 @@ it("does not mention stages or the general classification in a one-day race", ()
   expect(team).toContain("Best place");
   expect(team).not.toContain("classification");
   expect(team).not.toContain(", stage 2");
+});
+
+it("leads to the next stage, or to the race when it is over", () => {
+  const during = renderMyRaces(MY_RACE);
+  expect(during).toContain('href="/stages/3"');
+  expect(during).toContain("See the stage");
+
+  const after = renderMyRaces({ ...MY_RACE, edition: CLASSIC });
+  expect(after).toContain("Finished");
+  expect(after).toContain("See the result");
+  expect(after).not.toContain('href="/stages/3"');
 });
 
 it("shows team staff every rider, also those who left", () => {

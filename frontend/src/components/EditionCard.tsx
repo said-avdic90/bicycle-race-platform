@@ -27,7 +27,7 @@ export function EditionCard({ edition }: { edition: EditionSummary }) {
   );
 }
 
-export function NextStage({ edition, stage }: { edition: EditionSummary; stage: StageSummary }) {
+function NextStage({ edition, stage }: { edition: EditionSummary; stage: StageSummary }) {
   const isOneDay = edition.type === "one_day";
 
   return (

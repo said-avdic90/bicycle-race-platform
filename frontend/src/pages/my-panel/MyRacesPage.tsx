@@ -1,13 +1,11 @@
-import { Link } from "react-router";
-
 import { type MyRaces, useMyRaces } from "../../api/myPanel";
 import { describeRiderRace } from "../../components/describeRiderRace";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RiderLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
-import { ResultTable, RowName } from "../../components/ResultTable";
+import { StageTiles } from "../../components/StageTiles";
 import { Statistics } from "../../components/Statistics";
-import { formatGap, RESULT_STATUS_NAMES, STAGE_TYPE_NAMES } from "../../format";
+import { formatGap, formatPlace, STAGE_TYPE_NAMES } from "../../format";
 import { CurrentRace, OtherRaces } from "./MyPanel";
 
 type MyCurrentRace = NonNullable<MyRaces["current"]>;
@@ -39,9 +37,12 @@ export function MyRacesPage() {
       )}
       <OtherRaces>
         {otherRaces.map((race) => (
-          <ProfileRace key={race.edition.id} edition={race.edition}>
-            <p>{describeRiderRace(race)}</p>
-          </ProfileRace>
+          <ProfileRace
+            key={race.edition.id}
+            edition={race.edition}
+            place={race.place}
+            explanation={describeRiderRace(race)}
+          />
         ))}
       </OtherRaces>
     </>
@@ -49,8 +50,9 @@ export function MyRacesPage() {
 }
 
 function MyStanding({ race }: { race: MyCurrentRace }) {
-  const { place, gap_seconds: gapSeconds } = race;
+  const { gap_seconds: gapSeconds, best_stage_place: bestStagePlace } = race;
   const isOneDay = race.edition.type === "one_day";
+  const place = race.place && formatPlace(race.place);
   const gap = gapSeconds === null ? null : formatGap(gapSeconds);
 
   if (race.stages.length === 0) {
@@ -69,7 +71,7 @@ function MyStanding({ race }: { race: MyCurrentRace }) {
             : [
                 ["General classification", place],
                 ["Gap to the leader", gap],
-                ["Best place on a stage", race.best_stage_place],
+                ["Best place on a stage", bestStagePlace && formatPlace(bestStagePlace)],
               ]
         }
       />
@@ -81,36 +83,18 @@ function MyStanding({ race }: { race: MyCurrentRace }) {
 function MyStages({ race }: { race: MyCurrentRace }) {
   return (
     <>
-      <p className="mt-6 mb-3 text-muted">
-        Your place on every stage. GC is your place in the general classification after it.
+      <h3 className="mt-8 text-xl font-semibold">Your stages</h3>
+      <p className="mb-3 text-sm text-muted">
+        GC is your place in the general classification after the stage.
       </p>
-      <ResultTable
-        caption={`Your stage results in ${race.edition.name}`}
-        nameTitle="Stage"
-        valueTitles={["Gap", "GC"]}
-        rows={race.stages}
-      >
-        {(stage) => ({
-          key: stage.stage_id,
-          position: stage.position ?? "–",
-          name: (
-            <RowName
-              name={
-                <Link to={`/stages/${stage.stage_id}`} className="profile-link">
-                  Stage {stage.stage_number}
-                </Link>
-              }
-              detail={STAGE_TYPE_NAMES[stage.stage_type]}
-            />
-          ),
-          values: [
-            stage.gap_seconds === null
-              ? RESULT_STATUS_NAMES[stage.status]
-              : formatGap(stage.gap_seconds),
-            stage.general_place ?? "–",
-          ],
-        })}
-      </ResultTable>
+      <StageTiles label={`Your stage results in ${race.edition.name}`} stages={race.stages}>
+        {(stage) => (
+          <span className="mt-2 flex justify-between gap-2 border-t border-line pt-2">
+            <span className="text-muted">{STAGE_TYPE_NAMES[stage.stage_type]}</span>
+            <span>GC {stage.general_place === null ? "–" : formatPlace(stage.general_place)}</span>
+          </span>
+        )}
+      </StageTiles>
     </>
   );
 }

@@ -4,10 +4,10 @@ import type { ActiveEdition } from "../../api/home";
 import { type StageSummary, useStage } from "../../api/races";
 import { useSession } from "../../api/session";
 import { RiderLink } from "../../components/ProfileLinks";
+import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
 import { RowName } from "../../components/ResultTable";
 import { StageCourse } from "../../components/StageCourse";
-import { StageState } from "../../components/StageState";
-import { formatDate, formatGap, formatStageOf } from "../../format";
+import { formatGap } from "../../format";
 import { describeRoad } from "./describeRoad";
 
 interface ActiveRaceProps {
@@ -25,43 +25,27 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
 
   return (
     <section aria-label={title} className="mb-8 grid gap-4">
-      <div className="overflow-hidden rounded-2xl bg-header text-white">
-        <div className="p-5 pb-0 sm:px-6">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <StageState state={stage.state} />
-            <span className="text-white/75">
-              {formatStageOf(edition, stage)} · {formatDate(stage.date)}
-            </span>
-          </p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {isSignedIn ? (
-                  <Link to={`/races/${edition.id}`} className="hover:underline">
-                    {title}
-                  </Link>
-                ) : (
-                  title
-                )}
-              </h2>
-              {stage.state === "live" && (
-                <p className="mt-1 text-white/75">
-                  {isSignedIn ? (
-                    <Road stageId={stage.id} />
-                  ) : (
-                    "Groups, time gaps and events are open to signed-in users."
-                  )}
-                </p>
-              )}
-            </div>
-            <Link
-              to={isSignedIn ? `/stages/${stage.id}` : "/demo-users"}
-              className="button-accent"
-            >
-              {isSignedIn ? BUTTON_TEXTS[stage.state] : "Sign in to follow the race"}
+      <RaceBanner
+        edition={edition}
+        title={isSignedIn ? <RaceTitle edition={edition} /> : title}
+        note={
+          stage.state === "live" &&
+          (isSignedIn ? (
+            <Road stageId={stage.id} />
+          ) : (
+            "Groups, time gaps and events are open to signed-in users."
+          ))
+        }
+        action={
+          isSignedIn ? (
+            <StageButton edition={edition} />
+          ) : (
+            <Link to="/demo-users" className="button-accent">
+              Sign in to follow the race
             </Link>
-          </div>
-        </div>
+          )
+        }
+      >
         <StageCourse
           stage={stage}
           waypoints={edition.waypoints}
@@ -69,7 +53,7 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
           updatedAt={updatedAt}
           background="dark"
         />
-      </div>
+      </RaceBanner>
       {edition.top_ten.length > 0 && (
         <TopTen
           title={stage.state === "live" ? "Live top 10" : "Unofficial top 10"}
@@ -80,13 +64,6 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
     </section>
   );
 }
-
-const BUTTON_TEXTS: Record<StageSummary["state"], string> = {
-  scheduled: "See the stage",
-  live: "Follow live",
-  provisional: "See the result",
-  official: "See the result",
-};
 
 /** Only for signed-in users, because the server shows the groups to nobody else. */
 function Road({ stageId }: { stageId: number }) {

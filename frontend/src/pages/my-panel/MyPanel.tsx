@@ -1,29 +1,22 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 
 import type { EditionSummary } from "../../api/races";
-import { NextStage } from "../../components/EditionCard";
-import { formatDateRange } from "../../format";
+import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
 
-/** The race in the middle of the panel, with what comes next in it. */
-export function CurrentRace({
-  edition,
-  children,
-}: {
+interface CurrentRaceProps {
   edition: EditionSummary;
   children: ReactNode;
-}) {
+}
+
+/** The race in the middle of the panel, with what comes next in it. */
+export function CurrentRace({ edition, children }: CurrentRaceProps) {
   return (
-    <section className="mt-6">
-      <h2 className="text-xl font-semibold">
-        <Link to={`/races/${edition.id}`} className="profile-link">
-          {edition.name} {edition.year}
-        </Link>
-      </h2>
-      <p className="mb-3 text-muted">
-        {formatDateRange(edition.start_date, edition.end_date)}
-      </p>
-      {edition.next_stage && <NextStage edition={edition} stage={edition.next_stage} />}
+    <section aria-label={edition.name} className="mt-6">
+      <RaceBanner
+        edition={edition}
+        title={<RaceTitle edition={edition} />}
+        action={<StageButton edition={edition} />}
+      />
       {children}
     </section>
   );

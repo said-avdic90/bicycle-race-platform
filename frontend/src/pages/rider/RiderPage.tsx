@@ -1,16 +1,15 @@
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
-import { type RiderDetails, useRider } from "../../api/profiles";
+import { useRider } from "../../api/profiles";
+import { describeRiderRace } from "../../components/describeRiderRace";
 import { FavouriteButton } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { ProfileHeader } from "../../components/ProfileHeader";
 import { TeamLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
-import { describeRiderRace } from "../../components/describeRiderRace";
-import { ResultTable } from "../../components/ResultTable";
+import { StageTiles } from "../../components/StageTiles";
 import { Statistics } from "../../components/Statistics";
-import { formatDate, formatGap, RESULT_STATUS_NAMES, RIDER_TYPE_NAMES } from "../../format";
-
-type RiderRace = RiderDetails["races"][number];
+import { formatDate, formatPlace, RIDER_TYPE_NAMES } from "../../format";
 
 export function RiderPage() {
   const { riderId = "" } = useParams();
@@ -23,20 +22,23 @@ export function RiderPage() {
     return <ErrorMessage error={rider.error} />;
   }
   const { name, type, team, birth_date: birthDate, races } = rider.data;
+  const { best_stage_place: bestStagePlace } = rider.data;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">{name}</h1>
-        <FavouriteButton kind="rider" id={rider.data.id} />
-      </div>
-      <p className="mt-1">{team ? <TeamLink {...team} /> : "Without a team"}</p>
-      <p className="text-muted">
-        {RIDER_TYPE_NAMES[type]}, born {formatDate(birthDate)}
-      </p>
+      <ProfileHeader
+        name={name}
+        shape="round"
+        action={<FavouriteButton kind="rider" id={rider.data.id} />}
+      >
+        <p className="mt-1">{team ? <TeamLink {...team} /> : "Without a team"}</p>
+        <p className="mt-1 text-white/75">
+          {RIDER_TYPE_NAMES[type]} · Born {formatDate(birthDate)}
+        </p>
+      </ProfileHeader>
       <Statistics
         items={[
           ["Stage wins", rider.data.stage_wins],
-          ["Best place on a stage", rider.data.best_stage_place],
+          ["Best place on a stage", bestStagePlace && formatPlace(bestStagePlace)],
           ["Races finished", rider.data.races_finished],
         ]}
       />
@@ -46,48 +48,29 @@ export function RiderPage() {
       ) : (
         <ul className="grid gap-4">
           {races.map((race) => (
-            <ProfileRace key={race.edition.id} edition={race.edition}>
-              <p>
-                {describeRiderRace(race)}
-                {race.team.id !== team?.id && (
-                  <span className="block text-sm text-muted">Rode for {race.team.name}</span>
-                )}
-              </p>
+            <ProfileRace
+              key={race.edition.id}
+              edition={race.edition}
+              place={race.place}
+              explanation={
+                <>
+                  <p>{describeRiderRace(race)}</p>
+                  {race.team.id !== team?.id && (
+                    <p className="text-muted">Rode for {race.team.name}</p>
+                  )}
+                </>
+              }
+            >
               {race.edition.type === "multi_stage" && race.stages.length > 0 && (
-                <StageResults race={race} />
+                <StageTiles
+                  label={`Stage results in ${race.edition.name}`}
+                  stages={race.stages}
+                />
               )}
             </ProfileRace>
           ))}
         </ul>
       )}
     </>
-  );
-}
-
-function StageResults({ race }: { race: RiderRace }) {
-  return (
-    <div className="mt-3">
-      <ResultTable
-        caption={`Stage results in ${race.edition.name}`}
-        nameTitle="Stage"
-        valueTitles={["Gap"]}
-        rows={race.stages}
-      >
-        {(stage) => ({
-          key: stage.stage_id,
-          position: stage.position ?? "–",
-          name: (
-            <Link to={`/stages/${stage.stage_id}`} className="profile-link">
-              Stage {stage.stage_number}
-            </Link>
-          ),
-          values: [
-            stage.gap_seconds === null
-              ? RESULT_STATUS_NAMES[stage.status]
-              : formatGap(stage.gap_seconds),
-          ],
-        })}
-      </ResultTable>
-    </div>
   );
 }

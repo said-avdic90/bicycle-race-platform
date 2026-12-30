@@ -3,16 +3,14 @@ interface StatisticsProps {
   items: [title: string, value: number | string | null][];
 }
 
+/** Two or three numbers next to each other, which say the most about a rider or a team. */
 export function Statistics({ items }: StatisticsProps) {
   return (
-    <dl className="mt-6 flex flex-wrap gap-4">
+    <dl className="card mt-4 grid auto-cols-fr grid-flow-col divide-x divide-line">
       {items.map(([title, value]) => (
-        <div
-          key={title}
-          className="card flex flex-col-reverse px-4 py-3"
-        >
+        <div key={title} className="flex flex-col-reverse justify-end px-4 py-3 sm:px-6 sm:py-4">
           <dt className="text-sm text-muted">{title}</dt>
-          <dd className="text-2xl font-semibold tabular-nums">{value ?? "–"}</dd>
+          <dd className="text-2xl font-semibold tabular-nums sm:text-3xl">{value ?? "–"}</dd>
         </div>
       ))}
     </dl>

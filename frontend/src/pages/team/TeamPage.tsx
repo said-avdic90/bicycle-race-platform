@@ -1,13 +1,14 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
-import { useTeam } from "../../api/profiles";
+import { type TeamDetails, useTeam } from "../../api/profiles";
+import { Avatar } from "../../components/Avatar";
 import { FavouriteButton } from "../../components/FavouriteButton";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { RiderLink } from "../../components/ProfileLinks";
+import { ProfileHeader } from "../../components/ProfileHeader";
 import { ProfileRace } from "../../components/ProfileRace";
 import { Statistics } from "../../components/Statistics";
 import { TeamResult } from "../../components/TeamResult";
-import { RIDER_TYPE_NAMES } from "../../format";
+import { countRiders, formatPlace, RIDER_TYPE_NAMES } from "../../format";
 
 export function TeamPage() {
   const { teamId = "" } = useParams();
@@ -19,29 +20,29 @@ export function TeamPage() {
   if (team.isLoadingError) {
     return <ErrorMessage error={team.error} />;
   }
-  const { name, riders, races } = team.data;
+  const { name, riders, races, best_stage_place: bestStagePlace } = team.data;
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">{name}</h1>
-        <FavouriteButton kind="team" id={team.data.id} />
-      </div>
+      <ProfileHeader
+        name={name}
+        shape="square"
+        action={<FavouriteButton kind="team" id={team.data.id} />}
+      >
+        <p className="mt-1 text-white/75">Team · {countRiders(riders.length)}</p>
+      </ProfileHeader>
       <Statistics
         items={[
           ["Stage wins", team.data.stage_wins],
-          ["Best place on a stage", team.data.best_stage_place],
+          ["Best place on a stage", bestStagePlace && formatPlace(bestStagePlace)],
         ]}
       />
       <h2 className="mt-8 mb-3 text-xl font-semibold">Riders</h2>
       {riders.length === 0 ? (
         <EmptyMessage>This team has no riders.</EmptyMessage>
       ) : (
-        <ul className="card grid gap-x-6 gap-y-2 p-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {riders.map((rider) => (
-            <li key={rider.id} className="flex justify-between gap-3">
-              <RiderLink id={rider.id} name={rider.name} />
-              <span className="text-muted">{RIDER_TYPE_NAMES[rider.type]}</span>
-            </li>
+            <TeamRider key={rider.id} rider={rider} />
           ))}
         </ul>
       )}
@@ -49,14 +50,35 @@ export function TeamPage() {
       {races.length === 0 ? (
         <EmptyMessage>This team is not in any race yet.</EmptyMessage>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {races.map((race) => (
-            <ProfileRace key={race.edition.id} edition={race.edition}>
-              <TeamResult race={race} />
-            </ProfileRace>
+            <ProfileRace
+              key={race.edition.id}
+              edition={race.edition}
+              place={race.place}
+              explanation={<TeamResult race={race} />}
+            />
           ))}
         </ul>
       )}
     </>
+  );
+}
+
+function TeamRider({ rider }: { rider: TeamDetails["riders"][number] }) {
+  return (
+    <li className="card relative flex items-center gap-3 p-3 transition-colors hover:border-control">
+      <Avatar
+        name={rider.name}
+        className="size-10 rounded-full bg-primary-soft text-sm text-primary"
+      />
+      <div className="leading-tight">
+        {/* The link covers the whole card. */}
+        <Link to={`/riders/${rider.id}`} className="font-medium after:absolute after:inset-0">
+          {rider.name}
+        </Link>
+        <p className="text-sm text-muted">{RIDER_TYPE_NAMES[rider.type]}</p>
+      </div>
+    </li>
   );
 }

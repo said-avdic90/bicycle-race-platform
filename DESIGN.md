@@ -179,7 +179,7 @@ The logo is a bicycle. Its frame is the profile of a mountain stage, and the fro
 |---|---|---|
 | **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
 | **Dark petrol** | `#0F2A33` | Header and text |
-| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, the breakaway, highlighted cards |
+| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, first places, stage wins, initials, the breakaway |
 | **Red** | `#B91824` | Live, and errors |
 | **Brown** | `#8A4B00` | Unofficial |
 | **Green** | `#17653A` | Official |

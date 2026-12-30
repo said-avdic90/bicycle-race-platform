@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { type Standings, useStandings } from "../../api/races";
 import { FavouriteRiderName } from "../../components/FavouriteRiderName";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { Place } from "../../components/Place";
 import { TeamLink } from "../../components/ProfileLinks";
 import { ResultTable } from "../../components/ResultTable";
 import { formatGap, formatTime } from "../../format";
@@ -138,19 +139,6 @@ function ClassificationTable({ standings, classification }: ClassificationTableP
         </ResultTable>
       );
   }
-}
-
-/** The leader has the yellow of the leader's jersey. */
-function Place({ position }: { position: number }) {
-  return (
-    <span
-      className={`inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold ${
-        position === 1 ? "bg-accent text-header" : "bg-quiet text-ink"
-      }`}
-    >
-      {position}
-    </span>
-  );
 }
 
 function timeAndGap(row: { time_seconds: number; gap_seconds: number }): ReactNode[] {
