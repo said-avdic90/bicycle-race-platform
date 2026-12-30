@@ -150,6 +150,11 @@ export function formatStage(stage: StageSummary): string {
   return `${STAGE_TYPE_NAMES[stage.type]}, ${stage.distance_km} km`;
 }
 
+/** Why a race has no place for anyone yet. */
+export function describeNoResult({ status }: Pick<EditionSummary, "status">): string {
+  return status === "upcoming" ? "Not started yet" : "No official result yet";
+}
+
 /** For example "Stage 5 of 6 · Mountain, 138.5 km". */
 export function formatStageOf(edition: EditionSummary, stage: StageSummary): string {
   const name =

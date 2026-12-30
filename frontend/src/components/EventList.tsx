@@ -1,8 +1,16 @@
 import type { LiveEvent } from "../api/liveEvents";
 import { EVENT_NAMES } from "../format";
-import { Icon } from "./Icon";
+import { Log, LogEntry, LogItem, LogQuote } from "./Log";
 import { EmptyMessage } from "./Messages";
 import { RiderLink } from "./ProfileLinks";
+
+// Red, brown and green are left to the state of the stage.
+const COLORS: Record<LiveEvent["kind"], string> = {
+  attack: "bg-accent text-on-accent",
+  crash: "bg-primary text-on-primary",
+  abandon: "bg-quiet text-muted",
+  note: "bg-primary-soft text-primary",
+};
 
 /** What the commissaire recorded, the latest first. */
 export function EventList({ events }: { events: LiveEvent[] }) {
@@ -12,13 +20,13 @@ export function EventList({ events }: { events: LiveEvent[] }) {
       {events.length === 0 ? (
         <EmptyMessage>Nothing has been recorded.</EmptyMessage>
       ) : (
-        <ul className="card-rows">
+        <Log>
           {events.map((event) => (
-            <li key={event.id} className="border-b border-line px-4 py-3 last:border-0">
+            <LogItem key={event.id}>
               <EventText event={event} />
-            </li>
+            </LogItem>
           ))}
-        </ul>
+        </Log>
       )}
     </section>
   );
@@ -26,26 +34,24 @@ export function EventList({ events }: { events: LiveEvent[] }) {
 
 export function EventText({ event }: { event: LiveEvent }) {
   return (
-    <div className="flex gap-3">
-      <span className="mt-0.5 text-primary">
-        <Icon name={event.kind} />
-      </span>
-      <div>
-        <p>
-          <span className="font-medium">{EVENT_NAMES[event.kind]}</span>{" "}
-          <span className="text-sm text-muted tabular-nums">Km {event.kilometre}</span>
-        </p>
-        {event.entries.length > 0 && (
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
-            {event.entries.map((entry) => (
-              <li key={entry.id}>
-                <RiderLink id={entry.rider_id} name={entry.rider_name} />
-              </li>
-            ))}
-          </ul>
-        )}
-        {event.note && <p className="text-muted">{event.note}</p>}
-      </div>
-    </div>
+    <LogEntry icon={event.kind} color={COLORS[event.kind]}>
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold">{EVENT_NAMES[event.kind]}</span>
+        <span className="badge bg-quiet px-2 text-xs text-muted tabular-nums">
+          Km {event.kilometre}
+        </span>
+      </p>
+      {event.entries.length > 0 && (
+        <ul className="mt-1">
+          {event.entries.map((entry) => (
+            <li key={entry.id}>
+              <RiderLink id={entry.rider_id} name={entry.rider_name} />{" "}
+              <span className="text-sm text-muted">{entry.team_name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {event.note && <LogQuote>{event.note}</LogQuote>}
+    </LogEntry>
   );
 }

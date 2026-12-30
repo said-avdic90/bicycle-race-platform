@@ -5,8 +5,16 @@ import { sketchProfile } from "./sketchProfile";
 type Background = "dark" | "light";
 
 const COLORS: Record<Background, { ahead: string; ridden: string; marker: string }> = {
-  dark: { ahead: "fill-profile", ridden: "fill-accent", marker: "bg-white before:bg-white" },
-  light: { ahead: "fill-primary-line", ridden: "fill-primary", marker: "bg-ink before:bg-ink" },
+  dark: {
+    ahead: "fill-profile",
+    ridden: "fill-accent",
+    marker: "bg-white before:bg-white before:ring-header",
+  },
+  light: {
+    ahead: "fill-primary-line",
+    ridden: "fill-primary",
+    marker: "bg-ink before:bg-ink before:ring-surface",
+  },
 };
 
 interface StageProfileProps {
@@ -26,7 +34,8 @@ export function StageProfile(props: StageProfileProps) {
   const isOnTheWay = ridden > 0 && ridden < 100;
 
   return (
-    <div className="relative h-36 text-xs sm:h-44">
+    // The highest labels need the space above.
+    <div className="relative mt-3 h-36 text-xs sm:h-44">
       <Terrain path={path} color={colors.ahead} />
       <div
         className="absolute inset-0 transition-[clip-path] duration-1000 ease-linear"
@@ -37,16 +46,17 @@ export function StageProfile(props: StageProfileProps) {
       {isOnTheWay && (
         <div
           aria-hidden="true"
-          className={`absolute bottom-0 w-0.5 -translate-x-1/2 transition-[left,height] duration-1000 ease-linear before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full ${colors.marker}`}
-          style={{ left: `${ridden}%`, height: `calc(${heightAt(ridden)}% + 0.75rem)` }}
+          className={`absolute bottom-0 w-0.5 -translate-x-1/2 transition-[left,height] duration-1000 ease-linear before:absolute before:-top-1.25 before:-left-1 before:size-2.5 before:rounded-full before:ring-2 ${colors.marker}`}
+          style={{ left: `${ridden}%`, height: `${heightAt(ridden)}%` }}
         />
       )}
       <ul aria-label="Sprints and climbs on the way">
         {labels.map(({ waypoint, left, height }) => (
           <li
             key={waypoint.id}
-            className="absolute -translate-x-1/2 pb-1 font-medium whitespace-nowrap"
-            // A label near the start or the finish stays inside the drawing.
+            className="absolute -translate-x-1/2 pb-2.5 font-medium whitespace-nowrap"
+            // The dot of the race passes under a label. One near the start or the finish stays
+            // inside the drawing.
             style={{ left: `clamp(1.5rem, ${left}%, 100% - 1.5rem)`, bottom: `${height}%` }}
           >
             {formatShortWaypoint(waypoint)}

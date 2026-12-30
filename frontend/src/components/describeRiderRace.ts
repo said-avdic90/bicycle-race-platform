@@ -1,5 +1,5 @@
 import type { RiderDetails } from "../api/profiles";
-import { formatExit } from "../format";
+import { describeNoResult, formatExit } from "../format";
 
 type RiderRace = RiderDetails["races"][number];
 
@@ -18,7 +18,7 @@ export function describeRiderRace({
       : `General classification after stage ${afterStage}`;
   }
   if (!lastStage) {
-    return "No official result yet";
+    return describeNoResult(edition);
   }
   if (lastStage.status === "FINISHED") {
     return "No place in the general classification";

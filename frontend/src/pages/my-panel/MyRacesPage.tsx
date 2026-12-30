@@ -5,8 +5,8 @@ import { RiderLink } from "../../components/ProfileLinks";
 import { ProfileRace } from "../../components/ProfileRace";
 import { StageTiles } from "../../components/StageTiles";
 import { Statistics } from "../../components/Statistics";
-import { formatGap, formatPlace, STAGE_TYPE_NAMES } from "../../format";
-import { CurrentRace, OtherRaces } from "./MyPanel";
+import { formatGap, formatPlace, RIDER_TYPE_NAMES, STAGE_TYPE_NAMES } from "../../format";
+import { CurrentRace, OtherRaces, PanelHeader } from "./MyPanel";
 
 type MyCurrentRace = NonNullable<MyRaces["current"]>;
 
@@ -22,10 +22,10 @@ export function MyRacesPage() {
   const { rider, current, other_races: otherRaces } = panel.data;
   return (
     <>
-      <h1 className="text-3xl font-semibold">My races</h1>
-      <p className="mt-1 font-medium">
-        <RiderLink {...rider} />
-      </p>
+      <PanelHeader title="My races" name={rider.name} shape="rounded-full">
+        <RiderLink id={rider.id} name={rider.name} />
+        <span className="font-normal text-muted"> · {RIDER_TYPE_NAMES[rider.type]}</span>
+      </PanelHeader>
       {current ? (
         <CurrentRace edition={current.edition}>
           <MyStanding race={current} />

@@ -82,6 +82,14 @@ it("says how a rider left, and has no place for them", () => {
   expect(page).not.toContain("12th");
 });
 
+it("tells a race without a result from one that has not started", () => {
+  const early = { ...RACE, after_stage: 0, place: null, stages: [] };
+  expect(render({ races: [early] })).toContain("No official result yet");
+
+  const upcoming = { ...early, edition: { ...RACE.edition, status: "upcoming" as const } };
+  expect(render({ races: [upcoming] })).toContain("Not started yet");
+});
+
 it("names the old team only after a transfer (RACE-9)", () => {
   expect(render()).not.toContain("Rode for");
   expect(render({ team: { id: 9, name: "New Team" } })).toContain("Rode for Test Team");

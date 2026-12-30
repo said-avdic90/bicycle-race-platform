@@ -22,7 +22,7 @@ export function StageSketch({ type, distance_km: distanceKm, waypoints }: StageS
           background="light"
         />
       ) : (
-        <p className="flex h-36 items-center justify-center p-4 text-center text-muted sm:h-44">
+        <p className="flex h-39 items-center justify-center p-4 text-center text-muted sm:h-47">
           Enter the distance to see the profile.
         </p>
       )}

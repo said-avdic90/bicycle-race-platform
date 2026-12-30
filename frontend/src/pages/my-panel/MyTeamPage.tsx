@@ -6,8 +6,8 @@ import { ProfileRace } from "../../components/ProfileRace";
 import { ResultTable, RowName } from "../../components/ResultTable";
 import { Statistics } from "../../components/Statistics";
 import { TeamResult } from "../../components/TeamResult";
-import { formatExit, formatGap, formatPlace } from "../../format";
-import { CurrentRace, OtherRaces } from "./MyPanel";
+import { describeNoResult, formatExit, formatGap, formatPlace } from "../../format";
+import { CurrentRace, OtherRaces, PanelHeader } from "./MyPanel";
 
 type TeamCurrentRace = NonNullable<MyTeam["current"]>;
 type TeamRider = TeamCurrentRace["riders"][number];
@@ -24,10 +24,9 @@ export function MyTeamPage() {
   const { team, current, other_races: otherRaces } = panel.data;
   return (
     <>
-      <h1 className="text-3xl font-semibold">My team</h1>
-      <p className="mt-1 font-medium">
+      <PanelHeader title="My team" name={team.name} shape="rounded-2xl">
         <TeamLink {...team} />
-      </p>
+      </PanelHeader>
       {current ? (
         <CurrentRace edition={current.edition}>
           {current.after_stage > 0 && <TeamStanding race={current} />}
@@ -101,7 +100,7 @@ function TeamRiders({ race }: { race: TeamCurrentRace }) {
 
 function describeTable({ edition, after_stage: afterStage }: TeamCurrentRace): string {
   if (afterStage === 0) {
-    return "No official result yet. These riders are on the start list.";
+    return `${describeNoResult(edition)}. These riders are on the start list.`;
   }
   return edition.type === "one_day"
     ? "Places and gaps in the result. Select a rider to see their races."

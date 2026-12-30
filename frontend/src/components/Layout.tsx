@@ -10,6 +10,7 @@ import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
 import { pagesOf } from "./pagesOf";
 import { ResetDatabase } from "./ResetDatabase";
+import { scrollKey } from "./scrollKey";
 import { ThemeButton } from "./ThemeButton";
 
 export function Layout() {
@@ -25,7 +26,7 @@ export function Layout() {
     // On a short page the footer still stands at the bottom of the window.
     <div className="flex min-h-dvh flex-col">
       <header className="bg-header text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-4">
           <Link
             ref={homeLink}
             to="/"
@@ -50,7 +51,7 @@ export function Layout() {
       </main>
       <Footer onBackToTop={backToTop} />
       {/* A new page starts at the top, and "back" returns to the same place. */}
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }
@@ -65,7 +66,7 @@ function Navigation() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-3 max-lg:w-full max-sm:-mx-2.5 max-sm:text-sm"
+      className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-2.5 max-lg:w-full max-sm:text-sm"
     >
       {pagesOf(account).map(({ to, title }) => (
         <NavLink key={to} to={to} className="menu-item">

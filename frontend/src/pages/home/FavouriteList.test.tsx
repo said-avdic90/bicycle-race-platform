@@ -98,6 +98,14 @@ it("explains why a rider has no place", () => {
   expect(render(<FavouriteList />, withStanding(early))).toContain("No official result yet");
 });
 
+it("says when a race that has not started begins", () => {
+  const edition: EditionSummary = { ...TOUR, status: "upcoming", start_date: "2026-07-01" };
+  const page = render(<FavouriteList />, withStanding({ edition, place: null, after_stage: 0 }));
+
+  expect(page).toContain("Starts on 1 July 2026");
+  expect(page).not.toContain("No official result yet");
+});
+
 it("does not mention a classification in a one-day race", () => {
   const edition: EditionSummary = { ...TOUR, type: "one_day", status: "finished" };
   const page = render(<FavouriteList />, withStanding({ edition, after_stage: 1 }));

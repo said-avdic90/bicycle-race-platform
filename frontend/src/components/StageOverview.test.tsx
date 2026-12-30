@@ -224,9 +224,9 @@ it("shows media the whole review without a way to decide", () => {
   expect(page).toContain("Only media and commissaires see all of it");
   expect(page).toContain("Wrong photo finish");
   expect(page).toContain("Corrected Test Rider: result");
-  expect(page).toContain("Before: place 1, 4:03:11. After: Disqualified.");
+  expect(textOf(page)).toContain("Before: Place 1, 4:03:11After: Disqualified");
   expect(page).toContain("Corrected Test Rider: Climb, category 1, 131 km");
-  expect(page).toContain("Before: place 2. After: no place.");
+  expect(textOf(page)).toContain("Before: Place 2After: No place");
   expect(page).not.toContain("Effect on the general classification");
   expect(page).not.toContain("<button");
 });
@@ -242,6 +242,11 @@ it.each<Role>(["fan", "rider", "team_staff", "organiser"])(
     expect(render(role, OFFICIAL)).not.toContain("Decision log");
   },
 );
+
+/** Only the words, as a screen reader gets them. */
+function textOf(page: string): string {
+  return page.replaceAll(/<[^>]*>/g, "");
+}
 
 /** So many finishers, one second apart, and one rider who did not start. */
 function resultsOf(finishers: number): ResultRow[] {

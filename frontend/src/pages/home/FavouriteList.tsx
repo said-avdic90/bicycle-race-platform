@@ -13,7 +13,14 @@ import { DateTile } from "../../components/DateTile";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { RaceLink } from "../../components/ProfileLinks";
 import { StageState } from "../../components/StageState";
-import { formatDateRange, formatExit, formatPlace, formatStageOf } from "../../format";
+import {
+  describeNoResult,
+  formatDate,
+  formatDateRange,
+  formatExit,
+  formatPlace,
+  formatStageOf,
+} from "../../format";
 
 /** What a fan has saved, with the latest official standing. */
 export function FavouriteList() {
@@ -165,7 +172,9 @@ function explainPlace(standing: FavouriteStanding, classification: string): stri
     return formatExit(edition.type, status, standing.left_on_stage);
   }
   if (afterStage === 0) {
-    return "No official result yet";
+    return edition.status === "upcoming"
+      ? `Starts on ${formatDate(edition.start_date)}`
+      : describeNoResult(edition);
   }
   if (edition.type === "one_day") {
     return "One-day race";

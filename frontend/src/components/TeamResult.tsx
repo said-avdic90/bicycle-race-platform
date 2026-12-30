@@ -1,5 +1,5 @@
 import type { TeamDetails } from "../api/profiles";
-import { formatPlace } from "../format";
+import { describeNoResult, formatPlace } from "../format";
 import { RiderLink } from "./ProfileLinks";
 
 type TeamRace = TeamDetails["races"][number];
@@ -9,7 +9,7 @@ export function TeamResult({ race }: { race: TeamRace }) {
   const { best_rider: bestRider, best_rider_place: bestPlace } = race;
 
   if (race.after_stage === 0) {
-    return <p>No official result yet</p>;
+    return <p>{describeNoResult(race.edition)}</p>;
   }
   return (
     <>

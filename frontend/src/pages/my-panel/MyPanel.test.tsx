@@ -131,6 +131,30 @@ it("says when a race has no official result yet", () => {
   expect(renderMyTeam({ ...TEAM_RACE, after_stage: 0 })).toContain("No official result yet");
 });
 
+it("says that a race has not started instead of missing a result", () => {
+  const edition: EditionSummary = { ...TOUR, status: "upcoming" };
+  const nothing = { edition, after_stage: 0, place: null };
+
+  for (const page of [
+    renderMyRaces({ ...MY_RACE, ...nothing, stages: [] }),
+    renderMyTeam({ ...TEAM_RACE, ...nothing }),
+  ]) {
+    expect(page).toContain("Not started yet");
+    expect(page).not.toContain("No official result yet");
+  }
+});
+
+it("opens each panel with whose it is", () => {
+  const races = renderMyRaces(MY_RACE);
+  expect(races).toContain(">TR<");
+  expect(races).toContain('href="/riders/3"');
+  expect(races).toContain("Climber");
+
+  const team = renderMyTeam(TEAM_RACE);
+  expect(team).toContain(">TT<");
+  expect(team).toContain('href="/teams/2"');
+});
+
 it("does not mention stages or the general classification in a one-day race", () => {
   const page = renderMyRaces({ ...MY_RACE, edition: CLASSIC });
   expect(page).toContain("Gap to the winner");

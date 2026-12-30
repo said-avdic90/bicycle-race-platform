@@ -1,8 +1,30 @@
 import type { ReactNode } from "react";
 
 import type { EditionSummary } from "../../api/races";
+import { Avatar } from "../../components/Avatar";
 import { RaceLink } from "../../components/ProfileLinks";
 import { RaceBanner, StageButton } from "../../components/RaceBanner";
+
+interface PanelHeaderProps {
+  title: string;
+  /** Whose panel it is. A person has a round picture, a team a square one. */
+  name: string;
+  shape: "rounded-full" | "rounded-2xl";
+  children: ReactNode;
+}
+
+/** Lighter than on a profile, because the race under it is the main thing here. */
+export function PanelHeader({ title, name, shape, children }: PanelHeaderProps) {
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar name={name} className={`size-16 bg-primary text-2xl text-on-primary ${shape}`} />
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-1 font-medium">{children}</p>
+      </div>
+    </div>
+  );
+}
 
 interface CurrentRaceProps {
   edition: EditionSummary;

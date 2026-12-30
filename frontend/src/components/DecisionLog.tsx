@@ -1,6 +1,10 @@
+import type { ComponentProps } from "react";
+
 import { type Decision, useDecisions } from "../api/decisions";
 import type { StageDetails } from "../api/races";
 import { formatDateTime, formatTime, formatWaypoint, RESULT_STATUS_NAMES } from "../format";
+import { Icon } from "./Icon";
+import { Log, LogEntry, LogItem, LogQuote } from "./Log";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "./Messages";
 
 /** Every decision about the result, for media and commissaires. */
@@ -26,24 +30,56 @@ function Decisions({ stage }: { stage: StageDetails }) {
     return <EmptyMessage>There are no decisions about this stage.</EmptyMessage>;
   }
   return (
-    <ol className="card-rows">
+    <Log>
       {decisions.data.map((decision) => (
-        <li key={decision.id} className="border-b border-line px-3 py-2 last:border-0">
-          <p className="font-medium">{decisionText(decision)}</p>
-          {decision.entry && (
-            <p>
-              Before: {valueText(decision.old_value)}. After: {valueText(decision.new_value)}.
+        <LogItem key={decision.id}>
+          <LogEntry {...signOf(decision)}>
+            <p className="font-semibold">{decisionText(decision)}</p>
+            {decision.entry && <Change decision={decision} />}
+            {decision.reason && (
+              <LogQuote>
+                <span className="sr-only">Reason: </span>
+                {decision.reason}
+              </LogQuote>
+            )}
+            <p className="mt-1.5 text-sm text-muted">
+              {decision.commissaire_name},{" "}
+              <time dateTime={decision.decided_at}>{formatDateTime(decision.decided_at)}</time>
             </p>
-          )}
-          {decision.reason && <p>Reason: {decision.reason}</p>}
-          <p className="text-sm text-muted">
-            {decision.commissaire_name},{" "}
-            <time dateTime={decision.decided_at}>{formatDateTime(decision.decided_at)}</time>
-          </p>
-        </li>
+          </LogEntry>
+        </LogItem>
       ))}
-    </ol>
+    </Log>
   );
+}
+
+function Change({ decision }: { decision: Decision }) {
+  return (
+    <p className="mt-1.5 flex flex-wrap items-center gap-2 tabular-nums">
+      <span className="badge bg-quiet text-muted">
+        <span className="sr-only">Before: </span>
+        {valueText(decision.old_value)}
+      </span>
+      <span className="flex items-center gap-2 text-muted">
+        <Icon name="arrow-right" />
+        <span className="badge bg-primary-soft text-primary">
+          <span className="sr-only">After: </span>
+          {valueText(decision.new_value)}
+        </span>
+      </span>
+    </p>
+  );
+}
+
+type Sign = Pick<ComponentProps<typeof LogEntry>, "icon" | "color">;
+
+function signOf({ entry, new_value }: Decision): Sign {
+  if (entry !== null) {
+    return { icon: "pencil", color: "bg-primary-soft text-primary" };
+  }
+  return new_value.state === "official"
+    ? { icon: "check", color: "bg-success-soft text-success" }
+    : { icon: "reset", color: "bg-warning-soft text-warning" };
 }
 
 function decisionText({ entry, waypoint, new_value }: Decision): string {
@@ -58,6 +94,6 @@ function valueText({ status, position, time_seconds }: Decision["old_value"]): s
   if (status && status !== "FINISHED") {
     return RESULT_STATUS_NAMES[status];
   }
-  const place = position ? `place ${position}` : "no place";
+  const place = position ? `Place ${position}` : "No place";
   return time_seconds ? `${place}, ${formatTime(time_seconds)}` : place;
 }
