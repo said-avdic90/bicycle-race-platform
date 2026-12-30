@@ -12,6 +12,7 @@ export type EntrySummary = Schemas["EntrySummary"];
 export type StageSummary = Schemas["StageSummary"];
 export type StageDetails = Schemas["StageDetails"];
 export type ResultRow = Schemas["ResultRow"];
+export type GapRow = Schemas["GapRow"];
 export type WaypointSummary = Schemas["WaypointSummary"];
 export type WaypointDetails = Schemas["WaypointDetails"];
 export type LiveDetails = Schemas["LiveDetails"];

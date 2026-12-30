@@ -3,11 +3,9 @@ import { Link } from "react-router";
 import type { ActiveEdition } from "../../api/home";
 import { type StageSummary, useStage } from "../../api/races";
 import { useSession } from "../../api/session";
-import { RiderLink } from "../../components/ProfileLinks";
 import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
-import { RowName } from "../../components/ResultTable";
 import { StageCourse } from "../../components/StageCourse";
-import { formatGap } from "../../format";
+import { TopTen } from "../../components/TopTen";
 import { describeRoad } from "./describeRoad";
 
 interface ActiveRaceProps {
@@ -55,11 +53,19 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
         />
       </RaceBanner>
       {edition.top_ten.length > 0 && (
-        <TopTen
-          title={stage.state === "live" ? "Live top 10" : "Unofficial top 10"}
-          rows={edition.top_ten}
-          hasLinks={isSignedIn}
-        />
+        <div className="card p-4 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 className="text-xl font-semibold tracking-tight">
+              {stage.state === "live" ? "Live top 10" : "Unofficial top 10"}
+            </h3>
+            <p className="text-sm text-muted">
+              {stage.state === "live"
+                ? "Order on the road, with the gap to the first rider"
+                : "It can still change until the result is confirmed"}
+            </p>
+          </div>
+          <TopTen rows={edition.top_ten} hasLinks={isSignedIn} />
+        </div>
       )}
     </section>
   );
@@ -70,39 +76,4 @@ function Road({ stageId }: { stageId: number }) {
   const stage = useStage(String(stageId));
 
   return stage.data?.live && describeRoad(stage.data.live.groups);
-}
-
-interface TopTenProps {
-  title: string;
-  rows: ActiveEdition["top_ten"];
-  hasLinks: boolean;
-}
-
-function TopTen({ title, rows, hasLinks }: TopTenProps) {
-  return (
-    <div className="card @container p-4 sm:px-6">
-      <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-      {/* The second five stand next to the first five, if there is room. */}
-      <ol className="@3xl:grid @3xl:auto-cols-fr @3xl:grid-flow-col @3xl:grid-rows-5 @3xl:gap-x-10">
-        {rows.map(({ entry, position, gap_seconds: gapSeconds }) => (
-          <li key={entry.id} className="flex items-baseline gap-3 border-t border-line py-2">
-            <span className="w-5 text-right text-muted tabular-nums">{position}</span>
-            <span className="grow">
-              <RowName
-                name={
-                  hasLinks ? (
-                    <RiderLink id={entry.rider_id} name={entry.rider_name} />
-                  ) : (
-                    entry.rider_name
-                  )
-                }
-                detail={entry.team_name}
-              />
-            </span>
-            <span className="tabular-nums">{formatGap(gapSeconds)}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
 }

@@ -6,6 +6,7 @@ import { formatGap, formatTime, RESULT_STATUS_NAMES } from "../format";
 import { ErrorMessage, LoadingMessage } from "./Messages";
 import { ResultCorrection } from "./ResultCorrection";
 import { ResultTable, RiderName } from "./ResultTable";
+import { TopTen } from "./TopTen";
 import { WaypointCorrection } from "./WaypointCorrection";
 import { Waypoints } from "./Waypoints";
 
@@ -27,14 +28,9 @@ export function UnofficialTopTen({ stage }: { stage: StageDetails }) {
       <p className="mb-3 text-muted">
         The commissaire is reviewing the result. It can still change.
       </p>
-      <ResultTable caption="Unofficial top 10" valueTitles={["Gap"]} rows={stage.top_ten}>
-        {(row) => ({
-          key: row.entry.id,
-          position: row.position,
-          name: <RiderName entry={row.entry} />,
-          values: [formatGap(row.gap_seconds)],
-        })}
-      </ResultTable>
+      <div className="card p-4 sm:p-6">
+        <TopTen rows={stage.top_ten} hasLinks />
+      </div>
       <Waypoints stage={stage} waypoints={stage.waypoints} />
     </>
   );
