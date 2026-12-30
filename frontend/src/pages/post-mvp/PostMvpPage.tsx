@@ -1,6 +1,10 @@
-import { EmptyMessage } from "../../components/Messages";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
 
-/** How features after the MVP could look. All data on it is written here, without a backend. */
+import { Icon } from "../../components/Icon";
+import { RoadScene } from "./live-stream/RoadScene";
+
+/** How features after the MVP could look. Their data is written in this folder, without a backend. */
 export function PostMvpPage() {
   return (
     <>
@@ -8,10 +12,48 @@ export function PostMvpPage() {
         <h1 className="text-3xl font-semibold tracking-tight">Post-MVP</h1>
         <p className="mt-2 max-w-prose">A look at what could come after the MVP.</p>
         <p className="mt-3 text-sm text-white/75">
-          Only sketches with made-up data. Nothing on this page is saved.
+          Only sketches with made-up data. Nothing on these pages is saved.
         </p>
       </div>
-      <EmptyMessage>There are no sketches yet.</EmptyMessage>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SketchCard
+          to="/post-mvp/live-stream"
+          title="Live stream"
+          text="The TV picture of the race, live statistics, and every rider as a dot on the map."
+          picture={
+            <>
+              <RoadScene seconds={0} />
+              <span className="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-header text-white">
+                <Icon name="play" isFilled />
+              </span>
+            </>
+          }
+        />
+      </ul>
     </>
+  );
+}
+
+interface SketchCardProps {
+  to: string;
+  title: string;
+  text: string;
+  picture: ReactNode;
+}
+
+function SketchCard({ to, title, text, picture }: SketchCardProps) {
+  return (
+    <li className="card relative overflow-hidden transition hover:border-control hover:shadow-md">
+      <div className="relative aspect-video">{picture}</div>
+      <div className="p-4">
+        <h2 className="text-lg font-semibold">
+          {/* The link covers the whole card. */}
+          <Link to={to} className="after:absolute after:inset-0">
+            {title}
+          </Link>
+        </h2>
+        <p className="mt-1 text-sm text-muted">{text}</p>
+      </div>
+    </li>
   );
 }

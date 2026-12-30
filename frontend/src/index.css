@@ -46,6 +46,16 @@
   --color-jersey-mountains: #d42a3c;
   --color-jersey-team: #2b67d1;
 
+  /* The drawing in the live stream, the same in both themes like any video. */
+  --color-picture-sky: #e2eff2;
+  --color-picture-sea: #a9cdd5;
+  --color-picture-hills: #4e7886;
+  --color-picture-coast: #0b5566;
+  --color-picture-road: #71868d;
+  --color-picture-grass: #1f414c;
+  --color-picture-dark: #0f2a33;
+  --color-picture-skin: #a9cdd5;
+
   /* States: errors and live, unofficial, official. Always next to a word or a symbol. */
   --color-danger: light-dark(#b91824, #ff9ba2);
   --color-danger-soft: light-dark(#fdebec, #451c22);

@@ -1,5 +1,6 @@
 import type { GroupKind, LiveDetails } from "../api/races";
-import { countRiders, formatGap, GROUP_NAMES } from "../format";
+import { countRiders, formatGap } from "../format";
+import { GroupBadge } from "./GroupBadge";
 import { RiderLink } from "./ProfileLinks";
 
 type Group = LiveDetails["groups"][number];
@@ -7,12 +8,6 @@ type Group = LiveDetails["groups"][number];
 /** The names of a larger group stay hidden until someone asks for them. */
 const NAMES_SHOWN_AT_ONCE = 5;
 
-const LABEL_COLORS: Record<GroupKind, string> = {
-  breakaway: "bg-accent text-on-accent",
-  chasers: "bg-primary-line text-ink",
-  peloton: "bg-primary text-on-primary",
-  dropped: "bg-quiet text-muted",
-};
 const DOT_COLORS: Record<GroupKind, string> = {
   breakaway: "bg-accent",
   chasers: "bg-primary-line",
@@ -79,9 +74,7 @@ function GroupItem({ group, hasFinished }: { group: Group; hasFinished: boolean 
   return (
     <li className="border-b border-line px-4 py-3 last:border-0">
       <p className="flex items-center gap-3">
-        <span className={`badge ${LABEL_COLORS[group.kind]}`}>
-          {GROUP_NAMES[group.kind]} · {entries.length}
-        </span>
+        <GroupBadge kind={group.kind} riderCount={entries.length} />
         {hasFinished && <span className="text-sm text-muted">Finished</span>}
         <span className="ml-auto font-medium tabular-nums">{formatGap(group.gap_seconds)}</span>
       </p>

@@ -38,7 +38,7 @@ The MVP roles are guest, fan, rider, team staff, media, organiser and commissair
 | Decision log with reasons | – | – | – | – | Yes | – | Yes |
 | Effect of a correction before it is confirmed | – | – | – | – | – | – | Yes |
 | Draft races | – | – | – | – | – | Own races | – |
-| Post-MVP page (section 10) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Post-MVP pages (section 10) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | "My races" panel | – | – | Own data | – | – | – | – |
 | "My team" panel | – | – | – | Own team | – | – | – |
 
@@ -231,4 +231,4 @@ The tour includes riders who have abandoned and a close general classification, 
 
 Do not build these: administrator screens, registration, penalties, time trials, WebSockets, maps, video, notifications, chat, appeals, Fantasy Zone, race photos, uploading team logos and pictures of riders, more rider data, multiple languages, split times and the CSV export. The full list with reasons is in DESIGN.md, section 1.3.
 
-The one exception is the Post-MVP page. It can show how these features could look, but only as sketches: all their data is made up and written in the frontend, they have no backend, and they never change or save anything.
+The one exception is the Post-MVP page, with a page of its own for every sketch. These pages can show how such features could look, but only as sketches: all their data is made up and written in the frontend, they have no backend, and they never change or save anything.

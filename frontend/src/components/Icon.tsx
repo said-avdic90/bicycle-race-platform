@@ -10,6 +10,7 @@ const PATHS = {
   crash: "M12 4 3 19.5h18zM12 10v4.5M12 17v.01",
   climb: "m2.5 19 6.5-12 4 7 2.5-4 6 9z",
   close: "M6 6l12 12M18 6 6 18",
+  "full-screen": "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",
   note: "M6 4h12v11l-5 5H6zM13 20v-5h5M9 8.5h6M9 12h3",

@@ -34,7 +34,7 @@ Only the commissaire can change results, so the people who run a race do not dec
 
 ### 1.3 Post-MVP Features
 
-The Post-MVP page in the navigation is the place for sketches of these: only screens, with made-up data and no backend.
+The Post-MVP page in the navigation is the place for sketches of these: only screens, with made-up data and no backend. The first one is a live stream with the TV picture, live statistics and every rider on a map.
 
 | Feature | Why later |
 |---|---|
