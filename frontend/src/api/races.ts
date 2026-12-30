@@ -27,11 +27,11 @@ export function useEditions() {
   });
 }
 
-export function useEdition(editionId: string) {
+export function useEdition(editionId: string, refetchInterval: number | false = REFRESH_MS) {
   return useQuery({
     queryKey: ["edition", editionId],
     queryFn: () => get<EditionDetails>(`/editions/${encodeURIComponent(editionId)}`),
-    refetchInterval: REFRESH_MS,
+    refetchInterval,
   });
 }
 

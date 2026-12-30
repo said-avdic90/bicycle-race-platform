@@ -1,13 +1,14 @@
 import { type StageDetails, useStage } from "../api/races";
 import { type Role, useSession } from "../api/session";
-import { formatStage } from "../format";
+import { formatDate, formatStage } from "../format";
 import { DecisionLog } from "./DecisionLog";
 import { EventEditor } from "./EventEditor";
 import { EventList } from "./EventList";
-import { LiveProgress, LiveStage } from "./LiveStage";
+import { LiveStage } from "./LiveStage";
 import { ErrorMessage, LoadingMessage } from "./Messages";
 import { ResultDecision } from "./ResultDecision";
 import { StageControl } from "./StageControl";
+import { StageCourse } from "./StageCourse";
 import { OfficialResult, ProvisionalResult, UnofficialTopTen } from "./StageResult";
 import { StageState } from "./StageState";
 import { Waypoints } from "./Waypoints";
@@ -43,19 +44,34 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
   const isCommissaire = role === "commissaire";
   const canReview = isCommissaire || role === "media";
   const hasFinished = state === "provisional" || state === "official";
-  const canEditEvents = isCommissaire && (state === "live" || state === "provisional");
 
   return (
     <>
-      <p className="mb-6 flex flex-wrap justify-between gap-x-4">
-        {formatStage(stage)}
+      <p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
         <StageState state={state} />
+        {live && !live.clock.is_running && (
+          <span className="badge bg-quiet text-muted">Paused</span>
+        )}
+        <span className="text-muted">
+          {formatStage(stage)}
+          {/* The page of a one-day race already has the date. */}
+          {stage.edition_type === "multi_stage" && ` · ${formatDate(stage.date)}`}
+        </span>
       </p>
-      {live && <LiveProgress stage={stage} live={live} updatedAt={updatedAt} />}
-      {isCommissaire && !hasFinished && <StageControl stage={stage} />}
+      {isCommissaire && !hasFinished && <StageControl stage={stage} updatedAt={updatedAt} />}
+      {!hasFinished && (
+        <div className="card mb-6 overflow-hidden">
+          <StageCourse
+            stage={stage}
+            waypoints={stage.waypoints}
+            progress={live?.progress}
+            updatedAt={updatedAt}
+            background="light"
+          />
+        </div>
+      )}
+      {live && <LiveStage stage={stage} live={live} canEditEvents={isCommissaire} />}
       {isCommissaire && hasFinished && <ResultDecision stage={stage} />}
-      {canEditEvents && <EventEditor stage={stage} />}
-      {live && <LiveStage stage={stage} live={live} />}
       {state === "provisional" &&
         (canReview ? (
           <ProvisionalResult stage={stage} canCorrect={isCommissaire} />
@@ -63,7 +79,15 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
           <UnofficialTopTen stage={stage} />
         ))}
       {state === "official" && <OfficialResult stage={stage} />}
-      {state !== "scheduled" && !canEditEvents && <EventList events={stage.events} />}
+      {hasFinished && (
+        <div className="mt-8">
+          {isCommissaire && state === "provisional" ? (
+            <EventEditor stage={stage} />
+          ) : (
+            <EventList events={stage.events} />
+          )}
+        </div>
+      )}
       {!hasFinished && <Waypoints stage={stage} waypoints={stage.waypoints} />}
       {canReview && hasFinished && <DecisionLog stage={stage} />}
     </>

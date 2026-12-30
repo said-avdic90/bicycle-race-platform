@@ -47,6 +47,11 @@
     @apply bg-page text-ink;
   }
 
+  /* What the keyboard reaches must not hide under the bar of the commissaire. */
+  html:has(.stage-bar) {
+    @apply scroll-pt-32;
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
   }

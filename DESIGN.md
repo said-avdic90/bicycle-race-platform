@@ -45,7 +45,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 |---|---|---|---|---|
 | 1 | **Home page** | Guest | Active and upcoming races, sketched profile of the current stage, live top 10 | Full |
 | 2 | **Race list and race page** | Fan | All published races, including finished ones. Each has its stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
-| 3 | **Live stage** | Fan | Kilometres to go, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
+| 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
 | 6 | **Live event entry** | Commissaire | Records attacks, crashes, abandons and notes during a stage | Full |
@@ -179,7 +179,7 @@ The logo is a bicycle. Its frame is the profile of a mountain stage, and the fro
 |---|---|---|
 | **Petrol** | `#0B5566` | Main color: buttons, selected items, progress of a stage |
 | **Dark petrol** | `#0F2A33` | Header and text |
-| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, highlighted cards |
+| **Yellow** | `#FFC72C` | Accent, used sparingly: logo, current page in the menu, the main button and the ridden part of a stage on a dark background, the breakaway, highlighted cards |
 | **Red** | `#B91824` | Live, and errors |
 | **Brown** | `#8A4B00` | Unofficial |
 | **Green** | `#17653A` | Official |

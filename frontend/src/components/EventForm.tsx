@@ -4,6 +4,7 @@ import type { EventData, LiveEvent, LiveEventKind } from "../api/liveEvents";
 import { type EditionDetails, type StageDetails, useEdition } from "../api/races";
 import { EVENT_NAMES } from "../format";
 import { MAX_NOTE_LENGTH } from "../limits";
+import { Icon } from "./Icon";
 import { ErrorMessage } from "./Messages";
 import { RiderPicker } from "./RiderPicker";
 
@@ -66,7 +67,7 @@ export function EventForm(props: EventFormProps) {
           onChange={setChosen}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+      <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
         <label className="block font-medium">
           Kilometre
           <input
@@ -112,16 +113,17 @@ export function EventForm(props: EventFormProps) {
 
 function KindChoice(props: { kind: LiveEventKind; onChange: (kind: LiveEventKind) => void }) {
   return (
-    <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <fieldset className="grid grid-cols-4 gap-2">
       <legend className="sr-only">Kind of event</legend>
       {KINDS.map((kind) => (
         <button
           key={kind}
           type="button"
           aria-pressed={kind === props.kind}
-          className="button-choice"
+          className="button-choice flex-col gap-1 px-1 text-sm"
           onClick={() => props.onChange(kind)}
         >
+          <Icon name={kind} />
           {EVENT_NAMES[kind]}
         </button>
       ))}

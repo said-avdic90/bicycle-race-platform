@@ -79,7 +79,7 @@ export function RiderPicker(props: RiderPickerProps) {
               <button
                 type="button"
                 aria-label={`Remove ${rider.rider_name}`}
-                className="cursor-pointer rounded-full border border-control bg-surface px-3 py-1 text-sm hover:bg-primary-soft"
+                className="cursor-pointer rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary-hover hover:bg-primary-line"
                 onClick={() => onChange(chosen.filter((entryId) => entryId !== rider.id))}
               >
                 {riderLabel(rider)} <span aria-hidden="true">✕</span>

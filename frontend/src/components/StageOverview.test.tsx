@@ -4,10 +4,16 @@ import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 
 import type { Decision, Preview, ProvisionalReview } from "../api/decisions";
-import type { EntrySummary, ResultRow, StageDetails } from "../api/races";
+import type { EntrySummary, LiveDetails, ResultRow, StageDetails } from "../api/races";
 import type { Role } from "../api/session";
 import { StageOverview } from "./StageOverview";
 
+const LIVE: LiveDetails = {
+  progress: { kilometre: 98, kilometres_per_second: 0 },
+  clock: { speed: 30, is_running: true },
+  groups: [],
+  virtual_general: [],
+};
 const LIVE_STAGE: StageDetails = {
   id: 5,
   number: 5,
@@ -24,12 +30,7 @@ const LIVE_STAGE: StageDetails = {
   results: [],
   start_problem: null,
   top_ten: [],
-  live: {
-    progress: { kilometre: 98, kilometres_per_second: 0 },
-    clock: { speed: 30, is_running: true },
-    groups: [],
-    virtual_general: [],
-  },
+  live: LIVE,
   events: [{ id: 1, version: 1, kind: "crash", kilometre: 91, note: "Wet corner", entries: [] }],
 };
 const PROVISIONAL: Partial<StageDetails> = { state: "provisional", live: null };
@@ -118,6 +119,39 @@ it.each<Role>(["fan", "rider", "team_staff", "media", "organiser"])(
     expect(page).not.toContain("<button");
   },
 );
+
+it("shows the groups with their gaps and hides the names of a large group", () => {
+  const ride = (kind: "breakaway" | "peloton", size: number, gap_seconds: number) => ({
+    kind,
+    kilometre: 98,
+    gap_seconds,
+    entries: Array.from({ length: size }, (_, index) => ({ ...RIDER, id: gap_seconds + index })),
+  });
+  const live = { ...LIVE, groups: [ride("breakaway", 2, 0), ride("peloton", 6, 27)] };
+  const page = render("fan", { live });
+
+  expect(page).toContain("Breakaway · 2");
+  expect(page).toContain("Peloton · 6");
+  expect(page).toContain("+0:27");
+  expect(page).not.toContain("Show 2 riders");
+  expect(page).toContain("Show 6 riders");
+});
+
+it("shows the profile with the kilometres until the finish", () => {
+  const page = render("fan");
+
+  expect(page).toContain("Schematic profile");
+  expect(page).toContain('42.0</span> <span class="text-muted">km to go');
+  expect(page).toContain("98.0 of 140 km");
+  expect(render("fan", PROVISIONAL)).not.toContain("Schematic profile");
+});
+
+it("says when the race is paused", () => {
+  const clock = { speed: 30, is_running: false } as const;
+
+  expect(render("fan")).not.toContain("Paused");
+  expect(render("fan", { live: { ...LIVE, clock } })).toContain("Paused");
+});
 
 it("lets a commissaire run a live stage and record events", () => {
   const page = render("commissaire");

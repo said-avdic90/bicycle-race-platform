@@ -1,78 +1,47 @@
 import { useState } from "react";
 
 import type { LiveDetails, StageDetails } from "../api/races";
-import { formatGap, GROUP_NAMES } from "../format";
+import { formatGap } from "../format";
+import { EventEditor } from "./EventEditor";
+import { EventList } from "./EventList";
 import { FavouriteStar } from "./FavouriteButton";
-import { RiderLink } from "./ProfileLinks";
-import { RaceProgress } from "./RaceProgress";
+import { OnTheRoad } from "./OnTheRoad";
 import { ResultTable, RiderName } from "./ResultTable";
 import { ShowAllButton } from "./ShowAllButton";
 
-type Group = LiveDetails["groups"][number];
-
-/** The names of a larger group stay hidden until someone asks for them. */
-const NAMES_SHOWN_AT_ONCE = 5;
 const ROWS_SHOWN_AT_ONCE = 10;
 
-interface LiveProgressProps {
+interface LiveStageProps {
   stage: StageDetails;
   live: LiveDetails;
-  updatedAt: number;
+  canEditEvents: boolean;
 }
 
-export function LiveProgress({ stage, live, updatedAt }: LiveProgressProps) {
-  return (
-    <div className="card mb-6 p-4">
-      <RaceProgress
-        progress={live.progress}
-        distanceKm={stage.distance_km}
-        updatedAt={updatedAt}
-        waypoints={stage.waypoints}
-      />
-      {!live.clock.is_running && <p className="mt-2 font-medium">The stage is paused.</p>}
-    </div>
+/** The race while it runs. A commissaire has the race on the left and the events on the right. */
+export function LiveStage({ stage, live, canEditEvents }: LiveStageProps) {
+  // A one-day race has no classifications.
+  const general = stage.edition_type === "multi_stage" && (
+    <VirtualGeneral rows={live.virtual_general} />
   );
-}
 
-export function LiveStage({ stage, live }: { stage: StageDetails; live: LiveDetails }) {
   return (
-    <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
-      <section aria-label="On the road">
-        <h2 className="mb-3 text-xl font-semibold">On the road</h2>
-        <ol className="card-rows">
-          {live.groups.map((group, index) => (
-            <GroupItem key={index} group={group} distanceKm={stage.distance_km} />
-          ))}
-        </ol>
-      </section>
-      {stage.edition_type === "multi_stage" && <VirtualGeneral rows={live.virtual_general} />}
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid gap-6">
+        <OnTheRoad groups={live.groups} distanceKm={stage.distance_km} />
+        {canEditEvents && general}
+      </div>
+      {canEditEvents ? (
+        // On a phone the form comes first, because an event has to be recorded at once.
+        <div className="max-lg:order-first">
+          <EventEditor stage={stage} />
+        </div>
+      ) : (
+        <div className="grid gap-6">
+          <EventList events={stage.events} />
+          {general}
+        </div>
+      )}
     </div>
-  );
-}
-
-function GroupItem({ group, distanceKm }: { group: Group; distanceKm: number }) {
-  const { entries } = group;
-
-  return (
-    <li className="border-b border-line px-3 py-2 last:border-0">
-      <p className="flex justify-between gap-3">
-        <span className="font-medium">
-          {GROUP_NAMES[group.kind]} ({entries.length})
-        </span>
-        <span className="tabular-nums">{formatGap(group.gap_seconds)}</span>
-      </p>
-      {group.kilometre >= distanceKm && <p className="text-sm text-muted">Finished</p>}
-      <details open={entries.length <= NAMES_SHOWN_AT_ONCE} className="mt-1 text-sm">
-        <summary className="cursor-pointer text-muted">Riders</summary>
-        <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <RiderLink id={entry.rider_id} name={entry.rider_name} />
-            </li>
-          ))}
-        </ul>
-      </details>
-    </li>
   );
 }
 

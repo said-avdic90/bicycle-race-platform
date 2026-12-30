@@ -3,13 +3,11 @@ import { Link } from "react-router";
 import type { ActiveEdition } from "../../api/home";
 import { type StageSummary, useStage } from "../../api/races";
 import { useSession } from "../../api/session";
-import { kilometreNow } from "../../components/kilometreNow";
 import { RiderLink } from "../../components/ProfileLinks";
 import { RowName } from "../../components/ResultTable";
-import { StageProfile } from "../../components/StageProfile";
+import { StageCourse } from "../../components/StageCourse";
 import { StageState } from "../../components/StageState";
-import { useSecondsSince } from "../../components/useSecondsSince";
-import { formatDate, formatGap, formatProgress, formatStageOf } from "../../format";
+import { formatDate, formatGap, formatStageOf } from "../../format";
 import { describeRoad } from "./describeRoad";
 
 interface ActiveRaceProps {
@@ -64,7 +62,13 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
             </Link>
           </div>
         </div>
-        <Course edition={edition} stage={stage} updatedAt={updatedAt} />
+        <StageCourse
+          stage={stage}
+          waypoints={edition.waypoints}
+          progress={edition.progress}
+          updatedAt={updatedAt}
+          background="dark"
+        />
       </div>
       {edition.top_ten.length > 0 && (
         <TopTen
@@ -89,40 +93,6 @@ function Road({ stageId }: { stageId: number }) {
   const stage = useStage(String(stageId));
 
   return stage.data?.live && describeRoad(stage.data.live.groups);
-}
-
-function Course({ edition, stage, updatedAt }: ActiveRaceProps) {
-  const seconds = useSecondsSince(updatedAt);
-  const { distance_km: distanceKm, state } = stage;
-  const kilometre = edition.progress
-    ? kilometreNow(edition.progress, distanceKm, seconds)
-    : state === "scheduled"
-      ? 0
-      : distanceKm;
-
-  return (
-    <>
-      {edition.progress && (
-        <p className="mt-4 px-5 sm:px-6">
-          {kilometre < distanceKm ? (
-            <>
-              <span className="text-3xl font-semibold tabular-nums">
-                {formatProgress(kilometre, distanceKm).left}
-              </span>{" "}
-              <span className="text-white/75">km to go</span>
-            </>
-          ) : (
-            "The first riders have finished"
-          )}
-        </p>
-      )}
-      <StageProfile stage={stage} waypoints={edition.waypoints} kilometre={kilometre} />
-      <p className="flex justify-between gap-4 px-5 py-2 text-xs text-white/75 sm:px-6">
-        <span>Schematic profile</span>
-        {edition.progress && <span className="tabular-nums">Updated {seconds} s ago</span>}
-      </p>
-    </>
-  );
 }
 
 interface TopTenProps {

@@ -1,32 +1,42 @@
 import type { StageSummary, WaypointSummary } from "../api/races";
 import { sketchProfile } from "./sketchProfile";
 
+type Background = "dark" | "light";
+
+const COLORS: Record<Background, { ahead: string; ridden: string; marker: string }> = {
+  dark: { ahead: "fill-profile", ridden: "fill-accent", marker: "bg-white before:bg-white" },
+  light: { ahead: "fill-primary-line", ridden: "fill-primary", marker: "bg-ink before:bg-ink" },
+};
+
 interface StageProfileProps {
   stage: Pick<StageSummary, "type" | "distance_km">;
   waypoints: WaypointSummary[];
   /** Where the first rider is. */
   kilometre: number;
+  background: Background;
 }
 
-/** A sketch of the stage for a dark background, with the part that is already ridden. */
-export function StageProfile({ stage, waypoints, kilometre }: StageProfileProps) {
+/** A sketch of the stage, with the part that is already ridden. */
+export function StageProfile(props: StageProfileProps) {
+  const { stage, waypoints, kilometre, background } = props;
+  const colors = COLORS[background];
   const { path, labels, heightAt } = sketchProfile(stage.type, stage.distance_km, waypoints);
   const ridden = (kilometre / stage.distance_km) * 100;
   const isOnTheWay = ridden > 0 && ridden < 100;
 
   return (
     <div className="relative h-36 text-xs sm:h-44">
-      <Terrain path={path} color="fill-profile" />
+      <Terrain path={path} color={colors.ahead} />
       <div
         className="absolute inset-0 transition-[clip-path] duration-1000 ease-linear"
         style={{ clipPath: `inset(0 ${100 - ridden}% 0 0)` }}
       >
-        <Terrain path={path} color="fill-accent" />
+        <Terrain path={path} color={colors.ridden} />
       </div>
       {isOnTheWay && (
         <div
           aria-hidden="true"
-          className="absolute bottom-0 w-0.5 -translate-x-1/2 bg-white transition-[left,height] duration-1000 ease-linear before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full before:bg-white"
+          className={`absolute bottom-0 w-0.5 -translate-x-1/2 transition-[left,height] duration-1000 ease-linear before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full ${colors.marker}`}
           style={{ left: `${ridden}%`, height: `calc(${heightAt(ridden)}% + 0.75rem)` }}
         />
       )}
