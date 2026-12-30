@@ -1,20 +1,36 @@
+import { useRef } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { useSession, useSignOut } from "../api/session";
 import { ROLE_NAMES } from "../format";
 import { Avatar } from "./Avatar";
+import { Footer } from "./Footer";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { RefreshProblem } from "./Messages";
+import { pagesOf } from "./pagesOf";
 import { ResetDatabase } from "./ResetDatabase";
 import { ThemeButton } from "./ThemeButton";
 
 export function Layout() {
+  const homeLink = useRef<HTMLAnchorElement>(null);
+
+  function backToTop() {
+    window.scrollTo({ top: 0 });
+    // The keyboard goes on from there too.
+    homeLink.current?.focus({ preventScroll: true });
+  }
+
   return (
-    <>
+    // On a short page the footer still stands at the bottom of the window.
+    <div className="flex min-h-dvh flex-col">
       <header className="bg-header text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 lg:gap-x-6">
-          <Link to="/" className="flex items-center gap-3 font-semibold sm:text-lg">
+          <Link
+            ref={homeLink}
+            to="/"
+            className="flex items-center gap-3 font-semibold sm:text-lg"
+          >
             <Logo />
             {/* Two lines on a phone, so that the buttons stay next to it. */}
             <span className="max-sm:w-24 max-sm:text-sm max-sm:leading-tight">
@@ -28,20 +44,22 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto w-full max-w-5xl grow px-4 py-8">
         <RefreshProblem />
         <Outlet />
       </main>
+      <Footer onBackToTop={backToTop} />
       {/* A new page starts at the top, and "back" returns to the same place. */}
       <ScrollRestoration />
-    </>
+    </div>
   );
 }
 
 function Navigation() {
   const session = useSession();
+  const account = session.data?.account;
 
-  if (!session.data?.account) {
+  if (!account) {
     return null;
   }
   return (
@@ -49,27 +67,13 @@ function Navigation() {
       aria-label="Main"
       className="flex flex-wrap gap-1 max-lg:order-last max-lg:-mx-3 max-lg:w-full max-sm:-mx-2.5 max-sm:text-sm"
     >
-      <NavigationLink to="/">Home</NavigationLink>
-      <NavigationLink to="/races">All races</NavigationLink>
-      {session.data.account.role === "organiser" && (
-        <NavigationLink to="/setup">Race setup</NavigationLink>
-      )}
-      {session.data.account.role === "rider" && (
-        <NavigationLink to="/my-races">My races</NavigationLink>
-      )}
-      {session.data.account.role === "team_staff" && (
-        <NavigationLink to="/my-team">My team</NavigationLink>
-      )}
+      {pagesOf(account).map(({ to, title }) => (
+        <NavLink key={to} to={to} className="menu-item">
+          {title}
+        </NavLink>
+      ))}
       <ResetDatabase />
     </nav>
-  );
-}
-
-function NavigationLink({ to, children }: { to: string; children: string }) {
-  return (
-    <NavLink to={to} className="menu-item">
-      {children}
-    </NavLink>
   );
 }
 

@@ -2,6 +2,7 @@ const PATHS = {
   abandon: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M6.5 6.5l11 11",
   "arrow-left": "M19 12H5M11 6l-6 6 6 6",
   "arrow-right": "M5 12h14M13 6l6 6-6 6",
+  "arrow-up": "M12 19V5M6 11l6-6 6 6",
   attack: "M13 3 5 14h6l-1 7 8-11h-6z",
   check: "m5 12.5 4.5 4.5L19 7.5",
   crash: "M12 4 3 19.5h18zM12 10v4.5M12 17v.01",
