@@ -44,7 +44,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 | # | Feature | For | What it covers | Depth |
 |---|---|---|---|---|
 | 1 | **Home page** | Guest | Active and upcoming races, sketched profile of the current stage, live top 10 | Full |
-| 2 | **Race list and race page** | Fan | All published races, including finished ones. Each has its stages, start list, results and five classifications: general, points, mountains, youth and team | Full |
+| 2 | **Race list and race page** | Fan | All published races, including finished ones. Each has its stages, start list, results and five classifications: general, points, mountains, youth and team. A tour opens with all stages in one row and a jersey for each classification | Full |
 | 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
@@ -186,6 +186,7 @@ The logo is a bicycle. Its frame is the profile of a mountain stage, and the fro
 
 - Petrol is the main color because it cannot be confused with red, brown and green, which show the state of a stage.
 - The state of a stage is a badge: its word on a soft tone of its color. Live also has a dot.
+- The leaders' jerseys have colors of their own: yellow, green, white with red dots, white and blue. The name of the classification always stands next to the jersey.
 - Text has a contrast of at least 4.5:1 with its background, and a color never stands without a word or a symbol.
 - Every color has a name by purpose and is defined in one place, so the palette can change without touching the screens.
 

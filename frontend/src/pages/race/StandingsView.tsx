@@ -1,28 +1,15 @@
-import { Link, Navigate, useSearchParams } from "react-router";
+import type { ReactNode } from "react";
+import { useSearchParams } from "react-router";
 
 import { type Standings, useStandings } from "../../api/races";
+import { FavouriteRiderName } from "../../components/FavouriteRiderName";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { TeamLink } from "../../components/ProfileLinks";
-import { ResultTable, RiderName } from "../../components/ResultTable";
+import { ResultTable } from "../../components/ResultTable";
 import { formatGap, formatTime } from "../../format";
+import { type Classification, CLASSIFICATIONS, isClassification } from "./classifications";
+import { JerseyChoice } from "./JerseyChoice";
 import { useCurrentEdition } from "./RacePage";
-
-const CLASSIFICATIONS = {
-  general: "General",
-  points: "Points",
-  mountains: "Mountains",
-  youth: "Youth",
-  team: "Team",
-};
-type Classification = keyof typeof CLASSIFICATIONS;
-
-const EXPLANATIONS: Record<Classification, string> = {
-  general: "Total time minus time bonuses. The lowest time leads.",
-  points: "Points at the finish and at sprints. The most points lead.",
-  mountains: "Points at climbs. The most points lead.",
-  youth: "The general classification for riders who turn 25 or less this year.",
-  team: "The three best times of each team on every stage. The lowest time leads.",
-};
 
 export function StandingsView() {
   const edition = useCurrentEdition();
@@ -33,10 +20,8 @@ export function StandingsView() {
   const standings = useStandings(edition.id, chosenStage);
   const chosen = searchParams.get("classification");
   const classification = isClassification(chosen) ? chosen : "general";
+  const { title, explanation } = CLASSIFICATIONS[classification];
 
-  if (edition.type === "one_day") {
-    return <Navigate to=".." relative="path" replace />;
-  }
   if (standings.isLoadingError) {
     return <ErrorMessage error={standings.error} />;
   }
@@ -48,8 +33,12 @@ export function StandingsView() {
   }
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <ClassificationLinks current={classification} />
+      <JerseyChoice standings={standings.data} current={classification} />
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 className="text-xl font-semibold">{title} classification</h2>
+          <p className="text-sm text-muted">{explanation}</p>
+        </div>
         {latest.data && (
           <StageChoice
             stageCount={latest.data.after_stage}
@@ -57,7 +46,6 @@ export function StandingsView() {
           />
         )}
       </div>
-      <p className="mb-3 text-muted">{EXPLANATIONS[classification]}</p>
       {standings.data ? (
         <ClassificationTable standings={standings.data} classification={classification} />
       ) : (
@@ -69,30 +57,6 @@ export function StandingsView() {
 
 function availableStage(chosen: string | null, lastStage = 0): string | null {
   return Number(chosen) <= lastStage ? chosen : null;
-}
-
-function isClassification(value: string | null): value is Classification {
-  return value !== null && Object.hasOwn(CLASSIFICATIONS, value);
-}
-
-function ClassificationLinks({ current }: { current: Classification }) {
-  const [searchParams] = useSearchParams();
-
-  return (
-    <nav aria-label="Classifications" className="flex flex-wrap gap-2">
-      {Object.entries(CLASSIFICATIONS).map(([classification, title]) => (
-        <Link
-          key={classification}
-          to={`?${new URLSearchParams({ ...Object.fromEntries(searchParams), classification })}`}
-          preventScrollReset
-          aria-current={classification === current ? "page" : undefined}
-          className="button-secondary aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-white"
-        >
-          {title}
-        </Link>
-      ))}
-    </nav>
-  );
 }
 
 function StageChoice({ stageCount, current }: { stageCount: number; current: number }) {
@@ -127,7 +91,8 @@ interface ClassificationTableProps {
 }
 
 function ClassificationTable({ standings, classification }: ClassificationTableProps) {
-  const caption = `${CLASSIFICATIONS[classification]} classification after stage ${standings.after_stage}`;
+  const { title } = CLASSIFICATIONS[classification];
+  const caption = `${title} classification after stage ${standings.after_stage}`;
 
   if (standings[classification].length === 0) {
     return <EmptyMessage>Nobody is in this classification yet.</EmptyMessage>;
@@ -139,9 +104,9 @@ function ClassificationTable({ standings, classification }: ClassificationTableP
         <ResultTable caption={caption} valueTitles={["Time", "Gap"]} rows={standings[classification]}>
           {(row) => ({
             key: row.entry.id,
-            position: row.position,
-            name: <RiderName entry={row.entry} />,
-            values: [formatTime(row.time_seconds), formatGap(row.gap_seconds)],
+            position: <Place position={row.position} />,
+            name: <FavouriteRiderName entry={row.entry} hidesStarOnPhone />,
+            values: timeAndGap(row),
           })}
         </ResultTable>
       );
@@ -151,9 +116,9 @@ function ClassificationTable({ standings, classification }: ClassificationTableP
         <ResultTable caption={caption} valueTitles={["Points"]} rows={standings[classification]}>
           {(row) => ({
             key: row.entry.id,
-            position: row.position,
-            name: <RiderName entry={row.entry} />,
-            values: [String(row.points)],
+            position: <Place position={row.position} />,
+            name: <FavouriteRiderName entry={row.entry} />,
+            values: [<Main key="points">{row.points}</Main>],
           })}
         </ResultTable>
       );
@@ -162,15 +127,42 @@ function ClassificationTable({ standings, classification }: ClassificationTableP
         <ResultTable caption={caption} valueTitles={["Time", "Gap"]} rows={standings.team}>
           {(row) => ({
             key: row.team_id,
-            position: row.position,
+            position: <Place position={row.position} />,
             name: (
               <span className="font-medium">
                 <TeamLink id={row.team_id} name={row.team_name} />
               </span>
             ),
-            values: [formatTime(row.time_seconds), formatGap(row.gap_seconds)],
+            values: timeAndGap(row),
           })}
         </ResultTable>
       );
   }
+}
+
+/** The leader has the yellow of the leader's jersey. */
+function Place({ position }: { position: number }) {
+  return (
+    <span
+      className={`inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold ${
+        position === 1 ? "bg-accent text-header" : "bg-quiet text-ink"
+      }`}
+    >
+      {position}
+    </span>
+  );
+}
+
+function timeAndGap(row: { time_seconds: number; gap_seconds: number }): ReactNode[] {
+  return [
+    <span key="time" className="text-muted">
+      {formatTime(row.time_seconds)}
+    </span>,
+    <Main key="gap">{formatGap(row.gap_seconds)}</Main>,
+  ];
+}
+
+/** The number that decides the place. */
+function Main({ children }: { children: ReactNode }) {
+  return <span className="font-medium">{children}</span>;
 }

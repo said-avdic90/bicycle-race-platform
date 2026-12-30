@@ -113,6 +113,11 @@ export function formatShortMonth(date: string): string {
   return shortMonthFormat.format(new Date(date));
 }
 
+/** 31 Dec, where the year is already known. */
+export function formatShortDate(date: string): string {
+  return `${formatDay(date)} ${formatShortMonth(date)}`;
+}
+
 const ordinalRules = new Intl.PluralRules("en-GB", { type: "ordinal" });
 const ORDINAL_ENDINGS: Partial<Record<Intl.LDMLPluralRule, string>> = {
   one: "st",
@@ -131,6 +136,10 @@ export function countRiders(count: number): string {
 
 export function countTeams(count: number): string {
   return count === 1 ? "1 team" : `${count} teams`;
+}
+
+export function countPoints(count: number): string {
+  return count === 1 ? "1 point" : `${count} points`;
 }
 
 export function countStages(count: number): string {

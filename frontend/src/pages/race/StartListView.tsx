@@ -15,7 +15,7 @@ export function StartListView() {
       <p className="mb-4 text-muted">
         {countRiders(startList.length)} in {countTeams(teams.size)}
       </p>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[...teams].map(([teamId, rows]) => (
           <li key={teamId} className="card p-4">
             <h2 className="mb-2 font-semibold">

@@ -4,9 +4,9 @@ import type { LiveDetails, StageDetails } from "../api/races";
 import { formatGap } from "../format";
 import { EventEditor } from "./EventEditor";
 import { EventList } from "./EventList";
-import { FavouriteStar } from "./FavouriteButton";
+import { FavouriteRiderName } from "./FavouriteRiderName";
 import { OnTheRoad } from "./OnTheRoad";
-import { ResultTable, RiderName } from "./ResultTable";
+import { ResultTable } from "./ResultTable";
 import { ShowAllButton } from "./ShowAllButton";
 
 const ROWS_SHOWN_AT_ONCE = 10;
@@ -62,14 +62,7 @@ function VirtualGeneral({ rows }: { rows: LiveDetails["virtual_general"] }) {
         {(row) => ({
           key: row.entry.id,
           position: row.position,
-          name: (
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <RiderName entry={row.entry} />
-              </div>
-              <FavouriteStar riderId={row.entry.rider_id} name={row.entry.rider_name} />
-            </div>
-          ),
+          name: <FavouriteRiderName entry={row.entry} />,
           values: [formatGap(row.gap_seconds)],
         })}
       </ResultTable>

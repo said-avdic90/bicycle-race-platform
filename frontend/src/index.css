@@ -32,6 +32,11 @@
   --color-accent-hover: #ffd766;
   --color-accent-soft: #fff7e0;
 
+  /* The jerseys of the leaders. The one for the general classification has the accent. */
+  --color-jersey-points: #23894a;
+  --color-jersey-mountains: #d42a3c;
+  --color-jersey-team: #2b67d1;
+
   /* States: errors and live, unofficial, official. Always next to a word or a symbol. */
   --color-danger: #b91824;
   --color-danger-soft: #fdebec;

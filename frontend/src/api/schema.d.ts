@@ -1265,6 +1265,8 @@ export interface components {
             /** Distance Km */
             distance_km: number;
             state: components["schemas"]["StageState"];
+            /** Waypoints */
+            waypoints: components["schemas"]["WaypointSummary"][];
             winner: components["schemas"]["EntrySummary"] | null;
         };
         /**

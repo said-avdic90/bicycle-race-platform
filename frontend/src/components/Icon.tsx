@@ -3,6 +3,7 @@ const PATHS = {
   "arrow-left": "M19 12H5M11 6l-6 6 6 6",
   "arrow-right": "M5 12h14M13 6l6 6-6 6",
   attack: "M13 3 5 14h6l-1 7 8-11h-6z",
+  check: "m5 12.5 4.5 4.5L19 7.5",
   crash: "M12 4 3 19.5h18zM12 10v4.5M12 17v.01",
   note: "M6 4h12v11l-5 5H6zM13 20v-5h5M9 8.5h6M9 12h3",
   pause: "M8 5v14M16 5v14",

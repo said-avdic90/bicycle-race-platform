@@ -57,6 +57,24 @@ export function StageProfile(props: StageProfileProps) {
   );
 }
 
+interface SmallStageProfileProps {
+  stage: Pick<StageSummary, "type" | "distance_km">;
+  waypoints: WaypointSummary[];
+  color: string;
+}
+
+/** Only the shape, for a small card. */
+export function SmallStageProfile({ stage, waypoints, color }: SmallStageProfileProps) {
+  return (
+    <div className="relative h-9">
+      <Terrain
+        path={sketchProfile(stage.type, stage.distance_km, waypoints).path}
+        color={color}
+      />
+    </div>
+  );
+}
+
 function Terrain({ path, color }: { path: string; color: string }) {
   return (
     <svg

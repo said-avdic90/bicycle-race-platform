@@ -65,6 +65,32 @@ def test_race_page_shows_winners_and_who_left(fan: TestClient, tour: Edition) ->
     assert start_list == [("A", None, None), ("B", None, None), ("C", 2, "DNF")]
 
 
+def test_race_page_shows_the_sprints_and_climbs_of_every_stage(
+    fan: TestClient, session: Session, tour: Edition
+) -> None:
+    first, _, third = tour.stages
+    session.add_all(
+        [
+            Waypoint(stage_id=first.id, kind=WaypointKind.CLIMB, category=2, kilometre=80),
+            Waypoint(stage_id=first.id, kind=WaypointKind.SPRINT, kilometre=30.5),
+            Waypoint(stage_id=third.id, kind=WaypointKind.CLIMB, category=1, kilometre=120),
+        ]
+    )
+    session.flush()
+
+    stages = fan.get(f"/api/v1/editions/{tour.id}").json()["stages"]
+
+    waypoints = [
+        [(row["kind"], row["category"], row["kilometre"]) for row in stage["waypoints"]]
+        for stage in stages
+    ]
+    assert waypoints == [
+        [("sprint", None, 30.5), ("climb", 2, 80.0)],
+        [],
+        [("climb", 1, 120.0)],
+    ]
+
+
 def test_CLS_1_standings_after_the_first_stage(fan: TestClient, tour: Edition) -> None:
     standings = fan.get(f"/api/v1/editions/{tour.id}/classifications?after_stage=1").json()
 

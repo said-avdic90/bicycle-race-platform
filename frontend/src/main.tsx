@@ -15,8 +15,7 @@ import { MyRacesPage } from "./pages/my-panel/MyRacesPage";
 import { MyTeamPage } from "./pages/my-panel/MyTeamPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { RacePage } from "./pages/race/RacePage";
-import { StagesView } from "./pages/race/StagesView";
-import { StandingsView } from "./pages/race/StandingsView";
+import { RaceResults } from "./pages/race/RaceResults";
 import { StartListView } from "./pages/race/StartListView";
 import { NewRacePage } from "./pages/race-setup/NewRacePage";
 import { OwnRacesPage } from "./pages/race-setup/OwnRacesPage";
@@ -50,8 +49,7 @@ const router = createBrowserRouter([
             path: "/races/:editionId",
             element: <RacePage />,
             children: [
-              { index: true, element: <StagesView /> },
-              { path: "standings", element: <StandingsView /> },
+              { index: true, element: <RaceResults /> },
               { path: "start-list", element: <StartListView /> },
             ],
           },

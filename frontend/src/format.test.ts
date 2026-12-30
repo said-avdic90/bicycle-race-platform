@@ -11,6 +11,7 @@ import {
   formatInitials,
   formatPlace,
   formatProgress,
+  formatShortDate,
   formatShortMonth,
   formatStage,
   formatTime,
@@ -38,6 +39,7 @@ it.each(["America/Los_Angeles", "Pacific/Auckland"])(
 
     expect(formatDay("2027-01-01")).toBe("1");
     expect(formatShortMonth("2027-01-01")).toBe("Jan");
+    expect(formatShortDate("2027-01-01")).toBe("1 Jan");
   },
 );
 

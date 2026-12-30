@@ -8,6 +8,7 @@ from app.api.schemas import (
     EditionSummary,
     EntrySummary,
     StageSummary,
+    WaypointSummary,
     summarise_edition,
     summarise_entries,
     summarise_entry,
@@ -30,6 +31,7 @@ class Editions(BaseModel):
 
 
 class StageRow(StageSummary):
+    waypoints: list[WaypointSummary]
     # Empty until the result is official.
     winner: EntrySummary | None
 
@@ -103,6 +105,7 @@ def get_edition(edition_id: int, session: DatabaseSession) -> EditionDetails:
 def stage_row(stage: Stage, winner: Entry | None) -> StageRow:
     return StageRow(
         **StageSummary.model_validate(stage).model_dump(),
+        waypoints=[WaypointSummary.model_validate(waypoint) for waypoint in stage.waypoints],
         winner=summarise_entry(winner) if winner else None,
     )
 

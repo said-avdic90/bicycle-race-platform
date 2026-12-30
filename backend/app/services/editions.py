@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import ColumnElement, ScalarSelect, select
 from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm.interfaces import ORMOption
 
 from app.domain.edition_status import EditionStatus, find_edition_status
 from app.domain.types import ResultStatus
@@ -68,12 +69,12 @@ def choose_current_edition(editions: Sequence[Edition]) -> Edition | None:
     return in_order[0] if in_order else None
 
 
-def find_edition(session: Session, edition_id: int) -> Edition:
+def find_edition(session: Session, edition_id: int, *more_to_load: ORMOption) -> Edition:
     """One published edition with its start list."""
     edition = session.scalar(
         select(Edition)
         .where(Edition.id == edition_id, Edition.is_published)
-        .options(*WITH_START_LIST)
+        .options(*WITH_START_LIST, *more_to_load)
     )
     if edition is None:
         raise NotFoundError("This race does not exist.")
@@ -107,7 +108,8 @@ def find_editions_with(session: Session, entry_condition: ColumnElement[bool]) -
 
 
 def find_edition_overview(session: Session, edition_id: int) -> EditionOverview:
-    edition = find_edition(session, edition_id)
+    with_waypoints = selectinload(Edition.stages).selectinload(Stage.waypoints)
+    edition = find_edition(session, edition_id, with_waypoints)
     entries = {entry.id: entry for entry in edition.entries}
     winners: dict[int, Entry] = {}
     withdrawals: dict[int, Withdrawal] = {}

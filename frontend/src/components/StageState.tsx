@@ -8,10 +8,15 @@ const COLORS: Record<StageSummary["state"], string> = {
   official: "bg-success-soft text-success",
 };
 
+interface StageStateProps {
+  state: StageSummary["state"];
+  isSmall?: boolean;
+}
+
 /** The state in words. The color only supports it. */
-export function StageState({ state }: { state: StageSummary["state"] }) {
+export function StageState({ state, isSmall = false }: StageStateProps) {
   return (
-    <span className={`badge ${COLORS[state]}`}>
+    <span className={`badge ${COLORS[state]} ${isSmall ? "px-2 text-xs" : ""}`}>
       {state === "live" && (
         <span
           aria-hidden="true"

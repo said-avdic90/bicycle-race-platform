@@ -38,11 +38,11 @@ export function ResultTable<Row>({
                 #
               </abbr>
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-1.5 py-2 last:pr-3 @md:px-3 font-medium">
               {nameTitle}
             </th>
             {valueTitles.map((title) => (
-              <th key={title} scope="col" className="px-3 py-2 text-right font-medium">
+              <th key={title} scope="col" className="px-1.5 py-2 last:pr-3 @md:px-3 text-right font-medium">
                 {title}
               </th>
             ))}
@@ -55,13 +55,13 @@ export function ResultTable<Row>({
               <Fragment key={key}>
                 <tr className="border-b border-line last:border-0 hover:bg-page">
                   <td className="py-2 pl-3 align-baseline text-muted tabular-nums">{position}</td>
-                  <th scope="row" className="px-3 py-2 text-left font-normal">
+                  <th scope="row" className="px-1.5 py-2 last:pr-3 @md:px-3 text-left font-normal">
                     {name}
                   </th>
                   {values.map((value, index) => (
                     <td
                       key={valueTitles[index]}
-                      className="px-3 py-2 text-right align-baseline whitespace-nowrap tabular-nums"
+                      className="px-1.5 py-2 last:pr-3 @md:px-3 text-right align-baseline whitespace-nowrap tabular-nums"
                     >
                       {value}
                     </td>

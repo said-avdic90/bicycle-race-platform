@@ -1,11 +1,11 @@
 import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
-import { type EditionDetails, useEdition, useStandings } from "../../api/races";
+import { type EditionDetails, useEdition } from "../../api/races";
 import { FavouriteButton } from "../../components/FavouriteButton";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { RiderLink } from "../../components/ProfileLinks";
 import { Tabs } from "../../components/Tabs";
-import { formatDateRange, formatGap } from "../../format";
+import { formatDateRange } from "../../format";
+import { StageStrip } from "./StageStrip";
 
 export function RacePage() {
   const { editionId = "" } = useParams();
@@ -25,15 +25,19 @@ export function RacePage() {
         </Link>
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">
-          {edition.data.name} {edition.data.year}
-        </h1>
+        <div>
+          <h1 className="text-3xl font-semibold">
+            {edition.data.name} {edition.data.year}
+          </h1>
+          <p className="mt-1 text-muted">
+            {formatDateRange(edition.data.start_date, edition.data.end_date)}
+          </p>
+        </div>
         <FavouriteButton kind="race" id={edition.data.race_id} />
       </div>
-      <p className="mt-1 text-muted">
-        {formatDateRange(edition.data.start_date, edition.data.end_date)}
-      </p>
-      {edition.data.type === "multi_stage" && <Leader edition={edition.data} />}
+      {edition.data.type === "multi_stage" && (
+        <StageStrip key={edition.data.id} edition={edition.data} />
+      )}
       <Tabs label="Race" tabs={tabsOf(edition.data)} />
       <Outlet context={edition.data} />
     </>
@@ -45,41 +49,9 @@ export function useCurrentEdition(): EditionDetails {
   return useOutletContext<EditionDetails>();
 }
 
-/** Who leads and by how much, the first thing a fan wants to know. */
-function Leader({ edition }: { edition: EditionDetails }) {
-  const standings = useStandings(edition.id);
-  const [first, second] = standings.data?.general ?? [];
-
-  if (!standings.data || !first) {
-    return null;
-  }
-  return (
-    <p className="mt-4 rounded-xl border border-accent bg-accent-soft p-4">
-      <strong className="font-semibold">
-        <RiderLink id={first.entry.rider_id} name={first.entry.rider_name} />
-      </strong>{" "}
-      {edition.status === "finished" ? "won" : "leads"}
-      {second && (
-        <>
-          {" ahead of "}
-          <RiderLink id={second.entry.rider_id} name={second.entry.rider_name} />
-          {` (${formatGap(second.gap_seconds)})`}
-        </>
-      )}
-      {edition.status !== "finished" && ` after stage ${standings.data.after_stage}`}.
-    </p>
-  );
-}
-
 function tabsOf(edition: EditionDetails) {
-  return edition.type === "one_day"
-    ? [
-        { to: ".", title: "Result" },
-        { to: "start-list", title: "Start list" },
-      ]
-    : [
-        { to: ".", title: "Stages" },
-        { to: "standings", title: "Standings" },
-        { to: "start-list", title: "Start list" },
-      ];
+  return [
+    { to: ".", title: edition.type === "one_day" ? "Result" : "Standings" },
+    { to: "start-list", title: "Start list" },
+  ];
 }
