@@ -236,3 +236,55 @@ it.each<Role>(["fan", "rider", "team_staff", "organiser"])(
     expect(render(role, OFFICIAL)).not.toContain("Decision log");
   },
 );
+
+/** So many finishers, one second apart, and one rider who did not start. */
+function resultsOf(finishers: number): ResultRow[] {
+  const finished = Array.from({ length: finishers }, (_, index): ResultRow => ({
+    entry: { ...RIDER, id: 20 + index, rider_name: `Finisher Number${index + 1}` },
+    status: "FINISHED",
+    position: index + 1,
+    time_seconds: 14_591 + index,
+    gap_seconds: index,
+  }));
+  return [...finished, ABSENT_RIDER];
+}
+
+it("opens an official result with the winner, the podium and the profile", () => {
+  const page = render("fan", { ...OFFICIAL, results: resultsOf(4) });
+  const podium = page.slice(page.indexOf('aria-label="Podium"'), page.indexOf("Result</h2>"));
+
+  expect(podium).toContain("Won by");
+  expect(podium).toContain("Finisher Number1");
+  expect(podium).toContain("4:03:11");
+  expect(podium).toContain("Finisher Number2");
+  expect(podium).toContain("+0:02");
+  expect(podium).not.toContain("Finisher Number4");
+  expect(podium).toContain("Schematic profile");
+});
+
+it("shows no podium before the result is official", () => {
+  expect(render("fan", PROVISIONAL)).not.toContain("Podium");
+  expect(render("commissaire", PROVISIONAL)).not.toContain("Podium");
+});
+
+it("shows only the profile when nobody finished", () => {
+  const page = render("fan", { ...OFFICIAL, results: [ABSENT_RIDER] });
+
+  expect(page).toContain("Schematic profile");
+  expect(page).not.toContain("Won by");
+});
+
+it("starts a long result with ten riders", () => {
+  const page = render("fan", { ...OFFICIAL, results: resultsOf(12) });
+
+  expect(page).toContain("Finisher Number10");
+  expect(page).not.toContain("Finisher Number11");
+  expect(page).toContain("Show all 13 riders");
+});
+
+it("shows a commissaire every rider who can be corrected", () => {
+  const page = render("commissaire", PROVISIONAL, { ...REVIEW, results: resultsOf(12) });
+
+  expect(page).toContain('aria-label="Correct Finisher Number12"');
+  expect(page).not.toContain("Show all 13 riders");
+});

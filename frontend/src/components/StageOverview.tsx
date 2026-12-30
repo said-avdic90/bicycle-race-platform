@@ -78,7 +78,7 @@ function LoadedStage({ stage, role, updatedAt }: LoadedStageProps) {
         ) : (
           <UnofficialTopTen stage={stage} />
         ))}
-      {state === "official" && <OfficialResult stage={stage} />}
+      {state === "official" && <OfficialResult stage={stage} updatedAt={updatedAt} />}
       {hasFinished && (
         <div className="mt-8">
           {isCommissaire && state === "provisional" ? (

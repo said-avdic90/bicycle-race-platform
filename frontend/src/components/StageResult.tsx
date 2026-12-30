@@ -4,17 +4,29 @@ import { useProvisionalResult } from "../api/decisions";
 import type { ResultRow, StageDetails } from "../api/races";
 import { formatGap, formatTime, RESULT_STATUS_NAMES } from "../format";
 import { ErrorMessage, LoadingMessage } from "./Messages";
+import { Place } from "./Place";
 import { ResultCorrection } from "./ResultCorrection";
 import { ResultTable, RiderName } from "./ResultTable";
+import { ShowAllButton } from "./ShowAllButton";
+import { StagePodium } from "./StagePodium";
 import { TopTen } from "./TopTen";
 import { WaypointCorrection } from "./WaypointCorrection";
 import { Waypoints } from "./Waypoints";
 
-export function OfficialResult({ stage }: { stage: StageDetails }) {
+const ROWS_SHOWN_AT_ONCE = 10;
+
+interface OfficialResultProps {
+  stage: StageDetails;
+  /** When the stage arrived, in milliseconds. */
+  updatedAt: number;
+}
+
+export function OfficialResult({ stage, updatedAt }: OfficialResultProps) {
   return (
     <>
+      <StagePodium stage={stage} updatedAt={updatedAt} />
       <h2 className="mb-3 text-xl font-semibold">Result</h2>
-      <FullResult results={stage.results} />
+      <ShortResult results={stage.results} />
       <Waypoints stage={stage} waypoints={stage.waypoints} />
     </>
   );
@@ -62,7 +74,7 @@ export function ProvisionalResult({ stage, canCorrect }: ProvisionalResultProps)
       {canCorrect ? (
         <CorrectableResult stage={stage} results={results} absentIds={absentIds} />
       ) : (
-        <FullResult results={results} />
+        <ShortResult results={results} />
       )}
       <Waypoints
         stage={stage}
@@ -111,6 +123,23 @@ function CorrectableResult({ stage, results, absentIds }: CorrectableResultProps
   );
 }
 
+/** The first ten riders, and all of them when someone asks. */
+function ShortResult({ results }: { results: ResultRow[] }) {
+  const [showsAll, setShowsAll] = useState(false);
+
+  return (
+    <>
+      <FullResult results={showsAll ? results : results.slice(0, ROWS_SHOWN_AT_ONCE)} />
+      <ShowAllButton
+        showsAll={showsAll}
+        rowsAtFirst={ROWS_SHOWN_AT_ONCE}
+        riderCount={results.length}
+        onChange={setShowsAll}
+      />
+    </>
+  );
+}
+
 interface FullResultProps {
   results: ResultRow[];
   action?: (row: ResultRow) => ReactNode;
@@ -122,7 +151,7 @@ function FullResult({ results, action, details }: FullResultProps) {
     <ResultTable caption="Result" valueTitles={["Time", "Gap"]} rows={results}>
       {(row) => ({
         key: row.entry.id,
-        position: row.position ?? "–",
+        position: row.position === null ? "–" : <Place position={row.position} />,
         name: (
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <div>

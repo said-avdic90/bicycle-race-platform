@@ -45,7 +45,7 @@ The MVP is built around one path: **live race → provisional result → commiss
 |---|---|---|---|---|
 | 1 | **Home page** | Guest | Active and upcoming races, sketched profile of the current stage, live top 10 | Full |
 | 2 | **Race list and race page** | Fan | All published races, including finished ones, each with its profile and its leader or winner. The latest finished race comes first. A race has its stages, start list, results and five classifications: general, points, mountains, youth and team. A tour opens with all stages in one row and a jersey for each classification | Full |
-| 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. Refreshes every 10 seconds | Full |
+| 3 | **Live stage** | Fan | Kilometres to go on the sketched profile, groups on the road, time gaps, key events, virtual general classification. After the finish, an unofficial top 10 until the result is confirmed. The official result opens with the first three above the profile. Refreshes every 10 seconds | Full |
 | 4 | **Rider and team profiles** | Fan | Basic details, results and statistics | Simple |
 | 5 | **Favourites** | Fan | Riders, teams and races, highlighted on the home page | Simple |
 | 6 | **Live event entry** | Commissaire | Records attacks, crashes, abandons and notes during a stage | Full |

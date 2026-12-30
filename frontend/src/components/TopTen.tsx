@@ -1,9 +1,7 @@
-import type { ReactNode } from "react";
-
 import type { EntrySummary, GapRow } from "../api/races";
 import { formatGap } from "../format";
 import { Avatar } from "./Avatar";
-import { RiderLink, TeamLink } from "./ProfileLinks";
+import { QuietLink, RiderLink, TeamLink } from "./ProfileLinks";
 
 /** How many stand out as large tiles. */
 const PODIUM_SIZE = 3;
@@ -138,9 +136,4 @@ function TeamText({ entry, hasLinks }: EntryTextProps) {
   ) : (
     entry.team_name
   );
-}
-
-/** Every name here is a link, so the lines under them would only be noise. */
-function QuietLink({ children }: { children: ReactNode }) {
-  return <span className="[&_a]:no-underline [&_a]:hover:underline">{children}</span>;
 }
