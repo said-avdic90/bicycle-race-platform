@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import type { ActiveEdition } from "../../api/home";
 import { type StageSummary, useStage } from "../../api/races";
 import { useSession } from "../../api/session";
-import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
+import { RaceLink } from "../../components/ProfileLinks";
+import { RaceBanner, StageButton } from "../../components/RaceBanner";
 import { StageCourse } from "../../components/StageCourse";
 import { TopTen } from "../../components/TopTen";
 import { describeRoad } from "./describeRoad";
@@ -25,7 +26,7 @@ export function ActiveRace({ edition, stage, updatedAt }: ActiveRaceProps) {
     <section aria-label={title} className="mb-8 grid gap-4">
       <RaceBanner
         edition={edition}
-        title={isSignedIn ? <RaceTitle edition={edition} /> : title}
+        title={isSignedIn ? <RaceLink edition={edition} /> : title}
         note={
           stage.state === "live" &&
           (isSignedIn ? (

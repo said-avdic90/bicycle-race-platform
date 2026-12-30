@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 import type { EditionSummary } from "../../api/races";
-import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
+import { RaceLink } from "../../components/ProfileLinks";
+import { RaceBanner, StageButton } from "../../components/RaceBanner";
 
 interface CurrentRaceProps {
   edition: EditionSummary;
@@ -14,7 +15,7 @@ export function CurrentRace({ edition, children }: CurrentRaceProps) {
     <section aria-label={edition.name} className="mt-6">
       <RaceBanner
         edition={edition}
-        title={<RaceTitle edition={edition} />}
+        title={<RaceLink edition={edition} />}
         action={<StageButton edition={edition} />}
       />
       {children}

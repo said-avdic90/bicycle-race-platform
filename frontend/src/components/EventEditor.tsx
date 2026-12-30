@@ -59,7 +59,7 @@ function RecordedEvent({ stage, event }: { stage: StageDetails; event: LiveEvent
       {action === "delete" ? (
         <DeleteEvent event={event} onClose={close} />
       ) : (
-        <div className="flex gap-4">
+        <div className="flex gap-5">
           <button type="button" className="button-link" onClick={() => setAction("edit")}>
             Edit
           </button>

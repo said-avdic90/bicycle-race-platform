@@ -23,7 +23,7 @@ export function MyRacesPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold">My races</h1>
-      <p className="mt-1">
+      <p className="mt-1 font-medium">
         <RiderLink {...rider} />
       </p>
       {current ? (

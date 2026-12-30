@@ -96,7 +96,7 @@ export function RowName({ name, detail }: { name: ReactNode; detail: ReactNode }
     <>
       <span className="font-medium">{name}</span>
       {detail && (
-        <span className="block text-sm text-muted @md:ml-2 @md:inline [&_a]:no-underline [&_a]:hover:underline">
+        <span className="block text-sm text-muted @md:ml-2 @md:inline">
           {detail}
         </span>
       )}

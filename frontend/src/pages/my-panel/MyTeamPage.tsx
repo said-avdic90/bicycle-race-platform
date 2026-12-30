@@ -25,7 +25,7 @@ export function MyTeamPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold">My team</h1>
-      <p className="mt-1">
+      <p className="mt-1 font-medium">
         <TeamLink {...team} />
       </p>
       {current ? (

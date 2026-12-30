@@ -49,7 +49,7 @@ function ChosenUser({ demoUser }: { demoUser: DemoUser | undefined }) {
           {ROLE_NAMES[demoUser.role]}, filled in for you
         </span>
       </p>
-      <Link to="/demo-users" className="button-link">
+      <Link to="/demo-users" className="button-secondary">
         Change<span className="sr-only"> the demo user</span>
       </Link>
     </div>

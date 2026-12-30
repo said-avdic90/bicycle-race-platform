@@ -1,7 +1,7 @@
 import type { EditionDetails } from "../../api/races";
 import { Avatar } from "../../components/Avatar";
 import { EmptyMessage } from "../../components/Messages";
-import { QuietLink, RiderLink, TeamLink } from "../../components/ProfileLinks";
+import { RiderLink, TeamLink } from "../../components/ProfileLinks";
 import { type Statistic, Statistics } from "../../components/Statistics";
 import { countRiders, formatExit } from "../../format";
 import { useCurrentEdition } from "./RacePage";
@@ -51,9 +51,7 @@ function TeamCard({ teamId, rows, raceType }: TeamCardProps) {
         <Avatar name={name} className="size-11 rounded-xl bg-primary-soft text-primary" />
         <div className="leading-tight">
           <h2 className="font-semibold">
-            <QuietLink>
-              <TeamLink id={teamId} name={name} />
-            </QuietLink>
+            <TeamLink id={teamId} name={name} />
           </h2>
           <p className="mt-0.5 text-sm text-muted">
             {countRiders(rows.length)}
@@ -83,9 +81,7 @@ function Rider({ row, raceType }: { row: Row; raceType: EditionDetails["type"] }
         {entry.bib_number}
       </span>
       <div className={status ? "text-muted" : ""}>
-        <QuietLink>
-          <RiderLink id={entry.rider_id} name={entry.rider_name} />
-        </QuietLink>
+        <RiderLink id={entry.rider_id} name={entry.rider_name} />
         {status && (
           <p className="mt-0.5 w-fit rounded-md bg-quiet px-2 py-0.5 text-xs font-medium">
             {formatExit(raceType, status, row.left_on_stage)}

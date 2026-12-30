@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import { kilometreNow } from "./kilometreNow";
 import { EmptyMessage } from "./Messages";
 import { Place } from "./Place";
-import { QuietLink, RiderLink } from "./ProfileLinks";
+import { RiderLink } from "./ProfileLinks";
 import { useSecondsSince } from "./useSecondsSince";
 
 interface WaypointPlanProps {
@@ -76,9 +76,7 @@ export function WaypointResults({ stage, waypoints, correction }: WaypointResult
                     <Place position={place.position} />
                     <p className="flex grow items-baseline justify-between gap-x-3 leading-tight sm:block">
                       <span className={place.position === 1 ? "font-semibold" : ""}>
-                        <QuietLink>
-                          <RiderLink id={place.entry.rider_id} name={place.entry.rider_name} />
-                        </QuietLink>
+                        <RiderLink id={place.entry.rider_id} name={place.entry.rider_name} />
                       </span>
                       {givesPoints && (
                         <span className="text-sm whitespace-nowrap text-muted tabular-nums sm:block">

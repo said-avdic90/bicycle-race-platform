@@ -1,7 +1,7 @@
 import type { ResultRow, StageDetails } from "../api/races";
 import { formatGap, formatTime } from "../format";
 import { Avatar } from "./Avatar";
-import { QuietLink, RiderLink, TeamLink } from "./ProfileLinks";
+import { RiderLink, TeamLink } from "./ProfileLinks";
 import { StageCourse } from "./StageCourse";
 
 const PODIUM_SIZE = 3;
@@ -55,14 +55,10 @@ function Winner({ row }: { row: ResultRow }) {
       <div>
         <p className="text-sm text-white/75">Won by</p>
         <p className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-          <QuietLink>
-            <RiderLink id={entry.rider_id} name={entry.rider_name} />
-          </QuietLink>
+          <RiderLink id={entry.rider_id} name={entry.rider_name} />
         </p>
         <p className="mt-1 text-white/75">
-          <QuietLink>
-            <TeamLink id={entry.team_id} name={entry.team_name} />
-          </QuietLink>
+          <TeamLink id={entry.team_id} name={entry.team_name} />
           {timeSeconds !== null && <span className="tabular-nums"> · {formatTime(timeSeconds)}</span>}
         </p>
       </div>
@@ -79,14 +75,10 @@ function NextRider({ row }: { row: ResultRow }) {
       <Avatar name={entry.rider_name} className="size-9 rounded-full bg-header text-sm" />
       <p className="min-w-0 grow leading-tight">
         <span className="font-semibold">
-          <QuietLink>
-            <RiderLink id={entry.rider_id} name={entry.rider_name} />
-          </QuietLink>
+          <RiderLink id={entry.rider_id} name={entry.rider_name} />
         </span>
         <span className="block text-sm text-white/75">
-          <QuietLink>
-            <TeamLink id={entry.team_id} name={entry.team_name} />
-          </QuietLink>
+          <TeamLink id={entry.team_id} name={entry.team_name} />
         </span>
       </p>
       {gapSeconds !== null && (

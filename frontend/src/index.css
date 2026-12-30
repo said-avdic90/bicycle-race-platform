@@ -107,9 +107,9 @@
   @apply button bg-accent text-on-accent hover:bg-accent-hover;
 }
 
-/* A small button inside a table. */
+/* A small action next to a text. Its background reaches past the words, which stay in line. */
 @utility button-link {
-  @apply cursor-pointer py-1 text-sm underline underline-offset-4 hover:decoration-2;
+  @apply -mx-2 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-primary transition-[background-color] hover:bg-primary-soft hover:text-primary-hover;
 }
 
 /* One of several buttons, of which exactly one is chosen. */
@@ -144,7 +144,12 @@
   @apply -mb-px border-b-3 border-transparent pb-3 text-muted hover:text-ink aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-ink;
 }
 
-/* "relative" keeps the link above a card that is a link itself. */
-@utility profile-link {
-  @apply relative underline decoration-primary-line underline-offset-4 hover:decoration-current;
+/*
+ * The name of a rider, a team or a race. Lines under all of them would only be noise, so a name gets
+ * a soft background under the pointer. It is as wide as a space on each side and moves nothing.
+ * Only the background fades, or the names would be unreadable for a moment when the theme changes.
+ * "relative" keeps the link above a card that is a link itself.
+ */
+@utility name-link {
+  @apply relative -mx-1 rounded-md px-1 py-0.5 transition-[background-color] hover:bg-primary-soft hover:text-primary in-[.bg-header]:hover:bg-white/15 in-[.bg-header]:hover:text-white;
 }

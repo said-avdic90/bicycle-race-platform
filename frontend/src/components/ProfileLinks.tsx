@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router";
+
+import type { EditionSummary } from "../api/races";
 
 interface ProfileLinkProps {
   id: number;
@@ -8,7 +9,7 @@ interface ProfileLinkProps {
 
 export function RiderLink({ id, name }: ProfileLinkProps) {
   return (
-    <Link to={`/riders/${id}`} className="profile-link">
+    <Link to={`/riders/${id}`} className="name-link">
       {name}
     </Link>
   );
@@ -16,13 +17,16 @@ export function RiderLink({ id, name }: ProfileLinkProps) {
 
 export function TeamLink({ id, name }: ProfileLinkProps) {
   return (
-    <Link to={`/teams/${id}`} className="profile-link">
+    <Link to={`/teams/${id}`} className="name-link">
       {name}
     </Link>
   );
 }
 
-/** Where every name is a link, lines under all of them would only be noise. */
-export function QuietLink({ children }: { children: ReactNode }) {
-  return <span className="[&_a]:no-underline [&_a]:hover:underline">{children}</span>;
+export function RaceLink({ edition }: { edition: EditionSummary }) {
+  return (
+    <Link to={`/races/${edition.id}`} className="name-link">
+      {edition.name} {edition.year}
+    </Link>
+  );
 }

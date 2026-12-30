@@ -67,12 +67,3 @@ export function StageButton({ edition }: { edition: EditionSummary }) {
     </Link>
   );
 }
-
-/** The name of the race, as a link to its page. */
-export function RaceTitle({ edition }: { edition: EditionSummary }) {
-  return (
-    <Link to={`/races/${edition.id}`} className="hover:underline">
-      {edition.name} {edition.year}
-    </Link>
-  );
-}

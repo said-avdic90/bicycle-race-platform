@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from "react-router";
 
 import { type StageDetails, useEdition, useStage } from "../../api/races";
+import { BackLink } from "../../components/BackLink";
 import { Icon } from "../../components/Icon";
 import { StageOverview } from "../../components/StageOverview";
 
@@ -15,11 +16,9 @@ export function StagePage() {
     <>
       {stage.data && (
         <>
-          <p>
-            <Link to={`/races/${stage.data.edition_id}`} className="underline underline-offset-4">
-              {stage.data.edition_name} {stage.data.edition_year}
-            </Link>
-          </p>
+          <BackLink to={`/races/${stage.data.edition_id}`}>
+            {stage.data.edition_name} {stage.data.edition_year}
+          </BackLink>
           <div className="mt-2 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <h1 className="text-3xl font-semibold">Stage {stage.data.number}</h1>
             <OtherStages stage={stage.data} />
@@ -43,13 +42,13 @@ function OtherStages({ stage }: { stage: StageDetails }) {
   return (
     <nav aria-label="Other stages" className="flex gap-6">
       {previous && (
-        <Link to={`/stages/${previous.id}`} className="flex items-center gap-1 hover:underline">
+        <Link to={`/stages/${previous.id}`} className="button-link">
           <Icon name="arrow-left" />
           Stage {previous.number}
         </Link>
       )}
       {next && (
-        <Link to={`/stages/${next.id}`} className="flex items-center gap-1 hover:underline">
+        <Link to={`/stages/${next.id}`} className="button-link">
           Stage {next.number}
           <Icon name="arrow-right" />
         </Link>

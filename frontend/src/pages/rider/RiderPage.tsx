@@ -30,7 +30,7 @@ export function RiderPage() {
         shape="round"
         action={<FavouriteButton kind="rider" id={rider.data.id} />}
       >
-        <p className="mt-1">{team ? <TeamLink {...team} /> : "Without a team"}</p>
+        <p className="mt-1 font-medium">{team ? <TeamLink {...team} /> : "Without a team"}</p>
         <p className="mt-1 text-white/75">
           {RIDER_TYPE_NAMES[type]} · Born {formatDate(birthDate)}
         </p>

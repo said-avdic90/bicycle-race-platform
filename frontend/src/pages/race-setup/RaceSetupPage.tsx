@@ -1,6 +1,7 @@
 import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
 import { type OwnEditionDetails, useOwnEdition } from "../../api/raceSetup";
+import { BackLink } from "../../components/BackLink";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { formatDateRange } from "../../format";
 import { SetupSteps } from "./SetupSteps";
@@ -11,11 +12,7 @@ export function RaceSetupPage() {
 
   return (
     <>
-      <p>
-        <Link to="/setup" className="underline underline-offset-4">
-          Race setup
-        </Link>
-      </p>
+      <BackLink to="/setup">Race setup</BackLink>
       {edition.isPending && <LoadingMessage>Loading the race…</LoadingMessage>}
       {edition.isLoadingError && (
         <div className="mt-6">
@@ -67,7 +64,7 @@ function Visibility({ edition }: { edition: OwnEditionDetails }) {
       {edition.can_edit
         ? "Everyone can see this race. You can change it until its first stage starts. "
         : "The race has started, so it can no longer be changed. "}
-      <Link to={`/races/${edition.id}`} className="underline underline-offset-4">
+      <Link to={`/races/${edition.id}`} className="name-link font-medium text-primary">
         Open the race page
       </Link>
     </p>

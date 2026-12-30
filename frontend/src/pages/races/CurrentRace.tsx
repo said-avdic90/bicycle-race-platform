@@ -2,7 +2,8 @@ import { Link } from "react-router";
 
 import type { ListedEdition } from "../../api/races";
 import { Icon } from "../../components/Icon";
-import { RaceBanner, RaceTitle, StageButton } from "../../components/RaceBanner";
+import { RaceLink } from "../../components/ProfileLinks";
+import { RaceBanner, StageButton } from "../../components/RaceBanner";
 import { RaceLeader } from "../../components/RaceLeader";
 import { SmallStageProfile } from "../../components/StageProfile";
 import { formatDateRange, formatStage, STAGE_STATE_NAMES } from "../../format";
@@ -14,7 +15,7 @@ export function CurrentRace({ edition }: { edition: ListedEdition }) {
   return (
     <RaceBanner
       edition={edition}
-      title={<RaceTitle edition={edition} />}
+      title={<RaceLink edition={edition} />}
       note={formatDateRange(edition.start_date, edition.end_date)}
       action={<StageButton edition={edition} />}
     >

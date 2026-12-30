@@ -1,6 +1,7 @@
-import { Link, Outlet, useOutletContext, useParams } from "react-router";
+import { Outlet, useOutletContext, useParams } from "react-router";
 
 import { type EditionDetails, useEdition } from "../../api/races";
+import { BackLink } from "../../components/BackLink";
 import { FavouriteButton } from "../../components/FavouriteButton";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { Tabs } from "../../components/Tabs";
@@ -19,11 +20,7 @@ export function RacePage() {
   }
   return (
     <>
-      <p>
-        <Link to="/races" className="underline underline-offset-4">
-          All races
-        </Link>
-      </p>
+      <BackLink to="/races">All races</BackLink>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold">

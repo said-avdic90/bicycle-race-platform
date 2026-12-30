@@ -1,14 +1,12 @@
-import { Link } from "react-router";
+import { BackLink } from "../../components/BackLink";
 
 export function NotFoundPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="mt-2">
-        <Link to="/" className="underline underline-offset-4">
-          Back to the races
-        </Link>
-      </p>
+      <div className="mt-2">
+        <BackLink to="/">Back to the races</BackLink>
+      </div>
     </>
   );
 }

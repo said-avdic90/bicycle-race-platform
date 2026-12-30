@@ -22,8 +22,11 @@ export function TeamResult({ race }: { race: TeamRace }) {
       )}
       {bestRider && bestPlace && (
         <p>
-          Best rider: <RiderLink id={bestRider.rider_id} name={bestRider.rider_name} />,{" "}
-          {formatPlace(bestPlace)}
+          Best rider:{" "}
+          <span className="font-medium">
+            <RiderLink id={bestRider.rider_id} name={bestRider.rider_name} />
+          </span>{" "}
+          · {formatPlace(bestPlace)}
         </p>
       )}
     </>

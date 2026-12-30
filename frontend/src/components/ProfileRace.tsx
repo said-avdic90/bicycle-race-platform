@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 
 import type { EditionSummary } from "../api/races";
 import { formatDateRange, formatPlace } from "../format";
+import { RaceLink } from "./ProfileLinks";
 
 interface ProfileRaceProps {
   edition: EditionSummary;
@@ -20,9 +20,7 @@ export function ProfileRace({ edition, place, explanation, children }: ProfileRa
       <div className="flex items-center justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold">
-            <Link to={`/races/${edition.id}`} className="profile-link">
-              {edition.name} {edition.year}
-            </Link>
+            <RaceLink edition={edition} />
           </h3>
           <p className="text-sm text-muted">
             {formatDateRange(edition.start_date, edition.end_date)}

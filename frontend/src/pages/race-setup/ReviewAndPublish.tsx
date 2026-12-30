@@ -35,7 +35,7 @@ function Review({ edition }: { edition: OwnEditionDetails }) {
       {edition.stage_count === 0 ? (
         <p className="card mt-4 p-4 sm:px-6">
           Add at least one stage before you publish the race.{" "}
-          <Link to=".." relative="path" className="profile-link">
+          <Link to=".." relative="path" className="name-link font-medium text-primary">
             Go to the stages
           </Link>
         </p>

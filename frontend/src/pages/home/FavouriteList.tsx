@@ -11,6 +11,7 @@ import { REFRESH_MS } from "../../api/refresh";
 import { Avatar } from "../../components/Avatar";
 import { DateTile } from "../../components/DateTile";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { RaceLink } from "../../components/ProfileLinks";
 import { StageState } from "../../components/StageState";
 import { formatDateRange, formatExit, formatPlace, formatStageOf } from "../../format";
 
@@ -136,14 +137,6 @@ function RaceState({ edition }: { edition: EditionSummary }) {
   );
 }
 
-function RaceLink({ edition }: { edition: EditionSummary }) {
-  return (
-    <Link to={`/races/${edition.id}`} className="profile-link">
-      {edition.name} {edition.year}
-    </Link>
-  );
-}
-
 function describeStanding(
   standing: FavouriteStanding | null,
   classification: string,
@@ -155,7 +148,7 @@ function describeStanding(
   return {
     text: (
       <>
-        <p>
+        <p className="font-medium text-ink">
           <RaceLink edition={edition} />
         </p>
         <p>{explainPlace(standing, classification)}</p>

@@ -64,7 +64,7 @@ it("shows the riders and the place in every race", () => {
   expect(page).toContain("Sprinter");
   expect(page).toContain("Team classification after stage 2");
   expect(page).toContain("4th");
-  expect(page).toContain("Best Rider</a>, 11th");
+  expect(page).toContain("Best Rider</a></span> · 11th");
 });
 
 it("explains why a team has no place (CLS-8)", () => {
@@ -78,7 +78,7 @@ it("has no team classification in a one-day race (CLS-4)", () => {
   const edition = { ...RACE.edition, type: "one_day" as const, stage_count: 1 };
   const page = render({ races: [{ ...RACE, edition, place: null }] });
 
-  expect(page).toContain("Best Rider</a>, 11th");
+  expect(page).toContain("Best Rider</a></span> · 11th");
   expect(page).not.toContain("team classification");
 });
 

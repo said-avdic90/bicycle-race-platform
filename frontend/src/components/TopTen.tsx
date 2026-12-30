@@ -1,7 +1,7 @@
 import type { EntrySummary, GapRow } from "../api/races";
 import { formatGap } from "../format";
 import { Avatar } from "./Avatar";
-import { QuietLink, RiderLink, TeamLink } from "./ProfileLinks";
+import { RiderLink, TeamLink } from "./ProfileLinks";
 
 /** How many stand out as large tiles. */
 const PODIUM_SIZE = 3;
@@ -120,9 +120,7 @@ interface EntryTextProps {
 
 function RiderText({ entry, hasLinks }: EntryTextProps) {
   return hasLinks ? (
-    <QuietLink>
-      <RiderLink id={entry.rider_id} name={entry.rider_name} />
-    </QuietLink>
+    <RiderLink id={entry.rider_id} name={entry.rider_name} />
   ) : (
     entry.rider_name
   );
@@ -130,9 +128,7 @@ function RiderText({ entry, hasLinks }: EntryTextProps) {
 
 function TeamText({ entry, hasLinks }: EntryTextProps) {
   return hasLinks ? (
-    <QuietLink>
-      <TeamLink id={entry.team_id} name={entry.team_name} />
-    </QuietLink>
+    <TeamLink id={entry.team_id} name={entry.team_name} />
   ) : (
     entry.team_name
   );
