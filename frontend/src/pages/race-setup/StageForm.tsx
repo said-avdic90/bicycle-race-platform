@@ -2,8 +2,11 @@ import { type FormEvent, useState } from "react";
 
 import type { OwnStage, StageData, WaypointData } from "../../api/raceSetup";
 import { ControlProblem } from "../../components/ControlPanel";
+import { Icon } from "../../components/Icon";
 import { STAGE_TYPE_NAMES } from "../../format";
 import { MAX_STAGE_KM } from "../../limits";
+import { RemoveButton } from "./RemoveButton";
+import { StageSketch } from "./StageSketch";
 
 const STAGE_TYPES = Object.keys(STAGE_TYPE_NAMES) as StageData["type"][];
 const KM_STEP = 0.1;
@@ -53,8 +56,12 @@ export function StageForm(props: StageFormProps) {
   };
 
   return (
-    <form onSubmit={submit} aria-label={title} className="grid gap-4">
-      <h3 className="font-semibold">{title}</h3>
+    <form
+      onSubmit={submit}
+      aria-label={title}
+      className="card grid gap-5 border-primary p-4 ring-1 ring-primary sm:p-6"
+    >
+      <h3 className="text-lg font-semibold">{title}</h3>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block font-medium">
           Date
@@ -95,6 +102,11 @@ export function StageForm(props: StageFormProps) {
         </label>
       </div>
       <WaypointFieldset waypoints={waypoints} onChange={setWaypoints} />
+      <StageSketch
+        type={type}
+        distance_km={Number(distance)}
+        waypoints={waypoints.map(waypointData)}
+      />
       <div className="flex flex-wrap gap-3">
         <button type="submit" className="button-primary" disabled={isSaving}>
           {submitLabel}
@@ -125,7 +137,7 @@ function WaypointFieldset({ waypoints, onChange }: WaypointFieldsetProps) {
           <li key={index} className="mt-4 flex flex-wrap items-center gap-2 sm:mt-2">
             <select
               aria-label={`Kind of sprint or climb ${index + 1}`}
-              className="text-field h-10.5 grow"
+              className="text-field h-10.5 grow max-sm:w-full"
               value={waypoint.option}
               onChange={(event) => change(index, { option: event.target.value })}
             >
@@ -148,14 +160,10 @@ function WaypointFieldset({ waypoints, onChange }: WaypointFieldsetProps) {
                 onChange={(event) => change(index, { kilometre: event.target.value })}
               />
             </label>
-            <button
-              type="button"
-              className="button-secondary"
-              aria-label={`Remove sprint or climb ${index + 1}`}
+            <RemoveButton
+              label={`Remove sprint or climb ${index + 1}`}
               onClick={() => onChange(waypoints.filter((_, other) => other !== index))}
-            >
-              Remove
-            </button>
+            />
           </li>
         ))}
       </ul>
@@ -164,6 +172,7 @@ function WaypointFieldset({ waypoints, onChange }: WaypointFieldsetProps) {
         className="button-secondary mt-3"
         onClick={() => onChange([...waypoints, { option: SPRINT, kilometre: "" }])}
       >
+        <Icon name="plus" />
         Add sprint or climb
       </button>
     </fieldset>

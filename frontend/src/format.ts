@@ -163,6 +163,11 @@ export function formatWaypoint(waypoint: WaypointSummary): string {
   return waypoint.kind === "sprint" ? "Sprint" : `Climb, category ${waypoint.category}`;
 }
 
+/** Where there is little room, for example on the profile of a stage. */
+export function formatShortWaypoint(waypoint: Pick<WaypointSummary, "kind" | "category">): string {
+  return waypoint.kind === "sprint" ? "Sprint" : `Cat. ${waypoint.category}`;
+}
+
 /** Kilometres ridden and left. Together they are always the whole distance. */
 export function formatProgress(kilometre: number, distanceKm: number) {
   // Rounded down, so that nobody finishes early on the screen.

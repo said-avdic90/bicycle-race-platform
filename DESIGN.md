@@ -52,11 +52,11 @@ The MVP is built around one path: **live race → provisional result → commiss
 | 7 | **Result review** | Commissaire | Corrects a rider's status, time or position, or the order at a sprint or climb, with a reason, and previews the effect on the standings | Full |
 | 8 | **Stage confirmation** | Commissaire | Makes the result official. Reopening it requires a reason | Full |
 | 9 | **Race simulator** | Commissaire | Stands in for a timing system: moves the race and provides groups, gaps, sprint and climb order, and finish times. Start, pause and speed control | Full |
-| 10 | **Race setup** | Organiser | Multi-stage or one-day race, with its stages. Stays a draft until the organiser publishes it | Full |
+| 10 | **Race setup** | Organiser | Multi-stage or one-day race, with its stages. A sketched profile shows each stage while it is being entered. Stays a draft until the organiser publishes it | Full |
 | 11 | **Start list** | Organiser | Add a whole team or individual riders | Full |
 | 12 | **My panel** | Rider, team staff | "My races" or "My team": one screen with a different scope | Simple |
 | 13 | **Detailed race view** | Media | Provisional results and commissaire decisions | Simple |
-| 14 | **Sign-in** | Everyone | Sign-in with a username and password. To make the demo easier, choosing a demo user fills in the form | Simple |
+| 14 | **Sign-in** | Everyone | Sign-in with a username and password. To make the demo easier, a list says what each role can do, and choosing a demo user fills in the form | Simple |
 
 ### 1.3 Post-MVP Features
 

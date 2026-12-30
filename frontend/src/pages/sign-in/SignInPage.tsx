@@ -2,7 +2,10 @@ import { Link, useSearchParams } from "react-router";
 
 import { type DemoUser, useDemoUsers } from "../../api/demoUsers";
 import { useSignIn } from "../../api/session";
+import { Avatar } from "../../components/Avatar";
+import { Logo } from "../../components/Logo";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
+import { ROLE_NAMES } from "../../format";
 
 export function SignInPage() {
   const [searchParams] = useSearchParams();
@@ -10,8 +13,11 @@ export function SignInPage() {
   const username = searchParams.get("user");
 
   return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="text-3xl font-semibold">Sign in</h1>
+    <div className="card mx-auto max-w-md p-5 sm:p-8">
+      <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-header text-white">
+        <Logo />
+      </span>
+      <h1 className="mt-4 text-center text-3xl font-semibold">Sign in</h1>
       {demoUsers.isPending && <LoadingMessage>Loading…</LoadingMessage>}
       {demoUsers.isLoadingError && (
         <div className="mt-6">
@@ -21,11 +27,31 @@ export function SignInPage() {
       {demoUsers.data && (
         <SignInForm demoUser={demoUsers.data.find((user) => user.username === username)} />
       )}
-      <p className="mt-6">
-        <Link to="/demo-users" className="underline underline-offset-4">
-          Choose a demo user
-        </Link>
+    </div>
+  );
+}
+
+/** Whose name and password are in the form, or where to find one. */
+function ChosenUser({ demoUser }: { demoUser: DemoUser | undefined }) {
+  if (!demoUser) {
+    return (
+      <Link to="/demo-users" className="button-secondary">
+        Choose a demo user
+      </Link>
+    );
+  }
+  return (
+    <div className="flex items-center gap-3 rounded-lg bg-primary-soft p-3">
+      <Avatar name={demoUser.name} className="size-10 rounded-full bg-primary text-sm text-white" />
+      <p className="grow leading-tight">
+        <span className="block font-medium">{demoUser.name}</span>
+        <span className="block text-sm text-muted">
+          {ROLE_NAMES[demoUser.role]}, filled in for you
+        </span>
       </p>
+      <Link to="/demo-users" className="button-link">
+        Change<span className="sr-only"> the demo user</span>
+      </Link>
     </div>
   );
 }
@@ -45,7 +71,7 @@ function SignInForm({ demoUser }: { demoUser: DemoUser | undefined }) {
         });
       }}
     >
-      {demoUser && <p className="text-muted">Filled in for the demo user {demoUser.name}.</p>}
+      <ChosenUser demoUser={demoUser} />
       <label className="grid gap-1 font-medium">
         Username
         <input

@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router";
 
 import { useCreateEdition } from "../../api/raceSetup";
-import { ControlPanel } from "../../components/ControlPanel";
 import { RaceForm } from "./RaceForm";
 
 export function NewRacePage() {
@@ -19,7 +18,7 @@ export function NewRacePage() {
       <p className="mb-6 text-muted">
         The race starts as a draft that only you can see. You add its stages next.
       </p>
-      <ControlPanel title="Name and type">
+      <div className="card p-4 sm:p-6">
         <RaceForm
           submitLabel="Create draft"
           isSaving={create.isPending}
@@ -28,7 +27,7 @@ export function NewRacePage() {
             create.mutate(race, { onSuccess: ({ id }) => navigate(`/setup/${id}`) })
           }
         />
-      </ControlPanel>
+      </div>
     </>
   );
 }

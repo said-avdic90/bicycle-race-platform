@@ -10,24 +10,29 @@ import {
   useTeams,
 } from "../../api/raceSetup";
 import { ControlPanel, ControlProblem } from "../../components/ControlPanel";
+import { Icon } from "../../components/Icon";
 import { EmptyMessage, ErrorMessage, LoadingMessage } from "../../components/Messages";
 import { countRiders, countTeams } from "../../format";
 import { findNewRiders } from "./findNewRiders";
 import { useOwnRace } from "./RaceSetupPage";
+import { RemoveButton } from "./RemoveButton";
 
 export function StartListSetup() {
   const edition = useOwnRace();
 
   return (
-    <>
+    <div className={edition.can_edit ? "gap-6 lg:grid lg:grid-cols-[20rem_1fr] lg:items-start" : ""}>
       {edition.can_edit && <AddRiders edition={edition} />}
-      <StartList edition={edition} />
-      {!edition.is_published && (
-        <Link to="../publish" relative="path" className="button-primary mt-6">
-          Next: review and publish
-        </Link>
-      )}
-    </>
+      <div>
+        <StartList edition={edition} />
+        {!edition.is_published && (
+          <Link to="../publish" relative="path" className="button-primary mt-6">
+            Next: review and publish
+            <Icon name="arrow-right" />
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -64,7 +69,7 @@ function RiderSearch({ edition, teams }: { edition: OwnEditionDetails; teams: Te
       <p className="mt-2 text-sm text-muted">
         A team comes with all its current riders. Bib numbers are given automatically.
       </p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {found.teams.map((team) => (
           <li key={`team ${team.id}`}>
             <AddButton
@@ -109,16 +114,18 @@ function AddButton({ name, details, isAdding, onClick }: AddButtonProps) {
   return (
     <button
       type="button"
-      className="button-secondary w-full justify-between gap-3 text-left"
+      className="button-secondary w-full px-3 text-left"
       disabled={isAdding}
       onClick={onClick}
     >
-      <span>
-        <span aria-hidden="true">+ </span>
+      <span className="text-primary">
+        <Icon name="plus" />
+      </span>
+      <span className="grow">
         <span className="sr-only">Add </span>
         {name}
       </span>
-      <span className="text-muted">{details}</span>
+      <span className="text-sm text-muted">{details}</span>
     </button>
   );
 }
@@ -136,12 +143,12 @@ function StartList({ edition }: { edition: OwnEditionDetails }) {
         {countRiders(edition.start_list.length)} in {countTeams(teams.size)}
       </h2>
       <ControlProblem error={remove.error} />
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4">
         {[...teams].map(([teamId, entries]) => (
           <li key={teamId} className="card p-4">
-            <h3 className="mb-2 flex justify-between gap-3 font-semibold">
+            <h3 className="mb-2 flex items-baseline justify-between gap-3 font-semibold">
               {entries[0]?.team_name}
-              <span className="font-normal text-muted">{countRiders(entries.length)}</span>
+              <span className="text-sm font-normal text-muted">{countRiders(entries.length)}</span>
             </h3>
             <ul>
               {entries.map((entry) => (
@@ -169,19 +176,15 @@ interface EntryRowProps {
 
 function EntryRow({ entry, isRemoving, onRemove }: EntryRowProps) {
   return (
-    <li className="flex items-center gap-3">
+    <li className="flex min-h-9 items-center gap-3 border-t border-line">
       <span className="w-8 text-right text-muted tabular-nums">{entry.bib_number}</span>
       <span className="grow">{entry.rider_name}</span>
       {onRemove && (
-        <button
-          type="button"
-          className="button-link"
-          aria-label={`Remove ${entry.rider_name}`}
+        <RemoveButton
+          label={`Remove ${entry.rider_name}`}
           disabled={isRemoving}
           onClick={onRemove}
-        >
-          Remove
-        </button>
+        />
       )}
     </li>
   );

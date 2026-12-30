@@ -5,12 +5,17 @@ const PATHS = {
   attack: "M13 3 5 14h6l-1 7 8-11h-6z",
   check: "m5 12.5 4.5 4.5L19 7.5",
   crash: "M12 4 3 19.5h18zM12 10v4.5M12 17v.01",
+  close: "M6 6l12 12M18 6 6 18",
+  lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   note: "M6 4h12v11l-5 5H6zM13 20v-5h5M9 8.5h6M9 12h3",
   pause: "M8 5v14M16 5v14",
+  pencil: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5",
   play: "m8 5 11 7-11 7z",
+  plus: "M12 5v14M5 12h14",
   reset: "M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5",
   "sign-out": "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
   star: "m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z",
+  trash: "M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13",
 };
 
 interface IconProps {

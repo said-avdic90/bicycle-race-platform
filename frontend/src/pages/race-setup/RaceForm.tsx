@@ -7,6 +7,11 @@ import { MAX_NAME_LENGTH } from "../../limits";
 
 const TYPES = Object.keys(RACE_TYPE_NAMES) as RaceData["type"][];
 
+const TYPE_DESCRIPTIONS: Record<RaceData["type"], string> = {
+  multi_stage: "A race over several stages, with five classifications.",
+  one_day: "Exactly one stage. Its result is the result of the race.",
+};
+
 interface RaceFormProps {
   /** The race to change. Without it, the form is for a new one. */
   race?: RaceData;
@@ -30,34 +35,41 @@ export function RaceForm(props: RaceFormProps) {
 
   return (
     <form onSubmit={submit} onChange={onEdit} className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-        <label className="block font-medium">
-          Race name
-          <input
-            type="text"
-            required
-            maxLength={MAX_NAME_LENGTH}
-            className="text-field mt-1 w-full"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <label className="block font-medium">
-          Type
-          <select
-            // As high as the field next to it.
-            className="text-field mt-1 h-10.5 w-full"
-            value={type}
-            onChange={(event) => setType(event.target.value as RaceData["type"])}
-          >
-            {TYPES.map((value) => (
-              <option key={value} value={value}>
-                {RACE_TYPE_NAMES[value]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <label className="block font-medium">
+        Race name
+        <input
+          type="text"
+          required
+          maxLength={MAX_NAME_LENGTH}
+          className="text-field mt-1 w-full"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <fieldset>
+        <legend className="font-medium">Type</legend>
+        <div className="mt-1 grid gap-3 sm:grid-cols-2">
+          {TYPES.map((value) => (
+            <label
+              key={value}
+              className="card flex cursor-pointer gap-3 p-3 transition-colors hover:border-control has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary"
+            >
+              <input
+                type="radio"
+                name="type"
+                value={value}
+                checked={type === value}
+                className="mt-1 size-4 accent-primary"
+                onChange={() => setType(value)}
+              />
+              <span>
+                <span className="block font-medium">{RACE_TYPE_NAMES[value]}</span>
+                <span className="block text-sm text-muted">{TYPE_DESCRIPTIONS[value]}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="button-primary" disabled={isSaving}>
           {submitLabel}

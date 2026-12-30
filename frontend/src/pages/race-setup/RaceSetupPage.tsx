@@ -2,8 +2,8 @@ import { Link, Outlet, useOutletContext, useParams } from "react-router";
 
 import { type OwnEditionDetails, useOwnEdition } from "../../api/raceSetup";
 import { ErrorMessage, LoadingMessage } from "../../components/Messages";
-import { Tabs } from "../../components/Tabs";
 import { formatDateRange } from "../../format";
+import { SetupSteps } from "./SetupSteps";
 
 export function RaceSetupPage() {
   const { editionId = "" } = useParams();
@@ -30,11 +30,13 @@ export function RaceSetupPage() {
 function RaceSetup({ edition }: { edition: OwnEditionDetails }) {
   return (
     <>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <h1 className="text-3xl font-semibold">
           {edition.name} {edition.year}
         </h1>
-        <span className="font-semibold text-muted">
+        <span
+          className={`badge ${edition.is_published ? "bg-primary-soft text-primary" : "bg-quiet"}`}
+        >
           {edition.is_published ? "Published" : "Draft"}
         </span>
       </div>
@@ -44,14 +46,7 @@ function RaceSetup({ edition }: { edition: OwnEditionDetails }) {
         </p>
       )}
       <Visibility edition={edition} />
-      <Tabs
-        label="Race setup"
-        tabs={[
-          { to: ".", title: "Race and stages" },
-          { to: "start-list", title: "Start list" },
-          ...(edition.is_published ? [] : [{ to: "publish", title: "Publish" }]),
-        ]}
-      />
+      <SetupSteps edition={edition} />
       <Outlet context={edition} />
     </>
   );

@@ -7,34 +7,40 @@ import {
   useChangeStage,
   useDeleteStage,
 } from "../../api/raceSetup";
-import { ControlPanel } from "../../components/ControlPanel";
 import { DeleteQuestion } from "../../components/DeleteQuestion";
-import { dayAfter, formatDate, formatStage, formatWaypoint } from "../../format";
+import { Icon } from "../../components/Icon";
+import { SmallStageProfile } from "../../components/StageProfile";
+import { dayAfter, formatDate, formatShortWaypoint, formatStage } from "../../format";
 import { StageForm } from "./StageForm";
 
 /** The stages of a race with everything the organiser can do with them. */
 export function StageSetup({ edition }: { edition: OwnEditionDetails }) {
   const { stages, type, can_edit } = edition;
   const isOneDay = type === "one_day";
+  const title = isOneDay ? "Stage" : "Stages";
 
   return (
-    <ControlPanel title={isOneDay ? "Stage" : "Stages"}>
-      <p className="mb-4 text-sm text-muted">
-        {isOneDay
-          ? "A one-day race has exactly one stage."
-          : "Stages are numbered by date. A published race has at least one."}
-      </p>
-      <ol>
+    <section aria-label={title} className="mb-6">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {can_edit && (
+        <p className="text-sm text-muted">
+          {isOneDay
+            ? "A one-day race has exactly one stage."
+            : "Stages are numbered by date. A published race has at least one."}
+        </p>
+      )}
+      <ol className="mt-3 grid gap-3">
         {stages.map((stage) => (
-          <li key={stage.id} className="border-b border-primary-line py-4 first:pt-0 last:border-0 last:pb-0">
+          <li key={stage.id}>
             <StageItem stage={stage} canEdit={can_edit} />
           </li>
         ))}
       </ol>
+      {stages.length > 0 && <p className="mt-2 text-xs text-muted">Schematic profiles</p>}
       {can_edit && !(isOneDay && stages.length > 0) && (
         <NewStage editionId={edition.id} lastDate={edition.end_date} />
       )}
-    </ControlPanel>
+    </section>
   );
 }
 
@@ -48,25 +54,28 @@ function StageItem({ stage, canEdit }: { stage: OwnStage; canEdit: boolean }) {
     return <ChangeStage stage={stage} onClose={close} />;
   }
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="card grid gap-x-5 gap-y-3 p-4 sm:grid-cols-[9rem_1fr_auto] sm:items-center">
+      <SmallStageProfile stage={stage} waypoints={stage.waypoints} color="fill-primary" />
       <StageText stage={stage} />
       {canEdit && action === "delete" && <DeleteStage stage={stage} onClose={close} />}
       {canEdit && action === null && (
         <div className="flex gap-2">
           <button
             type="button"
-            className="button-secondary"
+            className="button-secondary px-3"
             aria-label={`Edit stage ${stage.number}`}
             onClick={() => setAction("edit")}
           >
+            <Icon name="pencil" />
             Edit
           </button>
           <button
             type="button"
-            className="button-secondary"
+            className="button-secondary px-3"
             aria-label={`Delete stage ${stage.number}`}
             onClick={() => setAction("delete")}
           >
+            <Icon name="trash" />
             Delete
           </button>
         </div>
@@ -81,15 +90,16 @@ function StageText({ stage }: { stage: OwnStage }) {
       <h3 className="font-semibold">
         Stage {stage.number}: {formatStage(stage)}
       </h3>
-      <p className="text-muted">{formatDate(stage.date)}</p>
-      <ul className="mt-1 text-sm">
-        {stage.waypoints.map((waypoint) => (
-          <li key={waypoint.id}>
-            <span className="tabular-nums">Km {waypoint.kilometre}</span> ·{" "}
-            {formatWaypoint(waypoint)}
-          </li>
-        ))}
-      </ul>
+      <p className="text-sm text-muted">{formatDate(stage.date)}</p>
+      {stage.waypoints.length > 0 && (
+        <ul aria-label="Sprints and climbs" className="mt-2 flex flex-wrap gap-1.5">
+          {stage.waypoints.map((waypoint) => (
+            <li key={waypoint.id} className="badge bg-quiet tabular-nums">
+              {formatShortWaypoint(waypoint)} · km {waypoint.kilometre}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -100,13 +110,18 @@ function NewStage({ editionId, lastDate }: { editionId: number; lastDate: string
 
   if (!isOpen) {
     return (
-      <button type="button" className="button-secondary mt-4" onClick={() => setIsOpen(true)}>
+      <button
+        type="button"
+        className="button mt-3 w-full border border-dashed border-control py-4 text-primary hover:bg-primary-soft"
+        onClick={() => setIsOpen(true)}
+      >
+        <Icon name="plus" />
         Add stage
       </button>
     );
   }
   return (
-    <div className="mt-4">
+    <div className="mt-3">
       <StageForm
         title="New stage"
         // Most races have a stage every day.

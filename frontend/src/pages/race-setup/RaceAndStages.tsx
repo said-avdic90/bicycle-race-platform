@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import { type OwnEditionDetails, useChangeEdition } from "../../api/raceSetup";
 import { ControlPanel } from "../../components/ControlPanel";
+import { Icon } from "../../components/Icon";
 import { RaceForm } from "./RaceForm";
 import { useOwnRace } from "./RaceSetupPage";
 import { StageSetup } from "./StageSetup";
@@ -16,6 +17,7 @@ export function RaceAndStages() {
       {!edition.is_published && edition.stages.length > 0 && (
         <Link to="start-list" className="button-primary">
           Next: start list
+          <Icon name="arrow-right" />
         </Link>
       )}
     </>

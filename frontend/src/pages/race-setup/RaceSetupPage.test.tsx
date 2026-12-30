@@ -80,7 +80,7 @@ it("lets the organiser change a draft and says that nobody else sees it", () => 
   expect(page).toContain("Test Tour 2026");
   expect(page).toContain("Only you can see this race");
   expect(page).toContain("Stage 1: Hilly, 160 km");
-  expect(page).toContain("Climb, category 2");
+  expect(page).toContain("Cat. 2 · km 88.5");
   expect(page).toContain('aria-label="Edit stage 1"');
   expect(page).toContain("Add stage");
 });
@@ -89,6 +89,7 @@ it("shows a race that has started without a way to change it", () => {
   const page = render({ is_published: true, can_edit: false });
 
   expect(page).toContain("can no longer be changed");
+  expect(page).not.toContain("numbered by date");
   expect(page).toContain("Stage 1: Hilly, 160 km");
   expect(page).not.toContain("<button");
 });
@@ -119,6 +120,22 @@ it("only shows the start list of a race that has started", () => {
 
   expect(page).toContain("Test Rider");
   expect(page).not.toContain("<button");
+});
+
+it("RACE-2 says what is still missing before the race can be published", () => {
+  const empty = render({ stages: [], stage_count: 0, start_date: null, end_date: null });
+  expect(empty).toContain("No stages yet");
+  expect(empty).toContain("No riders yet");
+  expect(empty).toContain("Needs a stage first");
+
+  const ready = render({ start_list: [ENTRY] });
+  expect(ready).toContain("1 stage<");
+  expect(ready).toContain("1 rider<");
+  expect(ready).toContain("Ready to publish");
+});
+
+it("RACE-1 has nothing more to publish in a published race", () => {
+  expect(render({ is_published: true })).not.toContain('href="/setup/4/publish"');
 });
 
 it("shows what will be published", () => {

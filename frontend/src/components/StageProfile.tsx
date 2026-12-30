@@ -1,4 +1,5 @@
 import type { StageSummary, WaypointSummary } from "../api/races";
+import { formatShortWaypoint } from "../format";
 import { sketchProfile } from "./sketchProfile";
 
 type Background = "dark" | "light";
@@ -48,7 +49,7 @@ export function StageProfile(props: StageProfileProps) {
             // A label near the start or the finish stays inside the drawing.
             style={{ left: `clamp(1.5rem, ${left}%, 100% - 1.5rem)`, bottom: `${height}%` }}
           >
-            {waypoint.kind === "sprint" ? "Sprint" : `Cat. ${waypoint.category}`}
+            {formatShortWaypoint(waypoint)}
             <span className="sr-only"> at kilometre {waypoint.kilometre}</span>
           </li>
         ))}

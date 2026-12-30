@@ -38,8 +38,18 @@ it("leads from a demo user to the sign-in form", () => {
   expect(render("/demo-users")).toContain('href="/sign-in?user=test.fan"');
 });
 
+it("says what each role with a demo user can do, and what a guest sees", () => {
+  const page = render("/demo-users");
+
+  expect(page).toContain("saves favourites");
+  expect(page).not.toContain("confirms results");
+  expect(page).toContain("without signing in");
+});
+
 it("fills in the form for the chosen demo user", () => {
   const page = render("/sign-in?user=test.fan");
+
+  expect(page).toContain("Test Fan");
 
   expect(page).toContain('value="test.fan"');
   expect(page).toContain('value="test-password"');
